@@ -19,4 +19,4 @@
 
 - 离线原件在 `public/play/childhood-heroes/index.html`。构建时仅对这款游戏分离内嵌 WebP 和 MP3。游戏控制、比赛规则和存档代码不变。构建输出位于 dist，重新构建会替换此目录。
 - 服务器目录为 `/var/www/games/releases/<版本>`。发布成功后原子切换 `/var/www/games/current`，未修改的文件用硬链接复用。要回滚，在父目录为上一版本创建临时软链，再用 `mv -Tf 临时软链 current` 替换。旧版本手动清理。
-- 服务器 Caddyfile 已包含 `ops/games.caddy` 中的站点和公共片段。临时入口为 https://zmzai.cloud/games/ ，来自主站块中的 `ops/preview.caddy`。正式域名 DNS 生效后由 Caddy 自动签发证书。需要下线临时入口时，仅移除主站内对应规则，验证配置后再平滑重载。
+- 服务器 Caddyfile 已包含 `ops/games.caddy` 中的站点和公共片段。正式域名由 Caddy 管理 HTTPS 证书。临时入口 https://zmzai.cloud/games/ 现通过主站块中的 `ops/redirect.caddy` 跳转到正式域名。

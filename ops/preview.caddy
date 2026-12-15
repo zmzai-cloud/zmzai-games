@@ -1,4 +1,0 @@
-	redir /games /games/ 308
-	handle_path /games/* {
-		import games_static
-	}

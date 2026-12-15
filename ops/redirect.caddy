@@ -1,0 +1,4 @@
+	redir /games https://games.zmzai.cloud/ 302
+	handle_path /games/* {
+		redir https://games.zmzai.cloud{uri} 302
+	}
