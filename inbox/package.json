@@ -9,6 +9,8 @@
     "test": "node --test server.test.mjs"
   },
   "dependencies": {
-    "busboy": "1.6.0"
+    "busboy": "1.6.0",
+    "mime-types": "3.0.2",
+    "yauzl": "3.4.0"
   }
 }

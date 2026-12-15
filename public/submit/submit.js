@@ -47,17 +47,29 @@ form.onsubmit = async event => {
   error.hidden = true
   form.inert = true
   submit.disabled = true
-  submit.textContent = '正在提交…'
+  submit.textContent = '正在发布…'
   try {
     const response = await fetch(form.action, {method:'POST',body:data,credentials:'omit'})
     const result = await response.json().catch(() => null)
-    if (response.status !== 201 || !result?.id) {
+    if (response.status !== 201 || result?.status !== 'published' || !/^[a-f0-9]{32}$/.test(result.id)) {
       error.textContent = result?.error || (response.status === 413 ? '文件过大，请使用链接投稿。' : '投稿服务暂时不可用，请稍后重试。')
       error.hidden = false
       return
     }
     $('#game').textContent = data.get('name').trim()
-    $('#receipt').textContent = result.id
+    const url = new URL('../#play/community-' + result.id, location.href).href
+    $('#share').textContent = url
+    $('#share').href = $('#open-game').href = url
+    $('#copy').onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(url)
+        $('#copy').textContent = '已复制'
+      } catch {
+        const selection = window.getSelection()
+        selection.selectAllChildren($('#share'))
+        $('#copy').textContent = '链接已选中，请手动复制'
+      }
+    }
     form.reset()
     form.hidden = true
     $('#success').hidden = false
@@ -68,7 +80,7 @@ form.onsubmit = async event => {
   } finally {
     form.inert = false
     submit.disabled = false
-    submit.textContent = '提交审核 →'
+    submit.textContent = '立即发布 →'
   }
 }
 function openDocs() {

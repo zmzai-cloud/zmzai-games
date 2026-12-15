@@ -40,7 +40,7 @@
         <div class="tips">
           <strong>投稿须知</strong>
           <p>游戏需能在浏览器内直接运行。请移除密钥、个人数据和未获授权的素材。</p>
-          <p>投稿先由站长审核。通过后，游戏和署名会在网站及公开仓库发布，联系方式仅供审核沟通。</p>
+          <p>提交成功即公开上架。游戏、署名和玩法介绍对所有人可见，联系方式仅站长可见。</p>
           <a href="#api">使用 API 投稿 ↓</a>
         </div>
       </aside>
@@ -61,23 +61,25 @@
               <input type="file" name="file" accept=".htm,.html,.zip" required aria-label="选择 HTML 或 ZIP 游戏文件">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/></svg>
               <strong id="filename">点击选择或拖入游戏文件</strong>
-              <small>单个 HTML 或 ZIP，最大 32 MB。请将 index.html 放在 ZIP 根目录。</small>
+              <small>单个 HTML 或 ZIP，最大 32 MB。ZIP 根目录需有 index.html。请内置游戏资源，运行时不支持联网或直接使用本地存储。</small>
             </label>
             <label id="link" hidden><input type="url" name="url" placeholder="https://" maxlength="2048" pattern="https://.+" aria-label="游戏链接" disabled required>
-              <small>填写可直接试玩、查看源码或下载作品的公开 HTTPS 链接。</small>
+              <small>填写公开 HTTPS 试玩链接，玩家将前往该网站游玩。</small>
             </label>
           </fieldset>
           <label>联系方式 <small>选填 · 仅站长可见</small><input name="contact" maxlength="120" placeholder="邮箱、微信号或 GitHub 用户名"></label>
-          <label class="rights"><input type="checkbox" name="rights" required value="true"><span>我有权提交该作品及素材，同意审核通过后在 ZMZAI Games 和 <a href="https://github.com/zmzai-cloud/zmzai-games" target="_blank" rel="noopener noreferrer">GitHub 公开仓库</a>发布。</span></label>
+          <label class="rights"><input type="checkbox" name="rights" required value="true"><span>我有权发布该作品及素材，同意将游戏、署名和玩法介绍立即公开到 ZMZAI Games。</span></label>
           <p id="error" role="alert" hidden></p>
-          <button class="start" id="send" disabled>提交审核 <span aria-hidden="true">→</span></button>
+          <button class="start" id="send" disabled>立即发布 <span aria-hidden="true">→</span></button>
           <noscript>请启用 JavaScript 后提交，或使用下方的 API。</noscript>
         </form>
         <section id="success" hidden tabindex="-1">
-          <h2>已收到投稿</h2>
-          <p>《<strong id="game"></strong>》已进入审核队列。请保存投稿编号，方便后续沟通。</p>
-          <code id="receipt"></code>
-          <a class="start" href="../">返回大厅</a><a href="./">再投一款</a>
+          <h2>游戏已上架</h2>
+          <p>《<strong id="game"></strong>》已在游戏大厅公开，分享下面的链接即可邀请朋友来玩。</p>
+          <a id="share"></a>
+          <button id="copy" type="button">复制游戏链接</button>
+          <a class="start" id="open-game">查看游戏 →</a>
+          <div><a href="../">返回大厅</a>　·　<a href="./">再投一款</a></div>
         </section>
         <details id="api">
           <summary>开发者 API <code>POST /api/submissions</code></summary>
@@ -86,7 +88,7 @@
   -F 'name=我的游戏' -F 'author=作者名' \
   -F 'description=用方向键移动，收集星星。' \
   -F 'file=@game.html' -F 'rights=true'</code></pre>
-          <p><code>rights=true</code> 表示你有权提交作品并同意审核通过后公开发布。成功返回 HTTP 201、投稿编号和 <code>pending</code> 状态。</p>
+          <p><code>rights=true</code> 表示你有权提交作品并同意立即公开发布。成功返回 HTTP 201、投稿编号、<code>published</code> 状态和 <code>playUrl</code> 分享链接。</p>
           <a href="https://github.com/zmzai-cloud/zmzai-games/blob/main/inbox/README.md">字段说明和链接投稿示例 ↗</a>
         </details>
       </div>

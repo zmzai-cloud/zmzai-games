@@ -6,6 +6,7 @@ import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { pipeline } from 'node:stream/promises'
 import busboy from 'busboy'
+import { catalog, unpack } from './community.mjs'
 
 const MiB = 1024 * 1024
 const maxFile = 32 * MiB
@@ -83,7 +84,7 @@ async function parseForm(req, dir) {
       file.bytes += chunk.length
       hash.update(chunk)
     })
-    // The client filename is never used as a path. Do not extract or serve the bytes.
+    // Only the server chooses disk paths. The original ZIP is kept private.
     writing = pipeline(stream, createWriteStream(join(dir, 'upload.bin'), {flags:'wx', mode:0o600}))
       .then(() => {
         if (file.bytes > maxFile) return tooLarge()
@@ -132,15 +133,18 @@ async function parseJson(req) {
   return metadata(values)
 }
 
-export async function inbox(root, { quota = 512 * MiB, minFree = 1024 * MiB, limit = 10 } = {}) {
+export async function inbox(root, { quota = 512 * MiB, minFree = 1024 * MiB, limit = 10, origin = site } = {}) {
   await mkdir(root, {recursive:true, mode:0o700})
+  await mkdir(join(root, '.hidden'), {recursive:true, mode:0o700})
+  const community = catalog(root,origin)
   let used = 0, count = 0, active = 0
   for (const name of await readdir(root)) {
     if (name.startsWith('.incoming-')) {
       await rm(join(root, name), {recursive:true})
     } else if (/^[a-f0-9]{32}$/.test(name)) {
       const entry = JSON.parse(await readFile(join(root, name, 'submission.json'), 'utf8'))
-      used += entry.file?.bytes ?? 0
+      community.add(entry)
+      used += (entry.file?.bytes ?? 0) + (entry.expandedBytes ?? 0) + (entry.assetCount ?? 0) * 4096
       count++
     }
   }
@@ -152,10 +156,11 @@ export async function inbox(root, { quota = 512 * MiB, minFree = 1024 * MiB, lim
     res.setHeader('X-Content-Type-Options', 'nosniff')
     let dir, admitted = false
     try {
+      if (await community.serve(req,res)) return
       check(req.url === '/api/submissions', '未找到接口。', 404)
       res.setHeader('Allow','POST')
       check(req.method === 'POST', '请使用 POST。', 405)
-      check(!req.headers.origin || req.headers.origin === site, '请从游戏大厅提交。', 403)
+      check(!req.headers.origin || req.headers.origin === origin, '请从游戏大厅提交。', 403)
       const type = req.headers['content-type']?.split(';')[0].trim().toLowerCase()
       const json = type === 'application/json'
       check(json || type === 'multipart/form-data', '请使用 JSON 或 multipart/form-data。', 415)
@@ -171,21 +176,35 @@ export async function inbox(root, { quota = 512 * MiB, minFree = 1024 * MiB, lim
       active++
       admitted = true
       const disk = await statfs(root)
-      check(disk.bavail * disk.bsize > minFree + active * maxBody, busy, 503)
+      check(disk.bavail * disk.bsize > minFree + active * (maxBody + 64 * MiB), busy, 503)
       dir = await mkdtemp(join(root, '.incoming-'))
       const data = json ? await parseJson(req) : await parseForm(req, dir)
       const id = randomUUID().replaceAll('-', '')
-      const submission = { id, submittedAt:new Date().toISOString(), ...data }
+      let expandedBytes = 0, assetCount = 0
+      if (data.file?.type === 'zip') {
+        try {
+          const {size, entries} = await unpack(dir)
+          expandedBytes = size
+          assetCount = entries
+        }
+        catch {
+          throw new Rejection(400, '请检查 ZIP，根目录需要 index.html，仅支持静态资源，解压后最多 64 MB、1024 项。')
+        }
+      }
+      const publishedAt = new Date().toISOString()
+      const submission = { id, submittedAt:publishedAt, publishedAt, expandedBytes, assetCount, ...data }
       await writeFile(join(dir, 'submission.json'), JSON.stringify(submission, null, 2), {mode:0o600})
-      const bytes = data.file?.bytes ?? 0
+      const bytes = (data.file?.bytes ?? 0) + expandedBytes + assetCount * 4096
       check(used + bytes <= quota, '附件空间已满，请改用链接投稿。', 507)
       used += bytes
       try { await rename(dir, join(root, id)) }
       catch (error) { used -= bytes; throw error }
       dir = null
       count++
-      res.writeHead(201).end(JSON.stringify({id, status:'pending'}))
+      community.add(submission)
+      res.writeHead(201).end(JSON.stringify({id, status:'published', playUrl:origin + '/#play/community-' + id}))
     } catch (error) {
+      if (res.headersSent || res.destroyed) return
       const known = error instanceof Rejection
       if (!known) console.error('Submission error', error.code || error.name)
       res.writeHead(known ? error.status : 500).end(JSON.stringify({error:known ? error.message : busy}))

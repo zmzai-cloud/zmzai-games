@@ -6,12 +6,11 @@ import { extname, join, resolve, sep } from 'node:path'
 import { inbox } from './server.mjs'
 
 const root = await mkdtemp(join(tmpdir(), 'games-dev-'))
-const api = await inbox(root)
+const api = await inbox(root, {origin:'http://127.0.0.1:3035'})
 const dist = resolve('dist')
 const types = {'.html':'text/html', '.js':'text/javascript', '.css':'text/css', '.webp':'image/webp', '.mp3':'audio/mpeg', '.png':'image/png'}
 createServer((req, res) => {
   if (req.url.startsWith('/api/')) {
-    if (req.headers.origin === 'http://127.0.0.1:3035') delete req.headers.origin
     delete req.headers['x-real-ip']
     api.emit('request', req, res)
     return

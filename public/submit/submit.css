@@ -37,7 +37,8 @@ small{font-size:13px;font-weight:400;color:#6a6860;white-space:normal}
 #error{color:#b42a18;font-size:14px}
 #success{text-align:center;justify-items:center;overflow-wrap:anywhere;padding-block:60px}
 #success:focus{outline:none}
-#receipt{user-select:all;padding:12px;background:var(--paper);max-width:100%;border-radius:10px}
+#share{word-break:break-all;min-width:0;font:14px/1.6 monospace;user-select:all;padding:12px;background:var(--paper);max-width:100%;border-radius:10px}
+#copy{font-weight:700;padding:8px 14px;border:1px solid var(--line);border-radius:10px}
 details{margin:24px 3px;font-size:14px;line-height:1.75;overflow-wrap:anywhere}
 summary{cursor:pointer;font-weight:650}
 summary code{color:#62605b;font-weight:400;margin-left:8px;font-size:12px}

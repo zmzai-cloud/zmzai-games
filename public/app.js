@@ -1,4 +1,6 @@
-import games from './games.js'
+import originals from './games.js'
+
+let games = originals
 
 const $ = selector => document.querySelector(selector)
 const featured = games[0]
@@ -22,7 +24,7 @@ function save(name, value) {
 }
 function savedGames(name) {
   const value = read(name, [])
-  return Array.isArray(value) ? value.filter(id => byId.has(id)) : []
+  return Array.isArray(value) ? value.filter(id => typeof id === 'string') : []
 }
 const likes = new Set(savedGames('likes'))
 const recent = new Set(savedGames('recent'))
@@ -47,7 +49,18 @@ function bindLike(button, id) {
 function card(game) {
   const item = $('#card').content.firstElementChild.cloneNode(true)
   item.querySelector('a').href = '#play/' + game.id
-  item.querySelector('img').src = game.cover
+  if (game.community) {
+    item.classList.add('community')
+    const thumbnail = item.querySelector('.thumbnail')
+    thumbnail.classList.add('color-' + (parseInt(game.community[0], 16) % 4))
+    const icon = document.createElementNS('http://www.w3.org/2000/svg','svg')
+    const use = document.createElementNS(icon.namespaceURI,'use')
+    use.setAttribute('href','#pad')
+    icon.setAttribute('aria-hidden','true')
+    icon.append(use)
+    thumbnail.replaceChildren(icon)
+    item.title = game.name + ' · ' + game.description
+  } else item.querySelector('img').src = game.cover
   item.querySelector('h3').textContent = game.name
   item.querySelector('p').textContent = game.subtitle
   item.querySelector('small').textContent = [game.category, ...game.devices].join('  ·  ')
@@ -57,9 +70,9 @@ function card(game) {
 
 function render() {
   const query = search.value.trim().toLowerCase()
-  const pool = page === 'home' ? games : [...(page === 'likes' ? likes : recent)].reverse().map(id => byId.get(id))
+  const pool = page === 'home' ? games : [...(page === 'likes' ? likes : recent)].reverse().map(id => byId.get(id)).filter(Boolean)
   const matches = pool.filter(game =>
-    [game.name, game.subtitle, game.category, ...game.devices].join(' ').toLowerCase().includes(query))
+    [game.name, game.subtitle, game.category, game.description, ...game.devices].join(' ').toLowerCase().includes(query))
   $('.hero').hidden = page !== 'home' || !!query
   bindLike($('.hero .like'), featured.id)
   $('#heading').textContent = query ? '搜索结果' : nav[page]
@@ -100,6 +113,12 @@ document.addEventListener('keydown', event => {
   }
 })
 
+function remember(game) {
+  recent.delete(game.id)
+  recent.add(game.id)
+  save('recent', [...recent])
+}
+
 function launch(game) {
   lastFocus = document.activeElement
   $('#lobby').hidden = true
@@ -109,21 +128,37 @@ function launch(game) {
   $('.loading').hidden = false
   $('.loading').textContent = '正在加载游戏…'
   document.title = game.name + ' · ZMZAI Games'
+  if (game.external) {
+    $('.loading').hidden = true
+    full.hidden = true
+    $('#external').hidden = false
+    $('#external h2').textContent = game.name
+    $('#external .about').textContent = game.description
+    $('#external strong').textContent = game.external.host
+    $('#external a').href = game.external.href
+    $('#external a').onclick = () => remember(game)
+    return
+  }
   frame = document.createElement('iframe')
   frame.title = game.name
-  frame.allow = 'fullscreen'
-  frame.src = './play/' + game.id + '/'
-  frame.onload = () => {
-    if (!frame?.contentDocument?.querySelector('canvas,script')) {
+  if (game.community) {
+    frame.setAttribute('sandbox', 'allow-scripts')
+    frame.referrerPolicy = 'no-referrer'
+    frame.src = './api/play/' + game.community + '/'
+  } else {
+    frame.allow = 'fullscreen'
+    frame.src = './play/' + game.id + '/'
+  }
+  frame.onload = event => {
+    if (event.target !== frame) return
+    if (!game.community && !frame?.contentDocument?.querySelector('canvas,script')) {
       $('.loading').textContent = '加载失败，请刷新重试。'
       return
     }
     $('.loading').hidden = true
     frame.style.visibility = 'visible'
     frame.focus()
-    recent.delete(game.id)
-    recent.add(game.id)
-    save('recent', [...recent])
+    remember(game)
   }
   player.append(frame)
 }
@@ -154,10 +189,22 @@ function route() {
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {})
   player.classList.remove('expanded')
   updateFullscreen()
-  const returning = !!frame
+  const returning = !player.hidden
+  full.hidden = false
+  $('#external').hidden = true
   frame?.remove()
   frame = null
   if (game) return launch(game)
+  if (hash.startsWith('play/community-')) {
+    $('#lobby').hidden = true
+    player.hidden = false
+    full.hidden = true
+    $('.toolbar strong').textContent = '社区游戏'
+    $('.toolbar a').href = '#home'
+    $('.loading').hidden = false
+    $('.loading').textContent = loadMessage
+    return
+  }
   player.hidden = true
   $('#lobby').hidden = false
   document.title = 'ZMZAI Games · 游戏大厅'
@@ -182,5 +229,56 @@ document.addEventListener('click', event => {
     route()
   } else if (link.hash === location.hash) route()
 })
-window.addEventListener('hashchange', route)
+let loadMessage = '正在加载社区游戏…'
+let loading = false
+let lastCatalog
+async function refreshGames() {
+  if (loading) return
+  loading = true
+  const status = $('#community-status')
+  try {
+    const response = await fetch('./api/games', {cache:'no-store', signal:AbortSignal.timeout(12000)})
+    if (!response.ok) throw Error('Catalog unavailable')
+    const data = await response.text()
+    const entries = JSON.parse(data).games
+    status.hidden = true
+    loadMessage = '游戏已下架或链接无效。'
+    if (data !== lastCatalog) {
+      const community = entries.map(entry => {
+        if (!/^[a-f0-9]{32}$/.test(entry.id)) throw Error('Invalid game id')
+        const external = entry.type === 'link' ? new URL(entry.url) : null
+        if (external && external.protocol !== 'https:') throw Error('Invalid link')
+        return {
+          id:'community-' + entry.id, community:entry.id, name:entry.name, external,
+          subtitle:entry.description, description:entry.description,
+          category:external ? '外链' : '社区', devices:[entry.author],
+        }
+      })
+      games = [...originals, ...community]
+      byId.clear()
+      for (const game of games) byId.set(game.id, game)
+      lastCatalog = data
+      if (player.hidden) render()
+    }
+  } catch {
+    loadMessage = '社区游戏加载失败，请刷新重试。'
+    status.textContent = loadMessage
+    status.hidden = false
+  } finally {
+    loading = false
+    if (location.hash.startsWith('#play/community-') && !frame && $('#external').hidden) route()
+  }
+}
+window.addEventListener('hashchange', () => {
+  route()
+  if (location.hash.startsWith('#play/community-') && !frame && $('#external').hidden) refreshGames()
+})
+window.addEventListener('pageshow', event => { if (event.persisted) refreshGames() })
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && player.hidden) refreshGames()
+})
+setInterval(() => {
+  if (!document.hidden && player.hidden) refreshGames()
+}, 30000)
 route()
+refreshGames()
