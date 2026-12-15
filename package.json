@@ -1,0 +1,11 @@
+{
+  "name": "zmzai-games",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "node --check public/app.js && node ops/check.mjs",
+    "dev": "npm run build && python3 -m http.server 3035 --bind 127.0.0.1 --directory dist",
+    "deploy": "bash ops/deploy.sh",
+    "build": "node --check public/app.js && node ops/build.mjs"
+  }
+}

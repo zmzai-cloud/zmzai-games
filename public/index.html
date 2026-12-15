@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#faf9f4">
+  <title>ZMZAI Games · 游戏大厅</title>
+  <meta name="description" content="知末智云的网页游戏收藏馆。打开浏览器，挑一款游戏，随时开玩。">
+  <link rel="icon" href="./assets/zmzai-logo.png">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="pad" viewBox="0 0 24 24"><path d="M7 5h10c3.5 0 4.2 4 5.4 11 .6 3.8-2.8 4.7-4.8 2L15.4 15H8.6l-2.2 3c-2 2.7-5.4 1.8-4.8-2C2.8 9 3.5 5 7 5Z"/><path d="M6 10h4m-2-2v4m7-1h.1m2.8-2h.1"/></symbol>
+    <symbol id="heart" viewBox="0 0 24 24"><path d="M20.6 5.9c-2.3-2.5-6.2-2.4-8.6.5-2.4-2.9-6.3-3-8.6-.5-2.2 2.4-1.8 6 .5 8.2l8.1 7.1 8.1-7.1c2.3-2.2 2.7-5.8.5-8.2Z"/></symbol>
+    <symbol id="clock" viewBox="0 0 24 24"><path d="M3 5v5h5M3.3 10a9 9 0 1 1 1.1 7M12 7v5l3 2"/></symbol>
+    <symbol id="search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15.5 15.5 5 5"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path d="M6 4q0-2 2-1l13 8q1.5 1 0 2L8 21q-2 1-2-1Z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+    <symbol id="grid" viewBox="0 0 24 24"><path d="M3 3h7v7H3zm11 0h7v7h-7zM3 14h7v7H3zm11 0h7v7h-7z" stroke="none" fill="currentColor"/></symbol>
+    <symbol id="list" viewBox="0 0 24 24"><path d="M8 5h13M8 12h13M8 19h13M3 5h.5M3 12h.5M3 19h.5"/></symbol>
+    <symbol id="expand" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></symbol>
+  </svg>
+
+  <div id="lobby">
+    <header>
+      <div class="wrap bar">
+        <a href="./" class="logo" aria-label="ZMZAI Games 游戏大厅"><img src="./assets/zmzai-logo.png" width="40" height="40" alt="">zmzai <em>GAMES</em></a>
+        <nav aria-label="游戏导航">
+          <a href="#home"><svg><use href="#pad"/></svg>游戏大厅</a>
+          <a href="#likes"><svg><use href="#heart"/></svg>我的收藏</a>
+          <a href="#recent"><svg><use href="#clock"/></svg>最近玩过</a>
+        </nav>
+        <label class="search"><svg><use href="#search"/></svg><input type="search" placeholder="搜索游戏" aria-label="搜索游戏" maxlength="60"><kbd>/</kbd></label>
+      </div>
+    </header>
+    <main class="wrap">
+      <section class="hero" aria-label="精选游戏">
+        <img class="track" alt="">
+        <div class="speed"></div>
+        <img class="art" alt="" fetchpriority="high">
+        <div class="copy">
+          <div class="eyebrow"><span class="check"></span>精选游戏</div>
+          <h1></h1>
+          <p class="subtitle"></p>
+          <p class="desc"></p>
+          <div class="actions">
+            <a class="start"><svg><use href="#play"/></svg>开始游戏</a>
+            <button class="like"><svg><use href="#heart"/></svg></button>
+          </div>
+        </div>
+      </section>
+      <section aria-labelledby="heading">
+        <div class="library">
+          <h2 id="heading"></h2><span id="total"></span>
+          <div class="views">
+            <button aria-label="卡片视图" title="卡片视图"><svg><use href="#grid"/></svg></button>
+            <button aria-label="列表视图" title="列表视图"><svg><use href="#list"/></svg></button>
+          </div>
+        </div>
+        <div class="games"></div>
+        <div id="empty" hidden><p role="status"></p><a href="#home">返回大厅</a></div>
+      </section>
+    </main>
+    <footer class="wrap"><span>© ZMZAI Games</span><a href="https://zmzai.cloud/">知末智云 ↗</a></footer>
+  </div>
+
+  <template id="card">
+    <article>
+      <a>
+        <div class="thumbnail"><img alt=""></div>
+        <div class="details"><h3></h3><p></p><small></small></div>
+      </a>
+      <button class="like"><svg><use href="#heart"/></svg></button>
+    </article>
+  </template>
+  <section id="player" hidden>
+    <div class="toolbar">
+      <a href="#home"><svg><use href="#arrow"/></svg>返回大厅</a>
+      <strong></strong>
+      <button id="fullscreen" aria-label="全屏" title="全屏"><svg><use href="#expand"/></svg></button>
+    </div>
+    <div class="loading" role="status">正在加载游戏…</div>
+  </section>
+  <noscript>请开启 JavaScript 来运行游戏。</noscript>
+</body>
+</html>
