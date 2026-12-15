@@ -11,4 +11,15 @@ export default [
     backdrop: 'assets/track.webp',
     devices: ['键盘', '触屏'],
   },
+  {
+    id: 'alley-squad',
+    name: '巷战小队',
+    subtitle: '5V5 街区枪战',
+    category: '射击',
+    description: '带着 4 名 AI 队友，在夜巷里打一场 5v5 团队枪战。选择步枪、冲锋枪、霰弹枪或狙击枪，先拿下 25 次击败的一方获胜！',
+    cover: 'assets/alley-squad-cover.svg',
+    artwork: 'assets/alley-squad-art.svg',
+    backdrop: 'assets/alley-squad-backdrop.svg',
+    devices: ['键盘', '触屏'],
+  },
 ]

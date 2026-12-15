@@ -1,0 +1,1983 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#070b14">
+  <link rel="icon" href="data:,">
+  <title>巷战小队 · ZMZAI Games</title>
+  <style>
+    :root { color-scheme: dark; --blue: #3ba7ff; --red: #ff5c4d; --gold: #ffd166; }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #070b14; }
+    body {
+      font-family: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: #e8eefc;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    button { font: inherit; color: inherit; }
+    #app { position: fixed; inset: 0; overflow: hidden; background: #070b14; }
+    #game { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: none; }
+
+    /* HUD */
+    #hud { position: absolute; inset: 0; pointer-events: none; z-index: 10; }
+    .scoreboard {
+      position: absolute; top: calc(8px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%);
+      display: flex; align-items: center; gap: 14px; padding: 7px 16px; border-radius: 999px;
+      background: rgba(8, 13, 24, .82); border: 1px solid rgba(255, 255, 255, .12);
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      font-size: 14px; font-weight: 700; white-space: nowrap;
+    }
+    .scoreboard .team { display: flex; align-items: center; gap: 6px; }
+    .scoreboard .team i { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+    .scoreboard .blue { color: var(--blue); }
+    .scoreboard .red { color: var(--red); }
+    .scoreboard b { color: #fff; font-size: 18px; font-variant-numeric: tabular-nums; }
+    .scoreboard .target { color: #93a4c4; font-size: 12px; font-variant-numeric: tabular-nums; min-width: 42px; text-align: center; }
+    .status {
+      position: absolute; top: calc(14px + env(safe-area-inset-top)); left: calc(14px + env(safe-area-inset-left));
+      width: 190px; padding: 10px 12px; border-radius: 12px;
+      background: rgba(8, 13, 24, .78); border: 1px solid rgba(255, 255, 255, .10);
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    }
+    .health { height: 8px; background: #1a2338; border-radius: 999px; overflow: hidden; }
+    #healthFill { height: 100%; width: 100%; background: linear-gradient(90deg, #32d583, #a3e635); border-radius: inherit; transition: width .1s linear; }
+    #healthFill.low { background: linear-gradient(90deg, #ff5a4a, #ff9f43); }
+    .status-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-top: 7px; font-size: 12px; color: #a9b8d6; }
+    #healthText { color: #e8eefc; font-weight: 700; font-variant-numeric: tabular-nums; }
+    #weaponName { font-weight: 600; color: #dfe8fa; }
+    #ammo { font-variant-numeric: tabular-nums; color: #ffd166; }
+    #reloadBar { height: 3px; margin-top: 6px; background: #1a2338; border-radius: 2px; overflow: hidden; }
+    #reloadBar span { display: block; height: 100%; width: 0; background: #ffd166; }
+    .minimap-wrap {
+      position: absolute; top: calc(56px + env(safe-area-inset-top)); right: calc(10px + env(safe-area-inset-right));
+      width: clamp(96px, 16vw, 168px); aspect-ratio: 450 / 290; border-radius: 10px; overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, .12); background: rgba(8, 13, 24, .78);
+      backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    }
+    #minimap { width: 100%; height: 100%; display: block; }
+    #killfeed {
+      position: absolute; right: calc(10px + env(safe-area-inset-right)); top: calc(190px + env(safe-area-inset-top));
+      width: 210px; margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; align-items: flex-end;
+    }
+    #killfeed li {
+      font-size: 12px; padding: 3px 8px; border-radius: 6px; background: rgba(8, 13, 24, .72);
+      color: #b8c6e2; white-space: nowrap; border: 1px solid rgba(255, 255, 255, .06);
+    }
+    #killfeed .b { color: var(--blue); font-weight: 700; }
+    #killfeed .r { color: var(--red); font-weight: 700; }
+    #respawn {
+      position: absolute; left: 50%; top: 38%; transform: translate(-50%, -50%);
+      padding: 10px 18px; border-radius: 12px; background: rgba(8, 13, 24, .84);
+      border: 1px solid rgba(255, 255, 255, .14); font-weight: 700; font-size: 15px;
+      letter-spacing: .04em; white-space: nowrap;
+    }
+
+    /* 顶部工具按钮 */
+    #util {
+      position: fixed; top: calc(8px + env(safe-area-inset-top)); right: calc(8px + env(safe-area-inset-right));
+      display: flex; gap: 6px; z-index: 30;
+    }
+    #util button {
+      width: 36px; height: 36px; padding: 0; display: grid; place-items: center; border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, .14); background: rgba(8, 13, 24, .8); color: #e8eefc;
+      cursor: pointer; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    }
+    #util button:hover { background: rgba(33, 47, 78, .92); }
+    #util button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+    #util svg { width: 18px; height: 18px; display: block; }
+    #soundBtn .slash { display: none; }
+    #soundBtn.muted .wave { display: none; }
+    #soundBtn.muted .slash { display: block; }
+
+    #countdown {
+      position: absolute; inset: 0; display: grid; place-items: center; z-index: 22; pointer-events: none;
+      font-size: clamp(64px, 16vw, 140px); font-weight: 900; color: #fff; font-style: italic;
+      letter-spacing: .04em; text-shadow: 0 6px 30px rgba(0, 0, 0, .8);
+    }
+
+    /* 弹层 */
+    .overlay {
+      position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 18px;
+      overflow-y: auto; -webkit-overflow-scrolling: touch;
+      background: radial-gradient(1200px 800px at 50% 20%, rgba(24, 38, 70, .72), rgba(5, 8, 15, .93) 70%);
+    }
+    .overlay.dim { background: rgba(4, 7, 14, .74); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); }
+    .panel {
+      width: min(720px, 94vw); max-height: calc(100svh - 36px); overflow-y: auto;
+      padding: clamp(18px, 3vw, 30px); border-radius: 20px;
+      background: linear-gradient(180deg, rgba(20, 30, 52, .97), rgba(10, 16, 29, .97));
+      border: 1px solid rgba(255, 255, 255, .12); box-shadow: 0 24px 80px rgba(0, 0, 0, .5);
+    }
+    .panel.small { width: min(440px, 92vw); text-align: center; }
+    .eyebrow { font-size: 12px; letter-spacing: .22em; color: var(--gold); font-weight: 700; margin-bottom: 8px; }
+    h1 {
+      margin: 0 0 8px; font-size: clamp(34px, 7vw, 56px); letter-spacing: .06em; line-height: 1.05; font-weight: 900;
+      background: linear-gradient(90deg, #fff, #ffd166 62%, #ff8a5c);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .lead { margin: 0 0 14px; color: #b7c6e2; line-height: 1.6; font-size: 14px; }
+    .career { display: inline-block; margin-bottom: 14px; padding: 5px 10px; border-radius: 8px; background: rgba(255, 255, 255, .06); font-size: 12px; color: #c7d4ee; }
+    .group { margin: 12px 0; }
+    .group-label { font-size: 12px; color: #94a7ca; margin-bottom: 6px; font-weight: 600; }
+    .choices { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+    .choices.narrow { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 300px; }
+    .choices button {
+      min-height: 52px; padding: 8px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, .12);
+      background: rgba(255, 255, 255, .035); color: #cfdcf5; cursor: pointer; text-align: left; line-height: 1.3;
+      transition: background .15s, border-color .15s;
+    }
+    .choices button b { display: block; font-size: 14px; color: #fff; }
+    .choices button span { display: block; font-size: 11px; color: #8fa2c4; margin-top: 2px; }
+    .choices button:hover { background: rgba(255, 255, 255, .07); }
+    .choices button[aria-pressed="true"] {
+      border-color: var(--gold); background: rgba(255, 209, 102, .12);
+      box-shadow: inset 0 0 0 1px rgba(255, 209, 102, .35);
+    }
+    .choices.narrow button { text-align: center; min-height: 42px; padding: 8px 6px; font-weight: 600; }
+    .help {
+      margin: 14px 0 4px; padding: 10px 12px; border-radius: 12px; background: rgba(255, 255, 255, .04);
+      color: #b7c6e2; font-size: 12px; line-height: 1.7;
+    }
+    .help p { margin: 0; }
+    .help b { color: #fff; margin-right: 4px; }
+    .storage-note { font-size: 12px; color: #ff9f9f; margin: 8px 0 0; }
+    .start-bar {
+      position: sticky; bottom: 0; z-index: 2; margin-top: 10px; padding-top: 10px;
+      background: linear-gradient(180deg, rgba(10, 16, 29, 0), rgba(10, 16, 29, .97) 30%);
+    }
+    .start-bar .storage-note { margin: 0 0 8px; }
+    .start-bar button.primary { margin-top: 0; }
+    button.primary {
+      width: 100%; min-height: 48px; margin-top: 12px; padding: 12px 26px; border-radius: 13px; border: 0;
+      background: var(--gold); color: #1a1303; font-weight: 800; font-size: 16px; cursor: pointer;
+    }
+    button.primary:hover { background: #ffe08c; }
+    button.primary:focus-visible, .choices button:focus-visible, .overlay button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+    .actions { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
+    .actions button {
+      min-height: 44px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, .14);
+      background: rgba(255, 255, 255, .05); color: #dfe8fa; cursor: pointer; font-weight: 600;
+    }
+    .actions button:hover { background: rgba(255, 255, 255, .1); }
+    .actions button.primary { margin: 0; }
+    .panel h2 { margin: 0 0 8px; font-size: clamp(26px, 6vw, 38px); letter-spacing: .05em; }
+    .muted { color: #9fb0d0; font-size: 13px; line-height: 1.6; margin: 0; }
+    .result-score {
+      display: flex; justify-content: center; align-items: baseline; gap: 15px; margin: 10px 0;
+      font-size: 46px; font-weight: 800; font-variant-numeric: tabular-nums;
+    }
+    .result-score .blue { color: var(--blue); }
+    .result-score .red { color: var(--red); }
+    .result-score em { color: #61708f; font-style: normal; font-size: 26px; }
+    #resultTitle.win { color: var(--gold); }
+    #resultTitle.lose { color: #ff8e82; }
+    #resultTitle.draw { color: #cbd6ee; }
+
+    @media (max-width: 700px) {
+      .overlay { padding-top: 54px; }
+      .panel { max-height: calc(100svh - 70px); }
+      .status { top: calc(52px + env(safe-area-inset-top)); left: calc(8px + env(safe-area-inset-left)); width: 150px; padding: 8px 10px; }
+      .minimap-wrap { top: calc(52px + env(safe-area-inset-top)); right: calc(8px + env(safe-area-inset-right)); width: clamp(88px, 27vw, 128px); }
+      .scoreboard { top: calc(6px + env(safe-area-inset-top)); gap: 8px; padding: 5px 10px; font-size: 12px; }
+      .scoreboard b { font-size: 15px; }
+      .scoreboard .target { font-size: 11px; min-width: 34px; }
+      #util { top: calc(5px + env(safe-area-inset-top)); right: calc(6px + env(safe-area-inset-right)); gap: 4px; }
+      #util button { width: 32px; height: 32px; }
+      .choices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .choices.narrow { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: none; }
+      .help { font-size: 11px; }
+      #killfeed { display: none; }
+    }
+    @media (max-width: 480px) {
+      .status { width: 136px; padding: 7px 9px; }
+      .status-row { font-size: 11px; }
+      .panel { padding: 16px; border-radius: 16px; }
+      .lead { font-size: 13px; }
+      #respawn { font-size: 13px; }
+    }
+    @media (max-height: 520px) and (orientation: landscape) {
+      .overlay { padding-top: 48px; }
+      .panel { padding: 14px 18px; }
+      .choices button { min-height: 42px; padding: 5px 8px; }
+      .group { margin: 8px 0; }
+      .help { padding: 8px 10px; margin: 8px 0 2px; font-size: 11px; }
+      h1 { font-size: 32px; }
+      .lead { margin-bottom: 8px; }
+      button.primary { min-height: 42px; padding: 8px 20px; margin-top: 8px; }
+    }
+  </style>
+</head>
+<body>
+<main id="app" data-state="menu">
+  <canvas id="game" tabindex="-1" aria-label="巷战小队游戏画面"></canvas>
+
+  <div id="hud" hidden>
+    <div class="scoreboard">
+      <span class="team blue"><i></i>蓝队 <b id="scoreBlue">0</b></span>
+      <span class="target" id="timer">4:00</span>
+      <span class="team red"><b id="scoreRed">0</b> 红队<i></i></span>
+    </div>
+    <div class="status">
+      <div class="health"><div id="healthFill"></div></div>
+      <div class="status-row"><span id="healthText">120</span><span id="weaponName">步枪</span><span id="ammo">30 / 30</span></div>
+      <div id="reloadBar" hidden><span></span></div>
+    </div>
+    <div class="minimap-wrap"><canvas id="minimap" width="360" height="232" aria-label="小地图"></canvas></div>
+    <ul id="killfeed" aria-live="off"></ul>
+    <div id="respawn" role="status" hidden></div>
+  </div>
+
+  <div id="util">
+    <button id="pauseBtn" type="button" aria-label="暂停游戏" title="暂停" hidden>
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+    </button>
+    <button id="soundBtn" type="button" aria-label="静音" aria-pressed="false" title="静音">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M4 9v6h4l5 4V5L8 9H4Z"/>
+        <path class="wave" d="M16 9a4 4 0 0 1 0 6"/>
+        <path class="wave" d="M18.5 6.5a7.5 7.5 0 0 1 0 11"/>
+        <path class="slash" d="m4 4 16 16"/>
+      </svg>
+    </button>
+  </div>
+
+  <div id="countdown" hidden></div>
+
+  <section id="menu" class="overlay">
+    <div class="panel">
+      <div class="eyebrow">5V5 · 街区枪战</div>
+      <h1>巷战小队</h1>
+      <p class="lead">蓝队对红队，先拿下 25 次击败的一方获胜。你带 4 名 AI 队友，在夜巷里打一场快节奏团队枪战。队友可靠，但能赢还得靠你。</p>
+      <div class="career" id="career"></div>
+
+      <div class="group">
+        <div class="group-label">选择主武器</div>
+        <div class="choices" id="weapons">
+          <button type="button" data-weapon="rifle" aria-pressed="true"><b>步枪</b><span>均衡 · 中距离</span></button>
+          <button type="button" data-weapon="smg" aria-pressed="false"><b>冲锋枪</b><span>高射速 · 近战压制</span></button>
+          <button type="button" data-weapon="shotgun" aria-pressed="false"><b>霰弹枪</b><span>贴脸爆发</span></button>
+          <button type="button" data-weapon="sniper" aria-pressed="false"><b>狙击枪</b><span>远程点杀</span></button>
+        </div>
+      </div>
+
+      <div class="group">
+        <div class="group-label">对手强度</div>
+        <div class="choices narrow" id="difficulties">
+          <button type="button" data-difficulty="easy" aria-pressed="false">简单</button>
+          <button type="button" data-difficulty="normal" aria-pressed="true">普通</button>
+          <button type="button" data-difficulty="hard" aria-pressed="false">困难</button>
+        </div>
+      </div>
+
+      <div class="help">
+        <p><b>电脑</b>WASD / 方向键移动 · 鼠标瞄准 · 左键射击 · R 换弹 · P / Esc 暂停</p>
+        <p><b>手机</b>左半屏拖动移动 · 右半屏拖动瞄准并自动开火 · 子弹会自动装填</p>
+      </div>
+      <div class="start-bar">
+        <p class="storage-note" id="storageNote" hidden></p>
+        <button id="startBtn" class="primary" type="button">开始对战</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="pause" class="overlay dim" hidden>
+    <div class="panel small">
+      <h2>已暂停</h2>
+      <p class="muted">对局已暂停。继续后需要重新按键或点击，才会移动和射击。</p>
+      <div class="actions">
+        <button id="resumeBtn" class="primary" type="button">继续游戏</button>
+        <button id="restartBtn" type="button">重新开始</button>
+        <button id="menuBtn" type="button">返回菜单</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="result" class="overlay dim" hidden>
+    <div class="panel small">
+      <div class="eyebrow" id="resultKicker">对局结束</div>
+      <h2 id="resultTitle">胜利</h2>
+      <div class="result-score"><span class="blue" id="resultBlue">0</span><em>:</em><span class="red" id="resultRed">0</span></div>
+      <p class="muted" id="resultStats"></p>
+      <div class="actions">
+        <button id="againBtn" class="primary" type="button">再来一局</button>
+        <button id="resultMenuBtn" type="button">返回菜单</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+'use strict'
+
+/* ═══════════════════════ 配置 ═══════════════════════ */
+const WORLD = { w: 1800, h: 1160 }
+const STEP = 1 / 60
+const WIN_SCORE = 25
+const MATCH_TIME = 240
+const TILE = 40
+const PLAYER_SPEED = 235
+const AGENT_RADIUS = 15
+
+const WEAPONS = {
+  rifle:   { name: '步枪',   damage: 13, pellets: 1, cooldown: 0.105, mag: 30, reload: 1.9,  spread: 0.028, speed: 1100, range: 900,  aiNear: 180, aiFar: 420, tag: '均衡 · 中距离' },
+  smg:     { name: '冲锋枪', damage: 8,  pellets: 1, cooldown: 0.068, mag: 36, reload: 1.55, spread: 0.055, speed: 1000, range: 700,  aiNear: 120, aiFar: 300, tag: '高射速 · 近战压制' },
+  shotgun: { name: '霰弹枪', damage: 9,  pellets: 7, cooldown: 0.72,  mag: 6,  reload: 2.15, spread: 0.19,  speed: 900,  range: 380,  aiNear: 90,  aiFar: 200, tag: '贴脸爆发' },
+  sniper:  { name: '狙击枪', damage: 58, pellets: 1, cooldown: 1.0,   mag: 5,  reload: 2.35, spread: 0.008, speed: 1800, range: 1400, aiNear: 380, aiFar: 780, tag: '远程点杀' },
+}
+const WEAPON_KEYS = ['rifle', 'smg', 'shotgun', 'sniper']
+const DIFFS = {
+  easy:   { label: '简单', reaction: 0.48, spread: 1.8,  speed: 170, turn: 7,  lead: 0,    think: 0.24, damage: 0.65 },
+  normal: { label: '普通', reaction: 0.28, spread: 1.15, speed: 185, turn: 10, lead: 0.3,  think: 0.18, damage: 0.82 },
+  hard:   { label: '困难', reaction: 0.15, spread: 0.75, speed: 200, turn: 14, lead: 0.75, think: 0.12, damage: 1.0 },
+}
+const ALLY_WEAPONS = ['rifle', 'smg', 'shotgun', 'rifle']
+const ENEMY_WEAPONS = ['rifle', 'smg', 'shotgun', 'sniper', 'rifle']
+const ALLY_NAMES = ['阿岩', '小野', '老K', '阿飞']
+const ENEMY_NAMES = ['赤狼', '火狐', '夜鹰', '铁牛', '毒蜂']
+const SPAWN_BLUE = [{ x: 100, y: 580 }, { x: 100, y: 400 }, { x: 100, y: 760 }, { x: 300, y: 520 }, { x: 300, y: 640 }]
+const SPAWN_RED = SPAWN_BLUE.map(p => ({ x: WORLD.w - p.x, y: WORLD.h - p.y }))
+
+// 地图：周长对称，外圈 40px 边界墙。kind 只影响画法。
+const WALLS = [
+  { x: 0, y: 0, w: WORLD.w, h: 40, kind: 'wall' },
+  { x: 0, y: WORLD.h - 40, w: WORLD.w, h: 40, kind: 'wall' },
+  { x: 0, y: 0, w: 40, h: WORLD.h, kind: 'wall' },
+  { x: WORLD.w - 40, y: 0, w: 40, h: WORLD.h, kind: 'wall' },
+  { x: 160, y: 150, w: 300, h: 230, kind: 'building' },
+  { x: 1340, y: 780, w: 300, h: 230, kind: 'building' },
+  { x: 1340, y: 150, w: 300, h: 230, kind: 'building' },
+  { x: 160, y: 780, w: 300, h: 230, kind: 'building' },
+  { x: 860, y: 460, w: 80, h: 240, kind: 'container' },
+  { x: 620, y: 300, w: 90, h: 90, kind: 'crate' },
+  { x: 1090, y: 770, w: 90, h: 90, kind: 'crate' },
+  { x: 620, y: 770, w: 90, h: 90, kind: 'crate' },
+  { x: 1090, y: 300, w: 90, h: 90, kind: 'crate' },
+  { x: 470, y: 560, w: 140, h: 100, kind: 'crate' },
+  { x: 1190, y: 500, w: 140, h: 100, kind: 'crate' },
+  { x: 860, y: 130, w: 80, h: 110, kind: 'crate' },
+  { x: 860, y: 920, w: 80, h: 110, kind: 'crate' },
+]
+
+const SAVE_KEY = 'zmzai.games.alley-squad.save'
+const SAVE_VERSION = 1
+const STORAGE_DEFAULT_NOTE = '本设备无法保存战绩，本次仍可正常游玩。'
+
+/* ═══════════════════════ 工具 ═══════════════════════ */
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v
+const dist2 = (ax, ay, bx, by) => { const dx = ax - bx, dy = ay - by; return dx * dx + dy * dy }
+const lerp = (a, b, t) => a + (b - a) * t
+const angleDiff = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b))
+const approachAngle = (current, target, step) => current + clamp(angleDiff(target, current), -step, step)
+const formatTime = seconds => {
+  const t = Math.max(0, Math.ceil(seconds))
+  return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0')
+}
+
+function createRng(seed) {
+  let s = (seed >>> 0) || 0x9e3779b9
+  return () => {
+    s = (Math.imul(s, 1664525) + 1013904223) >>> 0
+    return s / 4294967296
+  }
+}
+let rng = createRng(1)
+
+/* ═══════════════════════ DOM ═══════════════════════ */
+const app = document.querySelector('#app')
+const canvas = document.querySelector('#game')
+const ctx = canvas.getContext('2d')
+const hudEl = document.querySelector('#hud')
+const scoreBlueEl = document.querySelector('#scoreBlue')
+const scoreRedEl = document.querySelector('#scoreRed')
+const timerEl = document.querySelector('#timer')
+const healthFillEl = document.querySelector('#healthFill')
+const healthTextEl = document.querySelector('#healthText')
+const weaponNameEl = document.querySelector('#weaponName')
+const ammoEl = document.querySelector('#ammo')
+const reloadBarEl = document.querySelector('#reloadBar')
+const reloadFillEl = reloadBarEl.firstElementChild
+const minimapCanvas = document.querySelector('#minimap')
+const mmCtx = minimapCanvas.getContext('2d')
+const killfeedEl = document.querySelector('#killfeed')
+const respawnEl = document.querySelector('#respawn')
+const countdownEl = document.querySelector('#countdown')
+const pauseBtn = document.querySelector('#pauseBtn')
+const soundBtn = document.querySelector('#soundBtn')
+const menuEl = document.querySelector('#menu')
+const careerEl = document.querySelector('#career')
+const storageNoteEl = document.querySelector('#storageNote')
+const startBtn = document.querySelector('#startBtn')
+const pauseEl = document.querySelector('#pause')
+const resumeBtn = document.querySelector('#resumeBtn')
+const restartBtn = document.querySelector('#restartBtn')
+const menuBtn = document.querySelector('#menuBtn')
+const resultEl = document.querySelector('#result')
+const resultKickerEl = document.querySelector('#resultKicker')
+const resultTitleEl = document.querySelector('#resultTitle')
+const resultBlueEl = document.querySelector('#resultBlue')
+const resultRedEl = document.querySelector('#resultRed')
+const resultStatsEl = document.querySelector('#resultStats')
+const againBtn = document.querySelector('#againBtn')
+const resultMenuBtn = document.querySelector('#resultMenuBtn')
+
+/* ═══════════════════════ 设置与存档 ═══════════════════════ */
+const settings = { weapon: 'rifle', difficulty: 'normal', muted: false }
+const career = { wins: 0, losses: 0, bestKills: 0 }
+let persistAvailable = true
+
+function loadSave() {
+  let stored
+  try {
+    stored = localStorage.getItem(SAVE_KEY)
+  } catch {
+    persistAvailable = false
+    return
+  }
+  let raw
+  try { raw = JSON.parse(stored || 'null') } catch { return }
+  if (!raw || typeof raw !== 'object' || raw.version !== SAVE_VERSION) return
+  if (raw.settings && typeof raw.settings === 'object') {
+    if (WEAPON_KEYS.includes(raw.settings.weapon)) settings.weapon = raw.settings.weapon
+    if (Object.prototype.hasOwnProperty.call(DIFFS, raw.settings.difficulty)) settings.difficulty = raw.settings.difficulty
+    settings.muted = raw.settings.muted === true
+  }
+  if (raw.career && typeof raw.career === 'object') {
+    for (const key of ['wins', 'losses', 'bestKills']) {
+      if (Number.isInteger(raw.career[key]) && raw.career[key] >= 0) career[key] = raw.career[key]
+    }
+  }
+}
+
+function saveGame() {
+  if (!persistAvailable) return false
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify({ version: SAVE_VERSION, settings, career }))
+    return true
+  } catch {
+    persistAvailable = false
+    return false
+  }
+}
+
+function updateSoundButton() {
+  soundBtn.classList.toggle('muted', settings.muted)
+  soundBtn.setAttribute('aria-pressed', String(settings.muted))
+  soundBtn.setAttribute('aria-label', settings.muted ? '开启声音' : '静音')
+  soundBtn.title = settings.muted ? '开启声音' : '静音'
+  if (masterGain) masterGain.gain.value = settings.muted ? 0 : MASTER_VOLUME
+}
+
+function updateMenuInfo() {
+  if (!persistAvailable) {
+    careerEl.textContent = '本设备无法保存战绩'
+    storageNoteEl.textContent = STORAGE_DEFAULT_NOTE
+    storageNoteEl.hidden = false
+  } else {
+    careerEl.textContent = `生涯战绩：胜 ${career.wins} · 负 ${career.losses} · 单局最多击败 ${career.bestKills}`
+    storageNoteEl.hidden = true
+  }
+  document.querySelectorAll('[data-weapon]').forEach(btn => btn.setAttribute('aria-pressed', String(btn.dataset.weapon === settings.weapon)))
+  document.querySelectorAll('[data-difficulty]').forEach(btn => btn.setAttribute('aria-pressed', String(btn.dataset.difficulty === settings.difficulty)))
+}
+
+/* ═══════════════════════ 声音 ═══════════════════════ */
+const MASTER_VOLUME = 0.45
+let audioCtx = null
+let masterGain = null
+let noiseBuffer = null
+
+function audioOn() { return !!audioCtx && !settings.muted }
+function ensureAudio() {
+  if (!audioCtx) {
+    const AC = window.AudioContext || window.webkitAudioContext
+    if (!AC) return
+    try {
+      audioCtx = new AC()
+      masterGain = audioCtx.createGain()
+      masterGain.gain.value = settings.muted ? 0 : MASTER_VOLUME
+      masterGain.connect(audioCtx.destination)
+      noiseBuffer = audioCtx.createBuffer(1, Math.floor(audioCtx.sampleRate * 0.4), audioCtx.sampleRate)
+      const data = noiseBuffer.getChannelData(0)
+      for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1
+    } catch { audioCtx = null }
+  }
+  if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {})
+}
+
+function tone(freq, delay, duration, type = 'triangle', volume = 0.08) {
+  if (!audioOn()) return
+  try {
+    const t = audioCtx.currentTime + delay
+    const osc = audioCtx.createOscillator()
+    const gain = audioCtx.createGain()
+    osc.type = type
+    osc.frequency.setValueAtTime(freq, t)
+    gain.gain.setValueAtTime(0.0001, t)
+    gain.gain.exponentialRampToValueAtTime(volume, t + 0.008)
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + duration)
+    osc.connect(gain).connect(masterGain)
+    osc.start(t)
+    osc.stop(t + duration + 0.03)
+  } catch { /* 音频失败不影响游戏 */ }
+}
+
+function noiseBurst(duration, frequency, q, volume, type = 'bandpass', delay = 0) {
+  if (!audioOn() || !noiseBuffer) return
+  try {
+    const t = audioCtx.currentTime + delay
+    const src = audioCtx.createBufferSource()
+    src.buffer = noiseBuffer
+    src.loop = true
+    const filter = audioCtx.createBiquadFilter()
+    filter.type = type
+    filter.frequency.setValueAtTime(frequency, t)
+    filter.Q.value = q
+    const gain = audioCtx.createGain()
+    gain.gain.setValueAtTime(0.0001, t)
+    gain.gain.exponentialRampToValueAtTime(volume, t + 0.008)
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + duration)
+    src.connect(filter).connect(gain).connect(masterGain)
+    src.start(t)
+    src.stop(t + duration + 0.03)
+  } catch { /* 音频失败不影响游戏 */ }
+}
+
+function playShoot(kind, volume = 1) {
+  if (!audioOn()) return
+  if (kind === 'smg') { noiseBurst(0.055, 1700, 0.9, 0.10 * volume); tone(180, 0, 0.04, 'square', 0.03 * volume) }
+  else if (kind === 'shotgun') { noiseBurst(0.18, 700, 0.6, 0.2 * volume, 'lowpass'); tone(80, 0, 0.12, 'square', 0.07 * volume) }
+  else if (kind === 'sniper') { noiseBurst(0.26, 520, 0.5, 0.24 * volume, 'lowpass'); tone(95, 0, 0.2, 'sawtooth', 0.05 * volume) }
+  else { noiseBurst(0.09, 1300, 0.8, 0.15 * volume); tone(140, 0, 0.06, 'square', 0.045 * volume) }
+}
+function playClick() { tone(520, 0, 0.04, 'sine', 0.035) }
+function playHit() { tone(1100, 0, 0.045, 'square', 0.05) }
+function playKill() { tone(660, 0, 0.07, 'triangle', 0.07); tone(990, 0.07, 0.1, 'triangle', 0.07) }
+function playHurt() { noiseBurst(0.08, 300, 0.7, 0.16, 'lowpass'); tone(90, 0, 0.12, 'sawtooth', 0.04) }
+function playReloadStart() { tone(300, 0, 0.04, 'square', 0.035) }
+function playReloadDone() { tone(520, 0, 0.05, 'square', 0.035) }
+function playRespawn() { tone(440, 0, 0.06, 'sine', 0.05); tone(660, 0.06, 0.08, 'sine', 0.05) }
+function playMatchEnd(winner) {
+  if (winner === 'blue') { [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.11, 0.16, 'triangle', 0.07)) }
+  else if (winner === 'red') { [330, 262, 196].forEach((f, i) => tone(f, i * 0.13, 0.2, 'triangle', 0.06)) }
+  else { tone(440, 0, 0.1, 'sine', 0.05); tone(440, 0.15, 0.1, 'sine', 0.05) }
+}
+
+/* ═══════════════════════ 几何 / 寻路 ═══════════════════════ */
+function circleRect(cx, cy, r, rx, ry, rw, rh) {
+  const nx = clamp(cx, rx, rx + rw), ny = clamp(cy, ry, ry + rh)
+  const dx = cx - nx, dy = cy - ny
+  return dx * dx + dy * dy < r * r
+}
+
+function collideCircleWalls(a) {
+  const r = a.radius
+  for (const w of WALLS) {
+    const nx = clamp(a.x, w.x, w.x + w.w), ny = clamp(a.y, w.y, w.y + w.h)
+    let dx = a.x - nx, dy = a.y - ny
+    const d2 = dx * dx + dy * dy
+    if (d2 < r * r) {
+      if (d2 > 1e-6) {
+        const d = Math.sqrt(d2), push = r - d
+        a.x += (dx / d) * push
+        a.y += (dy / d) * push
+      } else {
+        const left = a.x - w.x, right = w.x + w.w - a.x, top = a.y - w.y, bottom = w.y + w.h - a.y
+        const m = Math.min(left, right, top, bottom)
+        if (m === left) a.x = w.x - r
+        else if (m === right) a.x = w.x + w.w + r
+        else if (m === top) a.y = w.y - r
+        else a.y = w.y + w.h + r
+      }
+    }
+  }
+}
+
+// 线段与轴对齐矩形相交，返回进入参数 t（0..1），不相交返回 null。
+function segmentRectT(x1, y1, x2, y2, rx, ry, rw, rh) {
+  const dx = x2 - x1, dy = y2 - y1
+  let tmin = 0, tmax = 1
+  if (Math.abs(dx) < 1e-9) {
+    if (x1 < rx || x1 > rx + rw) return null
+  } else {
+    let a = (rx - x1) / dx, b = (rx + rw - x1) / dx
+    if (a > b) { const t = a; a = b; b = t }
+    tmin = Math.max(tmin, a); tmax = Math.min(tmax, b)
+    if (tmin > tmax) return null
+  }
+  if (Math.abs(dy) < 1e-9) {
+    if (y1 < ry || y1 > ry + rh) return null
+  } else {
+    let a = (ry - y1) / dy, b = (ry + rh - y1) / dy
+    if (a > b) { const t = a; a = b; b = t }
+    tmin = Math.max(tmin, a); tmax = Math.min(tmax, b)
+    if (tmin > tmax) return null
+  }
+  return tmin
+}
+
+function segmentCircleT(x1, y1, x2, y2, cx, cy, r) {
+  const dx = x2 - x1, dy = y2 - y1
+  const fx = x1 - cx, fy = y1 - cy
+  const a = dx * dx + dy * dy
+  if (a < 1e-9) return null
+  const b = 2 * (fx * dx + fy * dy)
+  const c = fx * fx + fy * fy - r * r
+  const disc = b * b - 4 * a * c
+  if (disc < 0) return null
+  const t = (-b - Math.sqrt(disc)) / (2 * a)
+  return t >= 0 && t <= 1 ? t : null
+}
+
+function hasLOS(x1, y1, x2, y2) {
+  for (const w of WALLS) {
+    if (segmentRectT(x1, y1, x2, y2, w.x, w.y, w.w, w.h) !== null) return false
+  }
+  return true
+}
+
+function segmentClear(x1, y1, x2, y2, margin) {
+  for (const w of WALLS) {
+    if (segmentRectT(x1, y1, x2, y2, w.x - margin, w.y - margin, w.w + 2 * margin, w.h + 2 * margin) !== null) return false
+  }
+  return true
+}
+
+const COLS = Math.ceil(WORLD.w / TILE)
+const ROWS = Math.ceil(WORLD.h / TILE)
+const walkable = new Uint8Array(COLS * ROWS)
+
+function buildWalkable() {
+  for (let r = 0; r < ROWS; r++) {
+    for (let c = 0; c < COLS; c++) {
+      const x = c * TILE + TILE / 2, y = r * TILE + TILE / 2
+      let ok = true
+      for (const w of WALLS) {
+        if (circleRect(x, y, AGENT_RADIUS + 4, w.x, w.y, w.w, w.h)) { ok = false; break }
+      }
+      walkable[r * COLS + c] = ok ? 1 : 0
+    }
+  }
+}
+
+function cellOf(x, y) {
+  return { c: clamp(Math.floor(x / TILE), 0, COLS - 1), r: clamp(Math.floor(y / TILE), 0, ROWS - 1) }
+}
+
+function nearestWalkableCell(c, r) {
+  if (c < 0 || r < 0 || c >= COLS || r >= ROWS) return null
+  if (walkable[r * COLS + c]) return { c, r }
+  for (let radius = 1; radius <= 8; radius++) {
+    for (let dr = -radius; dr <= radius; dr++) {
+      for (let dc = -radius; dc <= radius; dc++) {
+        if (Math.abs(dr) !== radius && Math.abs(dc) !== radius) continue
+        const cc = c + dc, rr = r + dr
+        if (cc < 0 || rr < 0 || cc >= COLS || rr >= ROWS) continue
+        if (walkable[rr * COLS + cc]) return { c: cc, r: rr }
+      }
+    }
+  }
+  return null
+}
+
+function smoothPath(sx, sy, points) {
+  if (!points.length) return points
+  const out = []
+  let cx = sx, cy = sy, i = 0
+  while (i < points.length) {
+    let far = i
+    for (let j = points.length - 1; j > i; j--) {
+      if (segmentClear(cx, cy, points[j].x, points[j].y, AGENT_RADIUS + 2)) { far = j; break }
+    }
+    out.push(points[far])
+    cx = points[far].x
+    cy = points[far].y
+    i = far + 1
+  }
+  return out
+}
+
+function findPath(sx, sy, tx, ty) {
+  const startCell = cellOf(sx, sy), goalCell = cellOf(tx, ty)
+  const s = nearestWalkableCell(startCell.c, startCell.r)
+  const g = nearestWalkableCell(goalCell.c, goalCell.r)
+  if (!s || !g) return []
+  const start = s.r * COLS + s.c, goal = g.r * COLS + g.c
+  if (start === goal) return [{ x: tx, y: ty }]
+
+  const prev = new Int32Array(COLS * ROWS).fill(-1)
+  const queue = new Int32Array(COLS * ROWS)
+  let head = 0, tail = 0
+  queue[tail++] = start
+  prev[start] = start
+  while (head < tail) {
+    const cur = queue[head++]
+    if (cur === goal) break
+    const cc = cur % COLS, cr = (cur / COLS) | 0
+    if (cc > 0) { const n = cur - 1; if (walkable[n] && prev[n] === -1) { prev[n] = cur; queue[tail++] = n } }
+    if (cc < COLS - 1) { const n = cur + 1; if (walkable[n] && prev[n] === -1) { prev[n] = cur; queue[tail++] = n } }
+    if (cr > 0) { const n = cur - COLS; if (walkable[n] && prev[n] === -1) { prev[n] = cur; queue[tail++] = n } }
+    if (cr < ROWS - 1) { const n = cur + COLS; if (walkable[n] && prev[n] === -1) { prev[n] = cur; queue[tail++] = n } }
+  }
+  if (prev[goal] === -1) return []
+  const cells = []
+  let cur = goal
+  while (cur !== start) {
+    cells.push(cur)
+    cur = prev[cur]
+    if (cur < 0) return []
+  }
+  cells.reverse()
+  const points = cells.map(idx => ({ x: (idx % COLS) * TILE + TILE / 2, y: ((idx / COLS) | 0) * TILE + TILE / 2 }))
+  return smoothPath(sx, sy, points)
+}
+
+/* ═══════════════════════ 游戏状态 ═══════════════════════ */
+let state = 'menu' // menu | countdown | playing | paused | over
+let player = null
+let agents = []
+let bullets = []
+let particles = []
+let score = { blue: 0, red: 0 }
+let timeLeft = MATCH_TIME
+let countdown = 0
+let winner = null
+let elapsedBefore = 0
+let debugBotsPaused = false
+let bulletsCountThisStep = 0
+
+let hurtFlash = 0
+let hitMarker = 0
+let shake = 0
+let killMarker = 0
+
+const cam = { x: WORLD.w / 2, y: WORLD.h / 2 }
+let zoom = 1
+let cssW = 0, cssH = 0, dpr = 1
+
+const keys = new Set()
+const input = {
+  mouseX: 0, mouseY: 0, mouseDown: false, touchMode: false,
+  sticks: { move: null, aim: null },
+}
+
+let lastFrame = performance.now()
+let accumulator = 0
+
+/* ═══════════════════════ 渲染 / 相机 ═══════════════════════ */
+function resize() {
+  const rect = app.getBoundingClientRect()
+  cssW = Math.max(1, rect.width)
+  cssH = Math.max(1, rect.height)
+  dpr = Math.min(window.devicePixelRatio || 1, 2)
+  const w = Math.max(1, Math.round(cssW * dpr))
+  const h = Math.max(1, Math.round(cssH * dpr))
+  if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h }
+  zoom = Math.min(2.4, Math.max(cssW / 1180, cssH / 900, 0.72))
+  clampCamera()
+  updateCursor()
+}
+
+function clampCamera() {
+  if (cssW <= 0 || cssH <= 0) return
+  const halfW = cssW / 2 / zoom, halfH = cssH / 2 / zoom
+  if (halfW * 2 >= WORLD.w) cam.x = WORLD.w / 2
+  else cam.x = clamp(cam.x, halfW, WORLD.w - halfW)
+  if (halfH * 2 >= WORLD.h) cam.y = WORLD.h / 2
+  else cam.y = clamp(cam.y, halfH, WORLD.h - halfH)
+}
+
+function updateCamera(dt) {
+  if (state === 'menu' || !player) {
+    cam.x = WORLD.w / 2
+    cam.y = WORLD.h / 2
+    clampCamera()
+    return
+  }
+  if (state === 'playing' || state === 'countdown') {
+    const k = 1 - Math.exp(-9 * Math.min(dt, 0.05))
+    cam.x += (player.x - cam.x) * k
+    cam.y += (player.y - cam.y) * k
+    clampCamera()
+  }
+}
+
+function updateCursor() {
+  canvas.style.cursor = state === 'playing' && !input.touchMode ? 'none' : 'default'
+}
+
+function screenToWorld(sx, sy) {
+  return { x: cam.x + (sx - cssW / 2) / zoom, y: cam.y + (sy - cssH / 2) / zoom }
+}
+
+/* ═══════════════════════ 输入 ═══════════════════════ */
+const MOVE_KEYS = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowLeft', 'ArrowDown', 'ArrowRight'])
+const GAME_KEYS = new Set([...MOVE_KEYS, 'KeyR', 'KeyP', 'Escape', 'Space'])
+
+window.addEventListener('keydown', event => {
+  if (event.repeat) {
+    if (MOVE_KEYS.has(event.code) && state === 'playing') event.preventDefault()
+    return
+  }
+  ensureAudio()
+  if (state === 'playing' || state === 'paused') {
+    if (event.code === 'KeyP' || event.code === 'Escape') {
+      event.preventDefault()
+      if (state === 'playing') pauseGame()
+      else resumeGame()
+      return
+    }
+  }
+  if (state !== 'playing') return
+  if (event.code === 'KeyR') {
+    event.preventDefault()
+    if (player && player.alive) startReload(player)
+    return
+  }
+  if (MOVE_KEYS.has(event.code) || event.code === 'Space') {
+    event.preventDefault()
+    keys.add(event.code)
+  }
+})
+window.addEventListener('keyup', event => {
+  if (MOVE_KEYS.has(event.code) || event.code === 'Space') keys.delete(event.code)
+})
+
+function clearInputState() {
+  keys.clear()
+  input.mouseDown = false
+  input.sticks.move = null
+  input.sticks.aim = null
+}
+
+function canvasPoint(event) {
+  const rect = canvas.getBoundingClientRect()
+  return { x: event.clientX - rect.left, y: event.clientY - rect.top }
+}
+
+canvas.addEventListener('pointerdown', event => {
+  ensureAudio()
+  if (event.pointerType === 'touch') {
+    input.touchMode = true
+    updateCursor()
+    if (state !== 'playing') return
+    const point = canvasPoint(event)
+    const stick = point.x < cssW / 2 ? 'move' : 'aim'
+    if (input.sticks[stick]) return
+    input.sticks[stick] = { id: event.pointerId, startX: point.x, startY: point.y, x: point.x, y: point.y }
+    try { canvas.setPointerCapture(event.pointerId) } catch { /* 指针已释放 */ }
+    event.preventDefault()
+    return
+  }
+  if (event.button !== 0) return
+  input.touchMode = false
+  updateCursor()
+  const point = canvasPoint(event)
+  input.mouseX = point.x
+  input.mouseY = point.y
+  if (state === 'playing') input.mouseDown = true
+  event.preventDefault()
+})
+canvas.addEventListener('pointermove', event => {
+  if (event.pointerType === 'touch') {
+    const stick = event.pointerId === input.sticks.move?.id ? input.sticks.move
+      : event.pointerId === input.sticks.aim?.id ? input.sticks.aim : null
+    if (!stick) return
+    const point = canvasPoint(event)
+    stick.x = point.x
+    stick.y = point.y
+    event.preventDefault()
+    return
+  }
+  const point = canvasPoint(event)
+  input.mouseX = point.x
+  input.mouseY = point.y
+})
+function releasePointer(event) {
+  if (event.pointerType === 'touch') {
+    if (input.sticks.move?.id === event.pointerId) input.sticks.move = null
+    if (input.sticks.aim?.id === event.pointerId) input.sticks.aim = null
+  } else {
+    input.mouseDown = false
+  }
+}
+canvas.addEventListener('pointerup', releasePointer)
+canvas.addEventListener('pointercancel', releasePointer)
+canvas.addEventListener('lostpointercapture', releasePointer)
+canvas.addEventListener('contextmenu', event => event.preventDefault())
+
+window.addEventListener('blur', () => {
+  clearInputState()
+  if (state === 'playing') pauseGame()
+})
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    clearInputState()
+    if (state === 'playing') pauseGame()
+  } else {
+    lastFrame = performance.now()
+    accumulator = 0
+  }
+})
+window.addEventListener('orientationchange', () => {
+  clearInputState()
+  resize()
+})
+
+/* ═══════════════════════ 实体与对局 ═══════════════════════ */
+function newAgent({ id, team, isPlayer, name, x, y, weaponId, angle }) {
+  const maxHp = isPlayer ? 120 : 100
+  return {
+    id, team, isPlayer, name, x, y, prevX: x, prevY: y, angle, radius: AGENT_RADIUS,
+    maxHp, hp: maxHp, alive: true, respawnTimer: 0, invuln: 1.2,
+    weaponId, ammo: WEAPONS[weaponId].mag, fireCd: 0, reload: 0, reloadMax: 0,
+    kills: 0, deaths: 0, shots: 0, hits: 0,
+    vx: 0, vy: 0, muzzle: 0, hitFlash: 0,
+    targetId: null, targetVisible: false, think: 0, react: 0,
+    path: null, pathI: 0, repath: 0, strafe: rng() < 0.5 ? -1 : 1, strafeT: 0,
+  }
+}
+
+function createAgents() {
+  agents = []
+  player = newAgent({ id: 0, team: 'blue', isPlayer: true, name: '你', x: SPAWN_BLUE[0].x, y: SPAWN_BLUE[0].y, weaponId: settings.weapon, angle: 0 })
+  agents.push(player)
+  for (let i = 0; i < 4; i++) {
+    const s = SPAWN_BLUE[i + 1]
+    agents.push(newAgent({ id: agents.length, team: 'blue', isPlayer: false, name: ALLY_NAMES[i], x: s.x, y: s.y, weaponId: ALLY_WEAPONS[i], angle: 0 }))
+  }
+  for (let i = 0; i < 5; i++) {
+    const s = SPAWN_RED[i]
+    agents.push(newAgent({ id: agents.length, team: 'red', isPlayer: false, name: ENEMY_NAMES[i], x: s.x, y: s.y, weaponId: ENEMY_WEAPONS[i], angle: Math.PI }))
+  }
+}
+
+function startMatch() {
+  ensureAudio()
+  clearInputState()
+  bullets = []
+  particles = []
+  score = { blue: 0, red: 0 }
+  timeLeft = MATCH_TIME
+  winner = null
+  countdown = 3.0
+  hurtFlash = 0; hitMarker = 0; shake = 0; killMarker = 0
+  killfeedEl.replaceChildren()
+  statusKillerFeedReset()
+  rng = createRng((Date.now() ^ Math.floor(Math.random() * 0xffffffff)) >>> 0)
+  createAgents()
+  cam.x = player.x; cam.y = player.y; clampCamera()
+  input.mouseX = cssW * 0.7; input.mouseY = cssH * 0.5
+  state = 'countdown'
+  lastFrame = performance.now()
+  accumulator = 0
+  applyStateScreen()
+  canvas.focus({ preventScroll: true })
+}
+
+let killFeedTimeouts = []
+function statusKillerFeedReset() {
+  for (const t of killFeedTimeouts) clearTimeout(t)
+  killFeedTimeouts = []
+}
+
+function pauseGame() {
+  if (state !== 'playing') return
+  state = 'paused'
+  clearInputState()
+  applyStateScreen()
+  resumeBtn.focus({ preventScroll: true })
+}
+
+function resumeGame() {
+  if (state !== 'paused') return
+  state = 'playing'
+  clearInputState()
+  lastFrame = performance.now()
+  accumulator = 0
+  applyStateScreen()
+  canvas.focus({ preventScroll: true })
+}
+
+function returnToMenu() {
+  if (state === 'over' || state === 'paused' || state === 'playing' || state === 'countdown') {
+    state = 'menu'
+    player = null
+    agents = []
+    bullets = []
+    particles = []
+    winner = null
+    clearInputState()
+    killfeedEl.replaceChildren()
+    statusKillerFeedReset()
+    respawnEl.hidden = true
+    updateMenuInfo()
+    applyStateScreen()
+    startBtn.focus({ preventScroll: true })
+  }
+}
+
+function endMatch(result) {
+  if (state === 'over' || state === 'menu') return
+  const duration = Math.min(MATCH_TIME, Math.max(0, MATCH_TIME - timeLeft))
+  winner = result
+  state = 'over'
+  clearInputState()
+  if (result === 'blue') career.wins += 1
+  else if (result === 'red') career.losses += 1
+  if (player) career.bestKills = Math.max(career.bestKills, player.kills)
+  saveGame()
+  const accuracy = player && player.shots > 0 ? Math.round((player.hits / player.shots) * 100) : 0
+  resultKickerEl.textContent = score.blue >= WIN_SCORE || score.red >= WIN_SCORE ? '达到击败目标' : '时间到'
+  resultTitleEl.textContent = result === 'blue' ? '胜利' : result === 'red' ? '惜败' : '平局'
+  resultTitleEl.className = result === 'blue' ? 'win' : result === 'red' ? 'lose' : 'draw'
+  resultBlueEl.textContent = score.blue
+  resultRedEl.textContent = score.red
+  resultStatsEl.textContent = `击败 ${player ? player.kills : 0} · 阵亡 ${player ? player.deaths : 0} · 命中率 ${accuracy}% · 用时 ${formatTime(duration)}`
+  applyStateScreen()
+  updateMenuInfo()
+  againBtn.focus({ preventScroll: true })
+  playMatchEnd(result)
+}
+
+function applyStateScreen() {
+  menuEl.hidden = state !== 'menu'
+  hudEl.hidden = state === 'menu' || state === 'over'
+  pauseEl.hidden = state !== 'paused'
+  resultEl.hidden = state !== 'over'
+  countdownEl.hidden = state !== 'countdown'
+  pauseBtn.hidden = state !== 'playing'
+  app.dataset.state = state
+  if (state === 'menu') updateMenuInfo()
+  updateHud()
+  updateCursor()
+}
+
+/* ═══════════════════════ 伤害 / 死亡 / 重生 ═══════════════════════ */
+function pushFeed(killer, victim) {
+  const li = document.createElement('li')
+  const add = (text, cls) => {
+    const span = document.createElement('span')
+    span.className = cls
+    span.textContent = text
+    li.append(span)
+  }
+  if (killer) add(killer.isPlayer ? '你' : killer.name, killer.team === 'blue' ? 'b' : 'r')
+  else add('战场', '')
+  li.append(' 击败 ')
+  add(victim.isPlayer ? '你' : victim.name, victim.team === 'blue' ? 'b' : 'r')
+  killfeedEl.prepend(li)
+  while (killfeedEl.children.length > 5) killfeedEl.lastElementChild.remove()
+  const timer = setTimeout(() => li.remove(), 5200)
+  killFeedTimeouts.push(timer)
+}
+
+function burstParticles(x, y, color, count, speed, life) {
+  if (particles.length > 360) return
+  for (let i = 0; i < count; i++) {
+    if (particles.length > 380) break
+    const angle = rng() * Math.PI * 2
+    const s = speed * (0.3 + rng() * 0.8)
+    particles.push({
+      x, y, vx: Math.cos(angle) * s, vy: Math.sin(angle) * s,
+      life: life * (0.5 + rng() * 0.7), maxLife: life, color, size: 1.5 + rng() * 2.5,
+    })
+  }
+}
+
+function killAgent(target, attacker) {
+  target.hp = 0
+  target.alive = false
+  target.deaths += 1
+  target.respawnTimer = target.isPlayer ? 2.6 : 2.8
+  if (attacker && attacker.team !== target.team) {
+    score[attacker.team] += 1
+    attacker.kills += 1
+  }
+  pushFeed(attacker && attacker.team !== target.team ? attacker : null, target)
+  burstParticles(target.x, target.y, target.team === 'blue' ? '#6fc6ff' : '#ff8974', 16, 230, 0.5)
+  if (target.isPlayer) {
+    hurtFlash = 1
+    shake = Math.max(shake, 12)
+    clearInputState()
+    respawnEl.hidden = false
+  }
+  if (attacker && attacker.isPlayer) {
+    hitMarker = 0.2
+    killMarker = 0.35
+    playKill()
+  }
+}
+
+function damageAgent(target, amount, attacker) {
+  if (!target || !target.alive || target.invuln > 0) return false
+  if (attacker && !attacker.isPlayer) amount *= DIFFS[settings.difficulty].damage
+  target.hp -= amount
+  target.hitFlash = 0.12
+  if (attacker && attacker.isPlayer) {
+    attacker.hits += 1
+    hitMarker = 0.14
+    playHit()
+  }
+  if (target.isPlayer) {
+    hurtFlash = Math.max(hurtFlash, 0.7)
+    shake = Math.max(shake, 5)
+    playHurt()
+  }
+  if (target.hp <= 0) killAgent(target, attacker)
+  return true
+}
+
+function spawnBullet(owner, angle, weapon) {
+  const dist = owner.radius + 20
+  const x = owner.x + Math.cos(angle) * dist, y = owner.y + Math.sin(angle) * dist
+  bullets.push({
+    x, y, prevX: x, prevY: y,
+    vx: Math.cos(angle) * weapon.speed, vy: Math.sin(angle) * weapon.speed,
+    team: owner.team, ownerId: owner.id, damage: weapon.damage,
+    life: weapon.range / weapon.speed, color: owner.isPlayer ? '#ffe08a' : owner.team === 'blue' ? '#8fd8ff' : '#ffb08a',
+  })
+}
+
+function tryFire(agent) {
+  if (!agent.alive || agent.reload > 0 || agent.fireCd > 0 || agent.ammo <= 0) return false
+  const w = WEAPONS[agent.weaponId]
+  const moving = Math.hypot(agent.vx, agent.vy) > 40
+  const spreadMul = agent.isPlayer ? (moving ? 1.3 : 1) : DIFFS[settings.difficulty].spread
+  for (let i = 0; i < w.pellets; i++) {
+    const angle = agent.angle + (rng() * 2 - 1) * w.spread * spreadMul
+    spawnBullet(agent, angle, w)
+  }
+  agent.ammo -= 1
+  agent.fireCd = w.cooldown
+  agent.muzzle = 0.055
+  agent.shots += w.pellets
+  if (agent.isPlayer) {
+    playShoot(agent.weaponId, 0.95)
+  } else if (player) {
+    const d = Math.hypot(agent.x - player.x, agent.y - player.y)
+    if (d < 900) playShoot(agent.weaponId, clamp(1 - d / 1100, 0.06, 0.5))
+  }
+  if (agent.ammo <= 0) startReload(agent)
+  return true
+}
+
+function startReload(agent) {
+  if (!agent.alive || agent.reload > 0) return
+  const w = WEAPONS[agent.weaponId]
+  if (agent.ammo >= w.mag) return
+  agent.reload = w.reload
+  agent.reloadMax = w.reload
+  if (agent.isPlayer) playReloadStart()
+}
+
+function respawnAgent(a) {
+  const spawns = a.team === 'blue' ? SPAWN_BLUE : SPAWN_RED
+  let best = spawns[0], bestScore = -Infinity
+  for (const s of spawns) {
+    let enemyD = 9999, allyD = 9999
+    for (const o of agents) {
+      if (o === a || !o.alive) continue
+      const d = Math.hypot(o.x - s.x, o.y - s.y)
+      if (o.team !== a.team) enemyD = Math.min(enemyD, d)
+      else allyD = Math.min(allyD, d)
+    }
+    const value = enemyD - (allyD < 70 ? 120 : 0)
+    if (value > bestScore) { bestScore = value; best = s }
+  }
+  a.x = best.x; a.y = best.y; a.prevX = a.x; a.prevY = a.y
+  a.hp = a.maxHp; a.alive = true; a.respawnTimer = 0; a.invuln = 1.2
+  const w = WEAPONS[a.weaponId]
+  a.ammo = w.mag; a.reload = 0; a.reloadMax = 0; a.fireCd = 0
+  a.vx = 0; a.vy = 0; a.muzzle = 0; a.hitFlash = 0
+  a.angle = a.team === 'blue' ? 0 : Math.PI
+  a.targetId = null; a.targetVisible = false; a.think = 0; a.react = 0
+  a.path = null; a.pathI = 0; a.repath = 0; a.strafe = rng() < 0.5 ? -1 : 1; a.strafeT = 0
+  if (a.isPlayer) {
+    cam.x = a.x; cam.y = a.y; clampCamera()
+    clearInputState()
+    respawnEl.hidden = true
+    playRespawn()
+  }
+}
+
+/* ═══════════════════════ 移动 / AI ═══════════════════════ */
+function moveAgent(agent, dx, dy, dt) {
+  if (!agent.alive) return
+  agent.prevX = agent.x
+  agent.prevY = agent.y
+  const speed = agent.isPlayer ? PLAYER_SPEED : DIFFS[settings.difficulty].speed
+  agent.x += dx * speed * dt
+  collideCircleWalls(agent)
+  agent.y += dy * speed * dt
+  collideCircleWalls(agent)
+  agent.vx = (agent.x - agent.prevX) / dt
+  agent.vy = (agent.y - agent.prevY) / dt
+}
+
+function resolveAgentOverlap() {
+  for (let i = 0; i < agents.length; i++) {
+    const a = agents[i]
+    if (!a.alive) continue
+    for (let j = i + 1; j < agents.length; j++) {
+      const b = agents[j]
+      if (!b.alive) continue
+      const dx = b.x - a.x, dy = b.y - a.y
+      const min = a.radius + b.radius
+      const d2 = dx * dx + dy * dy
+      if (d2 < min * min) {
+        const d = Math.sqrt(d2)
+        if (d > 1e-5) {
+          const push = (min - d) / 2
+          const nx = dx / d, ny = dy / d
+          a.x -= nx * push; a.y -= ny * push
+          b.x += nx * push; b.y += ny * push
+        } else {
+          a.x -= min / 2
+          b.x += min / 2
+        }
+      }
+    }
+  }
+  for (const a of agents) if (a.alive) collideCircleWalls(a)
+}
+
+function updatePlayer(dt) {
+  if (!player.alive) return
+  let mx = 0, my = 0
+  if (keys.has('KeyA') || keys.has('ArrowLeft')) mx -= 1
+  if (keys.has('KeyD') || keys.has('ArrowRight')) mx += 1
+  if (keys.has('KeyW') || keys.has('ArrowUp')) my -= 1
+  if (keys.has('KeyS') || keys.has('ArrowDown')) my += 1
+  if (input.sticks.move) {
+    const st = input.sticks.move
+    const dx = st.x - st.startX, dy = st.y - st.startY
+    const len = Math.hypot(dx, dy)
+    if (len > 6) {
+      const scale = Math.min(1, len / 36) / len
+      mx += dx * scale
+      my += dy * scale
+    }
+  }
+  const ml = Math.hypot(mx, my)
+  if (ml > 1) { mx /= ml; my /= ml }
+
+  let firing = false
+  if (input.sticks.aim) {
+    const st = input.sticks.aim
+    const dx = st.x - st.startX, dy = st.y - st.startY
+    const len = Math.hypot(dx, dy)
+    if (len > 6) {
+      player.angle = Math.atan2(dy, dx)
+      firing = len > 10
+    }
+  } else if (!input.touchMode) {
+    const wp = screenToWorld(input.mouseX, input.mouseY)
+    player.angle = Math.atan2(wp.y - player.y, wp.x - player.x)
+    firing = input.mouseDown
+  }
+  moveAgent(player, mx, my, dt)
+  if (firing) tryFire(player)
+}
+
+function updateBot(a, dt) {
+  if (!a.alive || debugBotsPaused) return
+  const diff = DIFFS[settings.difficulty]
+  const w = WEAPONS[a.weaponId]
+  a.strafeT -= dt
+  if (a.strafeT <= 0) {
+    a.strafeT = 0.7 + rng() * 1.2
+    a.strafe = rng() < 0.5 ? -1 : 1
+  }
+  a.think -= dt
+  if (a.think <= 0) {
+    a.think = diff.think * (0.85 + rng() * 0.3)
+    let visible = null, visD = Infinity, nearest = null, nearD = Infinity
+    for (const o of agents) {
+      if (o.team === a.team || !o.alive) continue
+      const d2v = dist2(a.x, a.y, o.x, o.y)
+      if (d2v < nearD) { nearD = d2v; nearest = o }
+      if (d2v < visD && hasLOS(a.x, a.y, o.x, o.y)) { visD = d2v; visible = o }
+    }
+    if (visible) {
+      if (a.targetId !== visible.id || !a.targetVisible) a.react = diff.reaction * (0.85 + rng() * 0.3)
+      a.targetVisible = true
+      a.targetId = visible.id
+    } else {
+      const nextId = nearest ? nearest.id : null
+      if (a.targetId !== nextId) { a.path = null; a.pathI = 0; a.repath = 0 }
+      a.targetVisible = false
+      a.targetId = nextId
+    }
+  }
+  const target = a.targetId === null ? null : agents[a.targetId]
+  if (!target || !target.alive) { a.targetId = null; a.think = 0; return }
+
+  const dx = target.x - a.x, dy = target.y - a.y
+  const dist = Math.hypot(dx, dy) || 1
+  if (a.targetVisible && hasLOS(a.x, a.y, target.x, target.y)) {
+    let tx = target.x, ty = target.y
+    if (diff.lead > 0) {
+      const t = (dist / w.speed) * diff.lead
+      tx += target.vx * t
+      ty += target.vy * t
+    }
+    const want = Math.atan2(ty - a.y, tx - a.x)
+    a.angle = approachAngle(a.angle, want, diff.turn * dt)
+    let mx = 0, my = 0
+    if (dist < w.aiNear) { mx -= dx / dist; my -= dy / dist }
+    else if (dist > w.aiFar) { mx += dx / dist; my += dy / dist }
+    mx += (-dy / dist) * a.strafe * 0.7
+    my += (dx / dist) * a.strafe * 0.7
+    const ml = Math.hypot(mx, my)
+    if (ml > 1) { mx /= ml; my /= ml }
+    if (a.react > 0) a.react = Math.max(0, a.react - dt)
+    const err = Math.abs(angleDiff(a.angle, want))
+    if (a.react <= 0 && err < 0.14 && a.ammo > 0 && a.reload <= 0 && a.fireCd <= 0) tryFire(a)
+    moveAgent(a, mx, my, dt)
+  } else {
+    if (a.react > 0) a.react = Math.max(0, a.react - dt)
+    a.repath -= dt
+    if (a.repath <= 0 || !a.path) {
+      a.path = findPath(a.x, a.y, target.x, target.y)
+      a.pathI = 0
+      a.repath = 0.6 + rng() * 0.3
+    }
+    let px = target.x, py = target.y
+    if (a.path && a.pathI < a.path.length) {
+      while (a.pathI < a.path.length && dist2(a.x, a.y, a.path[a.pathI].x, a.path[a.pathI].y) < 18 * 18) a.pathI++
+      if (a.pathI < a.path.length) { px = a.path[a.pathI].x; py = a.path[a.pathI].y }
+    }
+    const vx = px - a.x, vy = py - a.y
+    const len = Math.hypot(vx, vy) || 1
+    const mx = vx / len * 0.92, my = vy / len * 0.92
+    a.angle = approachAngle(a.angle, Math.atan2(vy, vx), diff.turn * 0.6 * dt)
+    if (a.ammo < w.mag && a.reload <= 0 && dist > 350) startReload(a)
+    moveAgent(a, mx, my, dt)
+  }
+}
+
+/* ═══════════════════════ 子弹 / 粒子 / 计时 ═══════════════════════ */
+function updateBullets(dt) {
+  for (let i = bullets.length - 1; i >= 0; i--) {
+    const b = bullets[i]
+    b.prevX = b.x
+    b.prevY = b.y
+    const nx = b.x + b.vx * dt, ny = b.y + b.vy * dt
+    b.life -= dt
+    let wallT = null
+    for (const w of WALLS) {
+      const t = segmentRectT(b.x, b.y, nx, ny, w.x, w.y, w.w, w.h)
+      if (t !== null && (wallT === null || t < wallT)) wallT = t
+    }
+    let hitAgent = null, hitT = wallT === null ? 2 : wallT
+    for (const a of agents) {
+      if (!a.alive || a.team === b.team || a.invuln > 0) continue
+      const t = segmentCircleT(b.x, b.y, nx, ny, a.x, a.y, a.radius + 2)
+      if (t !== null && t < hitT) { hitT = t; hitAgent = a }
+    }
+    const attacker = agents[b.ownerId]
+    if (hitAgent) {
+      const ix = b.x + (nx - b.x) * hitT, iy = b.y + (ny - b.y) * hitT
+      burstParticles(ix, iy, hitAgent.team === 'blue' ? '#7ccfff' : '#ff8d78', 3, 130, 0.25)
+      damageAgent(hitAgent, b.damage, attacker)
+      bullets.splice(i, 1)
+    } else if (wallT !== null) {
+      const ix = b.x + (nx - b.x) * wallT, iy = b.y + (ny - b.y) * wallT
+      burstParticles(ix, iy, '#d7e3ff', 3, 120, 0.22)
+      bullets.splice(i, 1)
+    } else if (b.life <= 0) {
+      bullets.splice(i, 1)
+    } else {
+      b.x = nx
+      b.y = ny
+    }
+  }
+}
+
+function updateParticles(dt) {
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i]
+    p.life -= dt
+    if (p.life <= 0) { particles.splice(i, 1); continue }
+    p.x += p.vx * dt
+    p.y += p.vy * dt
+    p.vx *= 0.94
+    p.vy *= 0.94
+  }
+}
+
+function updateAgentTimers(dt) {
+  for (const a of agents) {
+    if (a.muzzle > 0) a.muzzle = Math.max(0, a.muzzle - dt)
+    if (a.hitFlash > 0) a.hitFlash = Math.max(0, a.hitFlash - dt)
+    if (a.invuln > 0) a.invuln = Math.max(0, a.invuln - dt)
+    if (a.fireCd > 0) a.fireCd = Math.max(0, a.fireCd - dt)
+    if (a.reload > 0) {
+      a.reload = Math.max(0, a.reload - dt)
+      if (a.reload === 0) {
+        a.ammo = WEAPONS[a.weaponId].mag
+        if (a.isPlayer) playReloadDone()
+      }
+    }
+    if (!a.alive) {
+      a.respawnTimer -= dt
+      if (a.respawnTimer <= 0) respawnAgent(a)
+    }
+  }
+}
+
+/* ═══════════════════════ 主模拟步 ═══════════════════════ */
+function stepGame(dt) {
+  if (state === 'countdown') {
+    countdown -= dt
+    if (countdown <= 0) {
+      countdown = 0
+      state = 'playing'
+      applyStateScreen()
+    }
+    return
+  }
+  if (state !== 'playing') return
+
+  timeLeft -= dt
+  updateAgentTimers(dt)
+  updatePlayer(dt)
+  for (const a of agents) {
+    if (!a.isPlayer) updateBot(a, dt)
+  }
+  resolveAgentOverlap()
+  updateBullets(dt)
+  updateParticles(dt)
+
+  if (hurtFlash > 0) hurtFlash = Math.max(0, hurtFlash - dt * 1.8)
+  if (hitMarker > 0) hitMarker = Math.max(0, hitMarker - dt)
+  if (killMarker > 0) killMarker = Math.max(0, killMarker - dt)
+  if (shake > 0) shake = Math.max(0, shake - dt * 28)
+
+  if (score.blue >= WIN_SCORE || score.red >= WIN_SCORE || timeLeft <= 0) {
+    timeLeft = Math.max(0, timeLeft)
+    const result = score.blue === score.red ? 'draw' : score.blue > score.red ? 'blue' : 'red'
+    endMatch(result)
+  }
+}
+
+/* ═══════════════════════ 渲染 ═══════════════════════ */
+function drawMap() {
+  ctx.fillStyle = '#080d18'
+  ctx.fillRect(0, 0, WORLD.w, WORLD.h)
+
+  ctx.strokeStyle = 'rgba(90, 130, 200, .065)'
+  ctx.lineWidth = 2
+  ctx.beginPath()
+  for (let x = 80; x < WORLD.w; x += 80) { ctx.moveTo(x, 40); ctx.lineTo(x, WORLD.h - 40) }
+  for (let y = 80; y < WORLD.h; y += 80) { ctx.moveTo(40, y); ctx.lineTo(WORLD.w - 40, y) }
+  ctx.stroke()
+
+  // 阵营灯光与中场暖光：给深色巷战地图一层夜街气氛
+  for (const [gx, gy, gr, inner, outer] of [
+    [170, 580, 420, 'rgba(59, 167, 255, .11)', 'rgba(59, 167, 255, 0)'],
+    [1630, 580, 420, 'rgba(255, 92, 77, .11)', 'rgba(255, 92, 77, 0)'],
+    [900, 580, 320, 'rgba(255, 209, 102, .06)', 'rgba(255, 209, 102, 0)'],
+    [900, 120, 240, 'rgba(120, 164, 236, .05)', 'rgba(120, 164, 236, 0)'],
+    [900, 1040, 240, 'rgba(120, 164, 236, .05)', 'rgba(120, 164, 236, 0)'],
+  ]) {
+    const glow = ctx.createRadialGradient(gx, gy, 0, gx, gy, gr)
+    glow.addColorStop(0, inner)
+    glow.addColorStop(1, outer)
+    ctx.fillStyle = glow
+    ctx.fillRect(gx - gr, gy - gr, gr * 2, gr * 2)
+  }
+
+  // 井盖与地面细节
+  ctx.strokeStyle = 'rgba(120, 150, 210, .12)'
+  ctx.lineWidth = 2
+  for (const [mx, my] of [[520, 220], [1280, 940], [520, 940], [1280, 220], [900, 340], [900, 820]]) {
+    ctx.beginPath(); ctx.arc(mx, my, 13, 0, Math.PI * 2); ctx.stroke()
+    ctx.beginPath(); ctx.arc(mx, my, 5, 0, Math.PI * 2); ctx.stroke()
+  }
+
+  // 阵营出生点
+  for (const p of SPAWN_BLUE) {
+    ctx.fillStyle = 'rgba(59, 167, 255, .055)'; ctx.strokeStyle = 'rgba(59, 167, 255, .22)'
+    ctx.beginPath(); ctx.arc(p.x, p.y, 26, 0, Math.PI * 2); ctx.fill(); ctx.lineWidth = 1.5; ctx.stroke()
+  }
+  for (const p of SPAWN_RED) {
+    ctx.fillStyle = 'rgba(255, 92, 77, .055)'; ctx.strokeStyle = 'rgba(255, 92, 77, .22)'
+    ctx.beginPath(); ctx.arc(p.x, p.y, 26, 0, Math.PI * 2); ctx.fill(); ctx.lineWidth = 1.5; ctx.stroke()
+  }
+
+  // 场景装饰线：一条横穿中场的虚线，强化夜街感
+  ctx.setLineDash([18, 22])
+  ctx.strokeStyle = 'rgba(255, 209, 102, .08)'
+  ctx.lineWidth = 3
+  ctx.beginPath(); ctx.moveTo(40, 580); ctx.lineTo(WORLD.w - 40, 580); ctx.stroke()
+  ctx.setLineDash([])
+
+  for (const w of WALLS) drawWall(w)
+}
+
+function drawWall(w) {
+  ctx.save()
+  if (w.kind === 'building') {
+    ctx.fillStyle = 'rgba(0, 0, 0, .35)'
+    ctx.fillRect(w.x + 7, w.y + 9, w.w, w.h)
+    ctx.fillStyle = '#14203a'
+    ctx.fillRect(w.x, w.y, w.w, w.h)
+    ctx.strokeStyle = '#304a7c'
+    ctx.lineWidth = 3
+    ctx.strokeRect(w.x + 1.5, w.y + 1.5, w.w - 3, w.h - 3)
+    ctx.fillStyle = 'rgba(68, 104, 166, .14)'
+    ctx.fillRect(w.x + 12, w.y + 12, w.w - 24, w.h - 24)
+    ctx.strokeStyle = 'rgba(120, 164, 236, .16)'
+    ctx.lineWidth = 2
+    ctx.strokeRect(w.x + 12, w.y + 12, w.w - 24, w.h - 24)
+    // 屋顶通风口
+    ctx.fillStyle = '#1a2a4a'
+    const vents = Math.max(1, Math.floor((w.w - 60) / 90))
+    for (let i = 0; i < vents; i++) {
+      const vx = w.x + 34 + i * 90
+      ctx.fillRect(vx, w.y + w.h - 48, 44, 18)
+    }
+  } else if (w.kind === 'crate') {
+    ctx.fillStyle = 'rgba(0, 0, 0, .32)'
+    ctx.fillRect(w.x + 5, w.y + 6, w.w, w.h)
+    ctx.fillStyle = '#1b2944'
+    ctx.fillRect(w.x, w.y, w.w, w.h)
+    ctx.strokeStyle = '#425c8c'
+    ctx.lineWidth = 2.5
+    ctx.strokeRect(w.x + 1.5, w.y + 1.5, w.w - 3, w.h - 3)
+    ctx.strokeStyle = 'rgba(110, 144, 204, .28)'
+    ctx.lineWidth = 2
+    ctx.beginPath()
+    ctx.moveTo(w.x + 8, w.y + 8); ctx.lineTo(w.x + w.w - 8, w.y + w.h - 8)
+    ctx.moveTo(w.x + w.w - 8, w.y + 8); ctx.lineTo(w.x + 8, w.y + w.h - 8)
+    ctx.stroke()
+  } else if (w.kind === 'container') {
+    ctx.fillStyle = 'rgba(0, 0, 0, .35)'
+    ctx.fillRect(w.x + 6, w.y + 8, w.w, w.h)
+    ctx.fillStyle = '#28304d'
+    ctx.fillRect(w.x, w.y, w.w, w.h)
+    ctx.strokeStyle = '#5b6e9f'
+    ctx.lineWidth = 2.5
+    ctx.strokeRect(w.x + 1.25, w.y + 1.25, w.w - 2.5, w.h - 2.5)
+    ctx.strokeStyle = 'rgba(160, 180, 220, .18)'
+    ctx.lineWidth = 2
+    for (let x = w.x + 10; x < w.x + w.w; x += 14) {
+      ctx.beginPath(); ctx.moveTo(x, w.y + 6); ctx.lineTo(x, w.y + w.h - 6); ctx.stroke()
+    }
+  } else {
+    ctx.fillStyle = '#0e1729'
+    ctx.fillRect(w.x, w.y, w.w, w.h)
+    ctx.strokeStyle = '#263857'
+    ctx.lineWidth = 2
+    ctx.strokeRect(w.x + 1, w.y + 1, w.w - 2, w.h - 2)
+  }
+  ctx.restore()
+}
+
+function drawParticles(alpha) {
+  for (const p of particles) {
+    ctx.globalAlpha = clamp(p.life / p.maxLife, 0, 1)
+    ctx.fillStyle = p.color
+    ctx.beginPath(); ctx.arc(p.x, p.y, p.size * 0.6 + 1, 0, Math.PI * 2); ctx.fill()
+  }
+  ctx.globalAlpha = 1
+}
+
+function drawBullets(alpha) {
+  for (const b of bullets) {
+    const x = lerp(b.prevX, b.x, alpha), y = lerp(b.prevY, b.y, alpha)
+    ctx.strokeStyle = b.color
+    ctx.lineWidth = 2.4
+    ctx.lineCap = 'round'
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - b.vx * 0.012, y - b.vy * 0.012); ctx.stroke()
+    ctx.fillStyle = '#fff6d6'
+    ctx.beginPath(); ctx.arc(x, y, 2.2, 0, Math.PI * 2); ctx.fill()
+  }
+}
+
+function drawAgent(a, alpha) {
+  if (!a.alive) return
+  const x = lerp(a.prevX, a.x, alpha), y = lerp(a.prevY, a.y, alpha)
+  const teamColor = a.team === 'blue' ? (a.isPlayer ? '#4cc9ff' : '#2f8fe0') : '#ff5a4a'
+  const darkColor = a.team === 'blue' ? '#0f3a66' : '#601c18'
+
+  ctx.save()
+  // 影子
+  ctx.fillStyle = 'rgba(0, 0, 0, .3)'
+  ctx.beginPath(); ctx.ellipse(x + 2, y + 5, a.radius * 0.95, a.radius * 0.55, 0, 0, Math.PI * 2); ctx.fill()
+
+  if (a.invuln > 0.02) {
+    ctx.strokeStyle = `rgba(255, 255, 255, ${0.25 + 0.25 * Math.sin(performance.now() / 90)})`
+    ctx.lineWidth = 2
+    ctx.beginPath(); ctx.arc(x, y, a.radius + 7, 0, Math.PI * 2); ctx.stroke()
+  }
+
+  // 枪
+  ctx.save()
+  ctx.translate(x, y)
+  ctx.rotate(a.angle)
+  ctx.fillStyle = '#08101c'
+  ctx.fillRect(a.radius - 3, -3.5, 24, 7)
+  ctx.fillStyle = '#7b8cad'
+  ctx.fillRect(a.radius + 10, -2, 13, 4)
+  if (a.muzzle > 0) {
+    ctx.fillStyle = '#fff1a8'
+    ctx.beginPath(); ctx.arc(a.radius + 24, 0, 5.5, 0, Math.PI * 2); ctx.fill()
+    ctx.globalAlpha = 0.35
+    ctx.beginPath(); ctx.arc(a.radius + 24, 0, 11, 0, Math.PI * 2); ctx.fill()
+  }
+  ctx.restore()
+
+  // 身体
+  ctx.fillStyle = darkColor
+  ctx.beginPath(); ctx.arc(x, y, a.radius + 2.5, 0, Math.PI * 2); ctx.fill()
+  ctx.fillStyle = teamColor
+  ctx.beginPath(); ctx.arc(x, y, a.radius, 0, Math.PI * 2); ctx.fill()
+  ctx.fillStyle = 'rgba(255, 255, 255, .14)'
+  ctx.beginPath(); ctx.arc(x - 4, y - 5, a.radius * 0.55, 0, Math.PI * 2); ctx.fill()
+  if (a.isPlayer) {
+    ctx.strokeStyle = '#fff'
+    ctx.lineWidth = 2.5
+    ctx.beginPath(); ctx.arc(x, y, a.radius + 1.5, 0, Math.PI * 2); ctx.stroke()
+  }
+  if (a.hitFlash > 0) {
+    ctx.fillStyle = `rgba(255, 255, 255, ${clamp(a.hitFlash * 5, 0, 0.7)})`
+    ctx.beginPath(); ctx.arc(x, y, a.radius, 0, Math.PI * 2); ctx.fill()
+  }
+
+  // 机器人血条（玩家血量在 HUD 里）
+  if (!a.isPlayer) {
+    const hp = clamp(a.hp / a.maxHp, 0, 1)
+    const bx = x - 16, by = y - a.radius - 11
+    ctx.fillStyle = 'rgba(0, 0, 0, .55)'
+    ctx.fillRect(bx - 1, by - 1, 34, 5)
+    ctx.fillStyle = a.team === 'blue' ? '#4cc9ff' : '#ff6b5c'
+    ctx.fillRect(bx, by, 32 * hp, 3)
+  }
+  ctx.restore()
+}
+
+function drawRespawnCross(p, alpha) {
+  if (!p.alive) {
+    const x = lerp(p.prevX, p.x, alpha), y = lerp(p.prevY, p.y, alpha)
+    ctx.save()
+    ctx.strokeStyle = 'rgba(255, 255, 255, .16)'
+    ctx.lineWidth = 2
+    ctx.beginPath(); ctx.arc(x, y, 16, 0, Math.PI * 2); ctx.stroke()
+    ctx.beginPath(); ctx.moveTo(x - 25, y); ctx.lineTo(x + 25, y); ctx.moveTo(x, y - 25); ctx.lineTo(x, y + 25); ctx.stroke()
+    ctx.restore()
+  }
+}
+
+function drawMinimap() {
+  const w = minimapCanvas.width, h = minimapCanvas.height
+  mmCtx.clearRect(0, 0, w, h)
+  mmCtx.fillStyle = '#0b1220'
+  mmCtx.fillRect(0, 0, w, h)
+  const sx = w / WORLD.w, sy = h / WORLD.h
+  for (const wall of WALLS) {
+    if (wall.kind === 'wall') continue
+    mmCtx.fillStyle = wall.kind === 'building' ? '#2b3d63' : '#243456'
+    mmCtx.fillRect(wall.x * sx, wall.y * sy, wall.w * sx, wall.h * sy)
+  }
+  for (const a of agents) {
+    if (!a.alive) continue
+    mmCtx.fillStyle = a.isPlayer ? '#ffffff' : a.team === 'blue' ? '#4cc9ff' : '#ff6b5c'
+    mmCtx.beginPath()
+    mmCtx.arc(a.x * sx, a.y * sy, a.isPlayer ? 5 : 4, 0, Math.PI * 2)
+    mmCtx.fill()
+  }
+  // 当前视野
+  const vw = cssW / zoom, vh = cssH / zoom
+  mmCtx.strokeStyle = 'rgba(255, 255, 255, .22)'
+  mmCtx.lineWidth = 1.5
+  mmCtx.strokeRect((cam.x - vw / 2) * sx, (cam.y - vh / 2) * sy, vw * sx, vh * sy)
+}
+
+function drawScreenOverlay(alpha) {
+  // 受击红晕 / 屏幕效果（屏幕坐标）
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+  if (hurtFlash > 0.01) {
+    const grad = ctx.createRadialGradient(cssW / 2, cssH / 2, Math.min(cssW, cssH) * 0.28, cssW / 2, cssH / 2, Math.max(cssW, cssH) * 0.7)
+    grad.addColorStop(0, 'rgba(255, 40, 30, 0)')
+    grad.addColorStop(1, `rgba(255, 40, 30, ${hurtFlash * 0.4})`)
+    ctx.fillStyle = grad
+    ctx.fillRect(0, 0, cssW, cssH)
+  }
+
+  if (state === 'playing' && !input.touchMode && player && player.alive) {
+    const mx = input.mouseX, my = input.mouseY
+    ctx.strokeStyle = 'rgba(255, 255, 255, .85)'
+    ctx.lineWidth = 1.5
+    ctx.beginPath(); ctx.arc(mx, my, 8, 0, Math.PI * 2); ctx.stroke()
+    ctx.beginPath()
+    ctx.moveTo(mx - 14, my); ctx.lineTo(mx - 6, my)
+    ctx.moveTo(mx + 6, my); ctx.lineTo(mx + 14, my)
+    ctx.moveTo(mx, my - 14); ctx.lineTo(mx, my - 6)
+    ctx.moveTo(mx, my + 6); ctx.lineTo(mx, my + 14)
+    ctx.stroke()
+    if (hitMarker > 0) {
+      const size = 6 + (killMarker > 0 ? 4 : 0) * (killMarker / 0.35)
+      ctx.strokeStyle = killMarker > 0 ? '#ff6b5c' : '#ffd166'
+      ctx.lineWidth = 2.5
+      ctx.beginPath()
+      ctx.moveTo(mx - size, my - size); ctx.lineTo(mx - size / 2.5, my - size / 2.5)
+      ctx.moveTo(mx + size, my - size); ctx.lineTo(mx + size / 2.5, my - size / 2.5)
+      ctx.moveTo(mx - size, my + size); ctx.lineTo(mx - size / 2.5, my + size / 2.5)
+      ctx.moveTo(mx + size, my + size); ctx.lineTo(mx + size / 2.5, my + size / 2.5)
+      ctx.stroke()
+    }
+  }
+
+  // 触屏摇杆提示与当前摇杆
+  if (input.touchMode && (state === 'playing' || state === 'countdown')) {
+    const baseR = 52, knobR = 24
+    const drawStick = (label, hintX, stick) => {
+      const cx = stick ? stick.startX : hintX
+      const cy = stick ? stick.startY : cssH - 108
+      ctx.save()
+      ctx.globalAlpha = stick ? 0.55 : 0.24
+      ctx.strokeStyle = '#dce8ff'
+      ctx.fillStyle = 'rgba(10, 20, 40, .35)'
+      ctx.lineWidth = 2
+      ctx.beginPath(); ctx.arc(cx, cy, baseR, 0, Math.PI * 2); ctx.fill(); ctx.stroke()
+      if (stick) {
+        const dx = stick.x - stick.startX, dy = stick.y - stick.startY
+        const len = Math.hypot(dx, dy) || 1
+        const k = Math.min(len, baseR) / len
+        ctx.globalAlpha = 0.75
+        ctx.fillStyle = 'rgba(220, 233, 255, .35)'
+        ctx.beginPath(); ctx.arc(stick.startX + dx * k, stick.startY + dy * k, knobR, 0, Math.PI * 2); ctx.fill(); ctx.stroke()
+      } else {
+        ctx.globalAlpha = 0.42
+        ctx.fillStyle = '#cdd9f2'
+        ctx.font = '600 12px system-ui, sans-serif'
+        ctx.textAlign = 'center'
+        ctx.textBaseline = 'middle'
+        ctx.fillText(label, cx, cy)
+      }
+      ctx.restore()
+    }
+    drawStick('移动', Math.min(88, cssW * 0.24), input.sticks.move)
+    drawStick('瞄准', cssW - Math.min(88, cssW * 0.24), input.sticks.aim)
+  }
+}
+
+function render(alpha) {
+  if (cssW <= 0 || cssH <= 0) return
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+  ctx.fillStyle = '#070b14'
+  ctx.fillRect(0, 0, cssW, cssH)
+
+  let shakeX = 0, shakeY = 0
+  if (shake > 0 && !prefersReducedMotion()) {
+    shakeX = (Math.random() * 2 - 1) * shake
+    shakeY = (Math.random() * 2 - 1) * shake
+  }
+
+  ctx.save()
+  ctx.translate(cssW / 2 + shakeX, cssH / 2 + shakeY)
+  ctx.scale(zoom, zoom)
+  ctx.translate(-cam.x, -cam.y)
+
+  drawMap()
+  if (state !== 'menu') {
+    drawParticles(alpha)
+    drawBullets(alpha)
+    const sorted = agents.slice().sort((a, b) => (a.isPlayer ? 1 : 0) - (b.isPlayer ? 1 : 0))
+    for (const a of sorted) drawRespawnCross(a, alpha)
+    for (const a of sorted) drawAgent(a, alpha)
+    if (player) drawHealthRingForPlayer(alpha)
+  }
+  ctx.restore()
+
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+  drawScreenOverlay(alpha)
+  drawMinimap()
+  updateHud()
+}
+
+function drawHealthRingForPlayer(alpha) {
+  // 玩家脚下位置提示，帮助在混战中快速找到自己
+  if (!player || !player.alive) return
+  const x = lerp(player.prevX, player.x, alpha), y = lerp(player.prevY, player.y, alpha)
+  ctx.strokeStyle = 'rgba(76, 201, 255, .25)'
+  ctx.lineWidth = 2
+  ctx.beginPath(); ctx.arc(x, y, player.radius + 9, 0, Math.PI * 2); ctx.stroke()
+}
+
+let prefersReducedMotionCache = null
+function prefersReducedMotion() {
+  if (prefersReducedMotionCache === null) {
+    try { prefersReducedMotionCache = window.matchMedia('(prefers-reduced-motion: reduce)').matches } catch { prefersReducedMotionCache = false }
+  }
+  return prefersReducedMotionCache
+}
+
+/* ═══════════════════════ HUD 更新 ═══════════════════════ */
+const hudCache = { scoreBlue: -1, scoreRed: -1, timer: '', health: -1, hpText: -1, weapon: '', ammo: '', reloadWidth: -1, reloadShown: null, respawn: '', countdown: '' }
+
+function setTextIfChanged(el, text) { if (el.textContent !== text) el.textContent = text }
+
+function updateHud() {
+  if (state === 'menu' || state === 'over' || !player) return
+  if (hudCache.scoreBlue !== score.blue) { hudCache.scoreBlue = score.blue; scoreBlueEl.textContent = score.blue }
+  if (hudCache.scoreRed !== score.red) { hudCache.scoreRed = score.red; scoreRedEl.textContent = score.red }
+  const timerText = formatTime(timeLeft)
+  if (hudCache.timer !== timerText) { hudCache.timer = timerText; timerEl.textContent = timerText }
+  if (hudCache.health !== player.hp) {
+    hudCache.health = player.hp
+    const pct = clamp(player.hp / player.maxHp, 0, 1) * 100
+    healthFillEl.style.width = pct + '%'
+    healthFillEl.classList.toggle('low', pct <= 30)
+    healthTextEl.textContent = Math.max(0, Math.ceil(player.hp))
+  }
+  if (hudCache.weapon !== player.weaponId) { hudCache.weapon = player.weaponId; weaponNameEl.textContent = WEAPONS[player.weaponId].name }
+  const ammoText = player.alive ? `${player.ammo} / ${WEAPONS[player.weaponId].mag}` : '—'
+  if (hudCache.ammo !== ammoText) { hudCache.ammo = ammoText; ammoEl.textContent = ammoText }
+  const reloadShown = player.reload > 0
+  if (hudCache.reloadShown !== reloadShown) { hudCache.reloadShown = reloadShown; reloadBarEl.hidden = !reloadShown }
+  if (reloadShown) {
+    const width = Math.round((1 - player.reload / player.reloadMax) * 100)
+    if (hudCache.reloadWidth !== width) { hudCache.reloadWidth = width; reloadFillEl.style.width = width + '%' }
+  }
+  const respawnText = !player.alive && state === 'playing' ? `阵亡 · ${Math.max(0, player.respawnTimer).toFixed(1)} 秒后复活` : ''
+  if (hudCache.respawn !== respawnText) {
+    hudCache.respawn = respawnText
+    respawnEl.hidden = !respawnText
+    if (respawnText) respawnEl.textContent = respawnText
+  }
+  const countdownText = state === 'countdown' ? String(Math.max(1, Math.ceil(countdown))) : ''
+  if (hudCache.countdown !== countdownText) {
+    hudCache.countdown = countdownText
+    countdownEl.hidden = !countdownText
+    if (countdownText) countdownEl.textContent = countdownText
+  }
+}
+
+/* ═══════════════════════ 主循环 ═══════════════════════ */
+function loop(now) {
+  const dtReal = Math.min((now - lastFrame) / 1000, 0.1)
+  lastFrame = now
+  if (state === 'countdown' || state === 'playing') {
+    accumulator += dtReal
+    let steps = 0
+    while (accumulator >= STEP && steps++ < 6) {
+      stepGame(STEP)
+      accumulator -= STEP
+      if (state === 'menu' || state === 'paused' || state === 'over') break
+    }
+    if (accumulator > STEP) accumulator = 0
+  } else {
+    accumulator = 0
+  }
+  updateCamera(dtReal)
+  const alpha = (state === 'countdown' || state === 'playing') ? clamp(accumulator / STEP, 0, 1) : 1
+  render(alpha)
+  requestAnimationFrame(loop)
+}
+
+/* ═══════════════════════ 事件绑定 ═══════════════════════ */
+startBtn.addEventListener('click', () => { ensureAudio(); playClick(); startMatch() })
+soundBtn.addEventListener('click', () => {
+  ensureAudio()
+  settings.muted = !settings.muted
+  saveGame()
+  updateSoundButton()
+  if (!settings.muted) playClick()
+})
+pauseBtn.addEventListener('click', () => { playClick(); pauseGame() })
+resumeBtn.addEventListener('click', () => { playClick(); resumeGame() })
+restartBtn.addEventListener('click', () => { playClick(); startMatch() })
+menuBtn.addEventListener('click', () => { playClick(); returnToMenu() })
+againBtn.addEventListener('click', () => { playClick(); startMatch() })
+resultMenuBtn.addEventListener('click', () => { playClick(); returnToMenu() })
+
+document.querySelectorAll('[data-weapon]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    ensureAudio()
+    settings.weapon = btn.dataset.weapon
+    saveGame()
+    playClick()
+    updateMenuInfo()
+  })
+})
+document.querySelectorAll('[data-difficulty]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    ensureAudio()
+    settings.difficulty = btn.dataset.difficulty
+    saveGame()
+    playClick()
+    updateMenuInfo()
+  })
+})
+
+window.addEventListener('resize', resize)
+
+/* ═══════════════════════ 启动 ═══════════════════════ */
+buildWalkable()
+loadSave()
+input.touchMode = (() => { try { return window.matchMedia('(pointer: coarse)').matches } catch { return false } })()
+input.mouseX = 0; input.mouseY = 0
+updateMenuInfo()
+updateSoundButton()
+resize()
+applyStateScreen()
+
+new ResizeObserver(() => { resize() }).observe(app)
+requestAnimationFrame(loop)
+
+/* 调试入口：只在 ?debug 下暴露，正式游玩不启用 */
+if (new URLSearchParams(location.search).has('debug')) {
+  window.__game = {
+    snapshot() {
+      return {
+        state, score: { ...score }, timeLeft, countdown, winner,
+        difficulty: settings.difficulty, weapon: settings.weapon, botsPaused: debugBotsPaused,
+        view: { w: cssW, h: cssH, zoom, camX: cam.x, camY: cam.y },
+        player: player ? {
+          id: player.id, x: player.x, y: player.y, hp: player.hp, maxHp: player.maxHp, alive: player.alive,
+          angle: player.angle, ammo: player.ammo, reload: player.reload, respawnTimer: player.respawnTimer,
+          kills: player.kills, deaths: player.deaths, shots: player.shots, hits: player.hits, invuln: player.invuln,
+        } : null,
+        agents: agents.map(a => ({
+          id: a.id, team: a.team, isPlayer: a.isPlayer, name: a.name, x: a.x, y: a.y, hp: a.hp,
+          alive: a.alive, angle: a.angle, ammo: a.ammo, reload: a.reload, kills: a.kills, deaths: a.deaths,
+          respawnTimer: a.respawnTimer, invuln: a.invuln, weaponId: a.weaponId,
+        })),
+        bullets: bullets.length, particles: particles.length,
+      }
+    },
+    startMatch,
+    advance(seconds) {
+      let left = seconds, guard = 0
+      while (left > 1e-9 && guard++ < 200000 && (state === 'countdown' || state === 'playing')) {
+        stepGame(STEP)
+        left -= STEP
+      }
+      return this.snapshot()
+    },
+    setBotsPaused(value) { debugBotsPaused = !!value },
+    setSeed(seed) { rng = createRng(seed) },
+    placeAgent(id, x, y) {
+      const a = agents[id]
+      if (!a) return
+      a.x = x; a.y = y; a.prevX = x; a.prevY = y; a.path = null; a.pathI = 0; a.repath = 0
+    },
+    setHp(id, hp) { const a = agents[id]; if (a) { a.hp = clamp(hp, 0, a.maxHp); if (a.hp <= 0 && a.alive) killAgent(a, null) } },
+    damage(id, amount, attackerId = 0) {
+      const target = agents[id], attacker = agents[attackerId]
+      return damageAgent(target, amount, attacker)
+    },
+    setScore(blue, red) { score.blue = blue; score.red = red },
+    pauseGame, resumeGame, returnToMenu, endMatch,
+  }
+}
+</script>
+</body>
+</html>
