@@ -11,12 +11,21 @@
 1. 建立 `public/play/<id>/index.html`，一起放入它依赖的本地资源。ID 使用小写英文、数字和短横线，上架后保持不变。
 2. 在 `public/assets/` 放入游戏封面、主图和背景。在 `public/games.js` 中复制一条记录，填写对应字段。首项会显示在精选区。封面建议用方图，精选主图适合透明宽图，背景建议用左侧较暗的宽图。
 3. 执行 `npm run check` 和 `npm run dev`，测试卡片、键盘及触屏、退出游戏、存档恢复。分享直达地址用 `/#play/<id>`。
-4. 执行 `npm run deploy` 构建并发布。需要已授权的 SSH 和 rsync。脚本通过 `GAMES_HOST` 指定 SSH 目标，默认使用现有香港服务器。只上传 dist 产物，不会修改 Caddy 配置。
+4. 提交并推送到 `main`，在 [GitHub Actions](https://github.com/zmzai-cloud/zmzai-games/actions/workflows/deploy.yml) 查看发布结果。也可以从该页选择 main 手动重跑。
+
+## 自动部署
+
+[部署工作流](.github/workflows/deploy.yml) 使用 Node.js 22 运行检查和构建，只上传 dist 的压缩包。推送到 main 会直接更新 https://games.zmzai.cloud/ 。发布串行执行，已落后于 main 的提交会跳过。
+
+- GitHub Actions 使用仓库密钥 `GAMES_DEPLOY_KEY` 和服务器公钥变量 `GAMES_KNOWN_HOST`。独立账号 `games-deploy` 只能执行受限接收程序。禁止将私钥写入仓库。
+- 香港服务器安装的 `/usr/local/bin/zmzai-games-receive` 对应 [ops/receive.py](ops/receive.py)，由管理员独立更新。接收程序只接受静态文件，解压上限为 256 MiB 和 10000 个条目。用 `python3 -B ops/test_receive.py` 测试发布和回滚。
+- 切换后，服务器通过 HTTPS 校验首页、脚本、样式和一款游戏入口，内容不符会自动回滚。工作流随后从公网核对首页。公网探测失败会标记发布失败，请检查站点和运行日志。
+- 紧急手动发布可执行 `npm run deploy`，需要已授权的 SSH 和 rsync，目标可通过 `GAMES_HOST` 指定。请避开自动发布的执行时段。
 
 大厅与各游戏同源，只收录检查过的可信静态游戏。游戏应使用相对路径、独立的存储键，避免外部资源。默认 CSP 不允许连接外部服务。需要网络 API 的新游戏应单独评估部署方式。
 
 ## 构建与运维
 
 - 离线原件在 `public/play/childhood-heroes/index.html`。构建时仅对这款游戏分离内嵌 WebP 和 MP3。游戏控制、比赛规则和存档代码不变。构建输出位于 dist，重新构建会替换此目录。
-- 服务器目录为 `/var/www/games/releases/<版本>`。发布成功后原子切换 `/var/www/games/current`，未修改的文件用硬链接复用。要回滚，在父目录为上一版本创建临时软链，再用 `mv -Tf 临时软链 current` 替换。旧版本手动清理。
+- 服务器目录为 `/var/www/games/releases/<版本>`。发布成功后原子切换 `/var/www/games/current`，自动发布目录名包含提交 SHA，最近五个自动版本用于回滚。要回滚，在父目录为上一版本创建临时软链，再用 `mv -Tf 临时软链 current` 替换。手动发布的旧版本单独维护。
 - 服务器 Caddyfile 已包含 `ops/games.caddy` 中的站点和公共片段。正式域名由 Caddy 管理 HTTPS 证书。临时入口 https://zmzai.cloud/games/ 现通过主站块中的 `ops/redirect.caddy` 跳转到正式域名。

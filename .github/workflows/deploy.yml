@@ -1,0 +1,54 @@
+name: Deploy games
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: games-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check and build
+        run: |
+          python3 -B ops/test_receive.py
+          npm run check
+          npm run build
+          tar -C dist -czf "$RUNNER_TEMP/games.tar.gz" .
+      - name: Publish current main to games.zmzai.cloud
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEPLOY_KEY: ${{ secrets.GAMES_DEPLOY_KEY }}
+          KNOWN_HOST: ${{ vars.GAMES_KNOWN_HOST }}
+        run: |
+          set -euo pipefail
+          head=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq '.sha')
+          if [[ "$head" != "$GITHUB_SHA" ]]; then
+            echo "::notice::Superseded by $head"
+            exit 0
+          fi
+          umask 077
+          dir=$(mktemp -d)
+          trap 'unlink "$dir/key" && unlink "$dir/known_hosts" && rmdir "$dir"' EXIT
+          printf '%s\n' "$DEPLOY_KEY" > "$dir/key"
+          printf '%s\n' "$KNOWN_HOST" > "$dir/known_hosts"
+          unset DEPLOY_KEY GH_TOKEN
+          ssh -i "$dir/key" -o IdentitiesOnly=yes -o BatchMode=yes \
+            -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$dir/known_hosts" \
+            -o ConnectTimeout=20 -o ConnectionAttempts=3 -o ServerAliveInterval=15 \
+            games-deploy@149.88.84.189 "publish $GITHUB_SHA" < "$RUNNER_TEMP/games.tar.gz"
+          curl -fsS --retry 3 --max-time 25 https://games.zmzai.cloud/ | cmp - dist/index.html
