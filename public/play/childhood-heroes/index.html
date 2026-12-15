@@ -303,15 +303,24 @@ dialog button:focus-visible{outline-color:#fff;outline-offset:6px}
 @media(max-aspect-ratio: 6/5){
  .in-cup{--ui:clamp(12px,1.85vw,20px);--headline:calc(1.85 * var(--ui))}
  .in-cup .garage-nav span,.in-cup .trackName span{display:none}
- #cup,#cup.racing{grid-template-columns:1fr;grid-template-rows:25% 72%;gap:3%;padding-top:2.4svh}
- .stripHead{margin-bottom:1.3svh}
- #stages{grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:1fr;gap:1.65vw}
- .stageBtn{grid-template-columns:1fr;grid-template-rows:53% 47%;border:1px solid #585859;border-top:3px solid var(--paint);justify-items:center;text-align:center;padding:0}
+ #cup,#cup.racing{grid-template-columns:minmax(0,1fr);gap:3%;padding-top:2.4svh}
+ /* The stage header and five cards own their row. Only the map takes
+    remaining height, even when a mobile browser shortens the viewport. */
+ #cup:not(.racing){grid-template-rows:auto minmax(0,1fr);row-gap:clamp(14px,2.6svh,28px)}
+ .stageList{gap:clamp(7px,1.3svh,16px)}
+ .stripHead{margin:0;flex:none}
+ #stages{flex:none;height:clamp(74px,min(26vw,16svh),184px);grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:minmax(0,1fr);gap:1.65vw}
+ .stageBtn{min-height:0;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;border:1px solid #585859;border-top:3px solid var(--paint);justify-items:center;text-align:center;padding:0}
  .stageBtn[aria-pressed=true]{border:2px solid var(--gold);transform:none}
  .stageBtn i,.stageBtn small{display:none}
- .stageBtn span{padding:0}
- .stageBtn b{font-size:1.05em}
- .stageBtn em{font-size:.88em}
+ .stageBtn svg{min-height:0;min-width:0;height:90%;width:90%}
+ .stageBtn span{padding:0 0 clamp(5px,1svh,12px)}
+ .stageBtn b{font-size:clamp(10px,min(2.82vw,2.55svh),21px);line-height:1.25;letter-spacing:.01em}
+ .stageBtn em{font-size:clamp(9px,min(2.6vw,2.26svh),18px);line-height:1.15;margin-top:.3em;letter-spacing:0}
+ #cup:not(.racing) .trackName{flex:none}
+ #cup:not(.racing) .trackName h2{line-height:1.22}
+ #cup:not(.racing) #cameraMode{margin-top:clamp(7px,1.3svh,16px)}
+ #cup:not(.racing) .mapPanel{margin-top:clamp(10px,1.9svh,20px)}
  #cup.racing{grid-template-rows:55% 42%}
  #telemetry{display:grid;grid-template-columns:53% 42%;grid-template-rows:21% 15% 18% 34%;gap:4% 5%;padding:0 1%}
  #standings{grid-area:1/1/5/2;justify-content:space-between}
@@ -328,14 +337,10 @@ dialog button:focus-visible{outline-color:#fff;outline-offset:6px}
  .in-cup .garage-nav{gap:2vw}
  .in-cup #return{padding:.4em .6em}
  .in-cup .garage-nav b{font-size:4.5vw}
- #cup{grid-template-rows:21% 76%}
- .stageBtn b{font-size:2.8vw}
- .stageBtn em{font-size:2.52vw;letter-spacing:0}
- .stageBtn svg{width:95%;height:93%}
  #swap #picked{width:17vw}
  .trackName>div{gap:.38em}
- .trackName h2{font-size:5.4vw}
- .trackName small{font-size:3vw}
+ .trackName h2{font-size:clamp(17px,5.2vw,26px)}
+ .trackName small{font-size:clamp(10px,3vw,15px)}
  .launch{height:7svh}
  .goldBtn{width:44%;font-size:4.3vw}
  .driver{font-size:3.04vw;gap:.35em}
@@ -519,7 +524,7 @@ dialog button:focus-visible{outline-color:#fff;outline-offset:6px}
 .cupText .stageRecap{color:var(--gold);font-weight:800;margin:.5em}
 .noSave main:before{content:'无法保存进度，请勿刷新';position:absolute;z-index:10;bottom:0;left:0;background:#ad1616;color:white;padding:.25em}
 @media(max-aspect-ratio:6/5){
- .stageBtn.done small{display:block;position:absolute;bottom:5%;font-size:.89em}
+ .stageBtn.done small{display:block;position:absolute;bottom:clamp(5px,1svh,12px);font-size:clamp(9px,min(2.6vw,2.26svh),18px);line-height:1.15}
  .stageBtn.done em{visibility:hidden}
  #standings{gap:.12svh}
  .driver{height:auto;min-height:0;font-size:min(3vw,1.72svh);padding:0 .22em;gap:.25em}
@@ -636,6 +641,202 @@ dialog button:focus-visible{outline-color:#fff;outline-offset:6px}
  #cupDialog .cupActions button{font-size:clamp(12px,3.45vw,15px);padding:.6em .46em}
  #cupDialog .cupActions{gap:.6em}
 }
+/* Touch controls and safe areas for embedded mobile browsers */
+html,body{overscroll-behavior:none}
+body{-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+main{
+ --safeL:env(safe-area-inset-left,0px);--safeR:env(safe-area-inset-right,0px);
+ --safeB:env(safe-area-inset-bottom,0px);--safeT:env(safe-area-inset-top,0px);
+ height:100vh;height:100dvh;min-height:0;
+}
+#bayOverlay{-webkit-touch-callout:none;-webkit-user-select:none}
+#cruise{
+ position:absolute;left:0;bottom:calc(100% + 13px);height:clamp(34px,5.5svh,44px);
+ width:100%;display:flex;justify-content:center;gap:.6em;align-items:center;
+ padding:0 .6em;background:linear-gradient(135deg,#192034ef,#101827ec);
+ font-size:clamp(12px,1.6svh,16px);border:1.5px solid #ede5cd;white-space:nowrap;
+ border-radius:.34em;letter-spacing:.045em;box-shadow:0 3px #0d101e;
+}
+#cruise b{display:grid;place-items:center;min-width:2.25em;height:1.54em;background:#454d62;border-radius:.22em;color:#e7e7ed}
+#cruise[aria-pressed=true]{border-color:#7af9dc}
+#cruise[aria-pressed=true] b{background:#56f3ce;color:#071d25;text-shadow:none}
+.autoGas [data-drive=gas]:after{content:'';position:absolute;left:35%;bottom:18%;height:5%;width:30%;border-radius:3px;background:#15372e;box-shadow:0 1px #ffe782}
+@media(pointer:coarse),(any-pointer:coarse){
+ main:not(.in-garage) header{top:max(3.4svh,calc(var(--safeT) + 6px));left:max(4vw,calc(var(--safeL) + 10px));right:max(4vw,calc(var(--safeR) + 10px))}
+ main.in-garage:not(.driving){padding-top:var(--safeT);padding-left:max(4vw,calc(var(--safeL) + 9px));padding-right:max(4vw,calc(var(--safeR) + 9px));padding-bottom:max(3.5svh,calc(var(--safeB) + 9px))}
+ #bay{--bottom:max(5.5svh,calc(var(--safeB) + 12px));--left:max(4.5vw,calc(var(--safeL) + 14px));--right:max(4vw,calc(var(--safeR) + 14px))}
+ .arrowsHud,.pedalsHud{bottom:var(--bottom);gap:clamp(8px,1.45vw,18px)}
+ .arrowsHud{left:var(--left);transform:skew(-5deg)}
+ .pedalsHud{right:var(--right)}
+ .pedalsHud small{display:none}
+ .entryHud,.rightHud,.centerHud{top:max(3.3svh,calc(var(--safeT) + 8px))}
+ .entryHud{left:var(--left)}
+ .rightHud{right:var(--right);min-width:92px}
+ .rightHud button{width:clamp(37px,5vw,49px);margin-left:.32em}
+ #turnHud,#attackHud,#judgeHud:not(.staging){margin-top:var(--safeT)}
+ .arrowsHud button,.pedalsHud button{-webkit-touch-callout:none;touch-action:none}
+ #bayOverlay button[data-drive]{border-width:2px}
+ #bayOverlay .active{translate:none;box-shadow:0 0 0 3px #fff3c0,0 0 1.5em #ffc03799}
+ #skipGoal{bottom:max(6svh,calc(var(--safeB) + 12px));right:var(--right)}
+ #bayPause,#baySound,.tools button{touch-action:manipulation}
+ #cupDialog, #ceremony{max-height:calc(96dvh - var(--safeB) - var(--safeT))}
+ #cameraMode button{min-height:32px}
+ #return{min-height:31px}
+}
+@media(max-aspect-ratio:1/1) and (any-pointer:coarse){
+ .arrowsHud button[data-drive]{width:17vw;height:min(17.5vw,11svh);border-radius:14%}
+ .arrowsHud svg{width:9vw}
+ .pedalsHud{width:min(50vw,34svh);height:min(36vw,24svh);gap:2vw}
+ .pedalsHud button[data-drive=gas]{width:43%}
+ .pedalsHud button[data-drive=drift]{width:39%;font-size:min(4.25vw,2.7svh)}
+ .pedalsHud button[data-drive=nitro],.pedalsHud button[data-drive=slow]{width:30%;top:0;font-size:min(3.35vw,2.12svh)}
+ .pedalsHud button[data-drive=nitro]{right:11%}
+ .pedalsHud button[data-drive=slow]{right:49%}
+ .driveMeter{left:50%;bottom:calc(var(--bottom) + min(36vw,24svh) + 9px)}
+ .centerHud{font-size:min(2.65vw,1.7svh)}
+ .centerHud b,.centerHud span{padding:.38em .6em}
+ .rightHud{right:max(2.7vw,var(--safeR));width:26%}
+ .rightHud button{margin-left:.1em}
+ .entryHud{transform:skew(-6deg)}
+ #actionHud{font-size:min(3.27vw,1.8svh)}
+}
+@media(min-aspect-ratio:1/1) and (any-pointer:coarse){
+ #bay{--pad:min(10.7vw,18.2svh)}
+ .arrowsHud button[data-drive]{width:var(--pad);height:var(--pad)}
+ .arrowsHud svg{width:calc(.6 * var(--pad))}
+ .pedalsHud{height:calc(2.04 * var(--pad));width:calc(2.8 * var(--pad));gap:calc(.18 * var(--pad))}
+ .pedalsHud button[data-drive]{font-size:clamp(12px,3.45svh,20px)}
+ .pedalsHud button[data-drive=gas]{font-size:clamp(14px,4.1svh,23px);width:43%}
+ .pedalsHud button[data-drive=drift]{width:38%}
+ .pedalsHud button[data-drive=nitro],.pedalsHud button[data-drive=slow]{width:29%;top:0}
+ .pedalsHud button[data-drive=nitro]{right:13%}
+ .pedalsHud button[data-drive=slow]{right:50%;top:4%}
+ .driveMeter{bottom:max(2.6svh,calc(var(--safeB) + 2px))}
+ .entryHud{transform:skew(-6deg);width:min(19vw,29svh)}
+ .rightHud{width:min(19vw,36svh)}
+ #miniHud{max-height:21svh;object-fit:contain;object-position:right center}
+ .centerHud{font-size:clamp(10px,2.85svh,16px)}
+ #chassis{font-size:clamp(10px,2.48svh,15px)}
+ #hudRows div{font-size:clamp(9px,2.5svh,14px)}
+ #actionHud{font-size:clamp(10px,2.63svh,15px)}
+ #turnHud{top:21%;font-size:clamp(11px,3svh,17px)}
+ #attackHud,#judgeHud:not(.staging){top:28.5%;font-size:clamp(11px,3svh,16px)}
+}
+@media(max-height:375px) and (orientation:landscape) and (any-pointer:coarse){
+ #cruise{height:30px;bottom:calc(100% + 9px);font-size:11px}
+ #hudRows{gap:0}
+ .driveMeter b{font-size:7.7svh}
+ .in-cup #cameraMode button{min-height:26px}
+ .in-cup #cameraMode span{display:none}
+ .in-garage .tools button{width:30px}
+ .in-garage .garage-nav span{display:none}
+ .in-garage #return{min-height:25px;padding:.26em .8em}
+}
+
+/* Leave the free host's footer in view, with no game controls behind it. */
+.has-footer main:not(.driving){height:calc(100dvh - var(--footer))}
+.has-footer main.in-garage:not(.driving){padding-bottom:2.4svh}
+.has-footer #skipGoal,.has-footer .pedalsHud{bottom:var(--footer)}
+@media(min-aspect-ratio:11/10){
+ .has-footer{--u:min(1vw,calc((100dvh - var(--footer)) * .0172))}
+ .has-footer main.in-garage{--scale:min(1vw,calc((100dvh - var(--footer)) * .017))}
+ .has-footer #bay{--pad:min(10.7vw,17svh,calc((100dvh - var(--footer)) * .19))}
+}
+@media(max-aspect-ratio:1/1){
+ .has-footer #bay{--bottom:var(--footer)}
+ .has-footer .driveMeter{bottom:calc(var(--footer) + min(36vw,24svh) + 4px)}
+}
+@media(max-height:420px) and (orientation:landscape){
+ .has-footer .rightHud #miniHud{max-height:17svh;margin-top:0}
+ .has-footer .in-cup .launch{height:10svh}
+ .has-footer .in-cup .trackName{margin-top:0}
+ .has-footer .driveMeter{left:min(50%,calc(100vw - 347px))}
+}
+@media(max-height:430px) and (min-aspect-ratio:6/5){
+ .has-footer article{grid-template-rows:46% 36% 12%;gap:3%}
+ .has-footer .stats{padding-top:2px}
+ .has-footer .stats>div{font-size:clamp(9px,3.1svh,12px);line-height:1.05}
+ .has-footer .stats b{line-height:1}
+}
+@media(max-aspect-ratio:1/1) and (min-aspect-ratio:11/20) and (any-pointer:coarse){
+ .driveMeter,.has-footer .driveMeter{left:24%;bottom:calc(var(--bottom) + min(17.5vw,11svh) + 64px)}
+ .driveMeter b{font-size:6.3vw}
+ .chargeBar{height:3.1vw;margin:.15em 0 .22em}
+}
+
+/* Race control, team colours and time trials */
+#friends{border:1px solid #66d7ff;color:#99e4ff;background:#0c3048;transform:skew(-7deg);padding:.4em .8em;font-size:.96em;font-weight:900;white-space:nowrap}
+#swap.reset span:after{content:'放弃积分赛';color:#ff9473}
+#swap.squad span:after{content:'查看阵容';color:#7ce6ff}
+#swap.reset:focus-visible{outline-color:#ff7959}
+.cupActions{flex-wrap:wrap}
+#cupDialog{overflow:auto;overscroll-behavior:contain}
+#cupDialog .cupActions button{flex:1 0 auto;min-height:36px}
+#cupDialog .cupActions button:nth-child(4){color:#ffb29c;border:1px solid #ce5039}
+#squadHud{display:block;margin:.24em auto;background:#0c2841ed;border-left:.3em solid #45cdff;padding:.15em .46em;color:#aeedff;font-weight:900;max-width:max-content;font-size:.94em}
+#hudRows .ally{color:#97e4ff}
+#hudRows .rival{color:#ffaaa4}
+#hudRows .hunting{color:white}
+.pairs,.duel{display:grid;grid-template-columns:1fr 1fr;gap:.45em}
+.pairs div,.duel b{padding:.8em .3em;background:linear-gradient(105deg,#143c7a,#132134);border-left:4px solid #4bdfff;color:#d2f6ff;font-size:clamp(12px,3.5vw,16px);font-weight:800}
+.pairs div:nth-child(even),.duel b:last-child{background:linear-gradient(105deg,#631625,#2f171a);border-color:#ff5549;color:#ffcfb4}
+.duel{grid-template-columns:1fr auto 1fr;align-items:center;font-style:italic;color:var(--gold)}
+.duel b{font-size:clamp(17px,4vw,23px)}
+.roundLine,.courseCard,.timeRow{display:flex;align-items:center;gap:.62em;padding:.77em .18em;border-bottom:1px solid #ffffff26;font-size:clamp(12px,1.9svh,16px);text-align:left}
+.roundLine{justify-content:space-between;font-variant-numeric:tabular-nums}
+.roundLine b{white-space:nowrap;color:var(--gold)}
+.teamNotes{max-height:59dvh;overflow:auto}
+.courseCard svg{width:22%;height:auto;flex:none;margin:0;color:var(--paint)}
+.courseCard b{color:var(--paint);font-size:1.1em}
+#cupDialog .courseCard p,.friendsPanel p{margin:.38em 0 0;font-size:clamp(12px,1.8svh,15px);color:#dbd6ce;line-height:1.49}
+.filters,.friendsPanel label{display:flex;align-items:center;gap:.5em;font-weight:bold}
+.filters button,.friendsPanel input,.friendsPanel select,.friendsPanel textarea{font:inherit;font-size:14px;padding:.58em .4em;color:var(--paper);background:#131419;border:1px solid #ffffff57;box-shadow:none;min-width:0;margin:0}
+.filters button{flex:1;white-space:nowrap}
+.filters button[aria-pressed=true]{color:black;background:var(--gold);font-weight:900}
+.friendsPanel label{font-size:14px;margin-top:1em}
+.friendsPanel input{flex:1}
+.friendsPanel textarea{width:100%;resize:vertical}
+.friendsPanel output{display:block;font-size:13px;color:var(--gold);margin:.4em 0}
+.times{max-height:32dvh;overflow:auto;min-height:4em;padding:.5em 0}
+.timeRow{padding:.55em .6em;display:grid;grid-template-columns:10% 1fr auto}
+.timeRow b{font:italic 900 1.4em "Arial Black",sans-serif;color:var(--gold)}
+.timeRow span{overflow-wrap:anywhere;font-weight:800}
+.timeRow small{margin-top:.2em;color:#c6cbd9;letter-spacing:.05em;font:normal .85em sans-serif}
+.timeRow time,.challengeTime{font:italic 900 1.12em "Arial Black",monospace;color:#fff6d4}
+.timeRow.self{background:linear-gradient(105deg,#104a8d,#0d233c);border-left:4px solid #70d9ff}
+.challengeTime{font-size:32px;color:var(--gold)}
+@media(max-height:430px) and (orientation:landscape){
+ .stripHead b{font-size:1.06em}
+ #friends{padding:.25em .52em}
+ .teamNotes{max-height:48dvh}
+ #cupDialog .cupActions button{min-height:30px}
+ .friendsPanel textarea{height:36px}
+}
+@media(max-aspect-ratio:6/5){
+ #friends{font-size:12px}
+ .finalActions{gap:1.2%}
+ .finalActions button{font-size:clamp(11px,3vw,15px)}
+ .roundLine{font-size:11px}
+}
+
+/* In narrow sidebars keep the progress count under the title. */
+.stageList{container-type:inline-size}
+@container (max-width:270px){
+ .stripHead{display:grid;grid-template-columns:1fr auto;align-items:center;white-space:nowrap;row-gap:.14em;margin-bottom:1.4svh}
+ .stripHead b{justify-self:start;font-size:clamp(11px,7cqw,16px)}
+ #completed{font-size:clamp(10px,5.5cqw,12px);letter-spacing:.025em}
+ .stripHead #friends{grid-area:1/2/3/3;margin-right:3px;padding:.48em .55em;font-size:clamp(10px,6.2cqw,14px)}
+}
+@container (max-width:185px){
+ .stripHead b:before{display:none}
+ .stageBtn i{display:none}
+ .stageBtn{grid-template-columns:31% 47% 22%;padding:0 2%}
+ .stageBtn b{font-size:clamp(10px,7.4cqw,13px)}
+ .stageBtn em,.stageBtn small{font-size:clamp(9px,6cqw,11px)}
+}
+@media(max-width:760px) and (min-aspect-ratio:6/5){
+ .in-cup .trackName span,.in-cup .garage-nav span{display:none}
+}
 </style>
 </head>
 <body>
@@ -724,11 +925,11 @@ dialog button:focus-visible{outline-color:#fff;outline-offset:6px}
     <svg viewBox="0 0 24 24"><use href="#lock"/></svg>
     <h2 id="lockedTitle">团队积分赛尚未解锁</h2>
     <p>请先在单人全国大赛中获得总积分前四名。</p>
-    <button id="okay">知道了</button>
+    <button id="scout">查看五站</button><button id="okay">知道了</button>
   </dialog>
   <div id="cup" hidden>
     <div class="stageList">
-      <div class="stripHead"><b>赛道选择</b><span id="completed"></span></div>
+      <div class="stripHead"><b>赛道选择</b><button id="friends">好友排名</button><span id="completed"></span></div>
       <div id="stages" role="group" aria-label="按难度选择赛道"></div>
     </div>
     <div id="arena">
@@ -751,7 +952,7 @@ dialog button:focus-visible{outline-color:#fff;outline-offset:6px}
       <div id="standings"></div>
       <div class="readout"><span id="speed"></span><b id="condition"></b></div>
       <div class="controls">
-        <button id="brake">刹车<small>按住 ↓</small></button>
+        <button id="brake">刹车<small>按住制动</small></button>
         <button id="turbo"><b>氮气</b><small></small></button>
       </div>
     </div>
@@ -766,7 +967,7 @@ dialog button:focus-visible{outline-color:#fff;outline-offset:6px}
       </div>
       <div class="centerHud">
         <div><b>海湾回环</b><span id="roundHud"></span></div>
-        <time id="timeHud"></time>
+        <time id="timeHud"></time><output id="squadHud" hidden></output>
       </div>
       <div class="rightHud">
         <button id="baySound" aria-label="音乐开关"><svg viewBox="0 0 24 24"><use href="#volume"/></svg></button>
@@ -778,6 +979,7 @@ dialog button:focus-visible{outline-color:#fff;outline-offset:6px}
       <div id="startHud"></div>
       <div class="judge" id="judgeHud" hidden><span></span><i></i></div>
       <div class="arrowsHud">
+        <button id="cruise" type="button" aria-pressed="false" hidden>自动油门 <b>关</b></button>
         <button data-drive="left" aria-label="左转"><svg viewBox="0 0 60 60"><path d="M8 30 35 5H51L25 30 51 55H35Z"/></svg></button>
         <button data-drive="right" aria-label="右转"><svg viewBox="0 0 60 60"><path d="M52 30 25 5H9L35 30 9 55H25Z"/></svg></button>
       </div>
@@ -824,7 +1026,7 @@ dialog button:focus-visible{outline-color:#fff;outline-offset:6px}
         <div class="finalRow colNames"><b>名次</b><span>赛车</span><span>完赛</span><span>累计用时</span><span>积分</span></div>
         <div id="seasonList"></div>
         <div class="cutoff">前四名获得团队赛资格</div>
-        <div class="finalActions"><button id="finalHome">返回主页</button><button id="finalDetails">分站成绩</button><button id="newSeason">新赛季</button></div>
+        <div class="finalActions"><button id="finalHome">返回主页</button><button id="finalDetails">分站成绩</button><button id="finalFriends">好友排名</button><button id="newSeason">新赛季</button></div>
       </div>
     </div>
   </dialog>
@@ -1291,7 +1493,7 @@ zoom.onclick=e=>{
   zoom.setAttribute('aria-label',enlarged?'放大局部':'查看整张');
 };
 function choose(mode){
-  if(mode==='team'){teamInfo();return}
+  if(mode==='team'&&!inTeam){teamInfo();return}
   loadGarage();
   if(!complete()&&(cupSave.active?.bay??chaseMode))prepareEngine();
   soundtrack('select');
@@ -1354,6 +1556,30 @@ window.addEventListener('keydown',e=>{
     }
   }
 });
+
+// A fixed provider footer can appear after first paint. Reflow the game when
+// the visitor closes it, keeping the original layout on other hosts.
+if(location.hostname.endsWith('.ship.place')){
+  const html=document.documentElement;
+  function sizeFooter(){
+    const badge=document.querySelector('ship-page-badge');
+    const height=badge?.getBoundingClientRect().height||0;
+    const footer=height?Math.ceil(height)+26:0;
+    if(html.style.getPropertyValue('--footer')===footer+'px')return;
+    html.style.setProperty('--footer',footer+'px');
+    html.classList.toggle('has-footer',footer>0);
+    window.dispatchEvent(new Event('resize'));
+  }
+  const footerResize=new ResizeObserver(sizeFooter);
+  function observeFooter(){
+    footerResize.disconnect();
+    const badge=document.querySelector('ship-page-badge');
+    if(badge)footerResize.observe(badge);
+    sizeFooter();
+  }
+  new MutationObserver(observeFooter).observe(document.body,{childList:true});
+  window.addEventListener('load',observeFooter);
+}
 </script>
 <script>'use strict';
 // Routes use the coordinates of the five supplied course maps, starting at the timing line.
@@ -1466,7 +1692,8 @@ function makeRoute(c,index){
   }
   return {...c,length,count,points,at,pos,sample,x,y,width,height,ramps,bridges,rough,index};
 }
-const routes=courses.map(makeRoute);
+const soloRoutes=courses.map(makeRoute);
+let routes=soloRoutes;
 const laneColors=['#ffcf28','#fb4438','#248cff','#42db99','#c086ff','#ff7634','#3ee1ff','#ff7eba'];
 const scores=[15,12,10,8,6,4,2,1];
 const laps=3;
@@ -1486,7 +1713,7 @@ function impact(r,severity,vehicle=false,ram=false){
   r.contact=ram?1.35:vehicle?1.05:.72;
   r.hits++;
   const loss=(ram?16+10*severity:vehicle?2+3*severity:8+8*severity)*(1-.47*r.armor);
-  r.health=Math.max(0,r.health-Math.round(loss));
+  r.health=Math.max(0,r.health-Math.round(loss*(r.shield?.6:1)));
   r.boost=r.stack=r.exitBoost=0;
   if(!r.health){
     r.dnf=true;r.speed=0;r.drifting=false;r.zone='损坏退赛';
@@ -1529,7 +1756,7 @@ function raceCraft(r,c){
     for(const key of ['lock','messageLife','launchPower','exitBoost','boost','contact'])v[key]=Math.max(0,v[key]-dt);
     if(!v.boost)v.stack=0;
     // Slipstream uses the signed distance along the track, never proximity across bridges.
-    let tow=false;
+    let tow=false;v.teamTow=false;
     const range=r.bay?35:76;
     if(v.speed>(r.bay?18:55)&&!v.braking&&!v.contact){
       for(const other of r.cars){
@@ -1537,7 +1764,9 @@ function raceCraft(r,c){
         const ahead=roadGap(other.dist-v.dist,c.length);
         if(ahead<(r.bay?4.5:8)||ahead>range)continue;
         if(Math.abs(other.side-v.side)>2.35+ahead/range*.65)continue;
-        tow=true;break;
+        tow=true;
+        if(!c.mode)break;
+        if((other.lane%2)===(v.lane%2)){v.teamTow=true;break}
       }
     }
     v.wake=clamp(v.wake+dt*(tow?1.9:-3.5),0,1);
@@ -1853,8 +2082,8 @@ function paintMap(c,drivers=[],preview=false){
   const ctx=mapCtx;
   ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,width,height);
   ctx.setTransform(scale,0,0,scale,(width-c.width*scale)/2-c.x*scale,(height-c.height*scale)/2-c.y*scale);
-  if(!cache.has(c.index))cache.set(c.index,drawCircuit(c));
-  const {track,overlay}=cache.get(c.index);
+  if(!cache.has(c))cache.set(c,drawCircuit(c));
+  const {track,overlay}=cache.get(c);
   ctx.drawImage(track,c.x,c.y,c.width,c.height);
   for(const r of drivers)if(!c.pos(r.dist).bridge)drawVehicle(ctx,r,c,preview);
   ctx.drawImage(overlay,c.x,c.y,c.width,c.height);
@@ -1880,7 +2109,7 @@ function paintMap(c,drivers=[],preview=false){
 const cup=$('#cup'),cupDialog=$('#cupDialog'),storage='mini-racer:national:eight:v2';
 const drivers=['你','阿岚','小拓','小悠','阿澈','千夏','阿哲','小骏'];
 const emptySeason=n=>({number:n,results:Array(routes.length).fill(null),ids:null,active:null});
-let cupSave=emptySeason(1);
+let cupSave=emptySeason(1),soloSave,inTeam=false;
 function readSeason(){
   try{
     const s=JSON.parse(localStorage.getItem(storage));
@@ -1888,7 +2117,7 @@ function readSeason(){
   }catch{}
   return null;
 }
-cupSave=readSeason()||cupSave;
+soloSave=cupSave=readSeason()||cupSave;
 // Prevent a second tab from replacing a newer checkpoint or replaying a locked event.
 let savedRevision=cupSave.revision;
 function seasonChanged(){
@@ -1902,12 +2131,12 @@ function refreshSeason(){
 window.addEventListener('storage',e=>{
   if(e.key!==storage||!seasonChanged())return;
   if(eventRun||chosen||cupDialog.open||locked.open){refreshSeason();return}
-  cupSave=readSeason();savedRevision=cupSave.revision;stage=cupSave.active?.stage??Math.max(0,nextStage());applyUnlock();
+  soloSave=cupSave=readSeason();savedRevision=cupSave.revision;stage=cupSave.active?.stage??Math.max(0,nextStage());applyUnlock();
 });
 function persist(){
   if(seasonChanged()){refreshSeason();return}
-  cupSave.revision=savedRevision=Date.now()+'-'+Math.random();
-  try{localStorage.setItem(storage,JSON.stringify(cupSave))}catch{document.body.classList.add('noSave')}
+  soloSave.revision=savedRevision=Date.now()+'-'+Math.random();
+  try{localStorage.setItem(storage,JSON.stringify(soloSave))}catch{document.body.classList.add('noSave')}
 }
 const complete=()=>cupSave.results.every(Boolean);
 const nextStage=()=>cupSave.results.indexOf(null);
@@ -1922,7 +2151,7 @@ function totalPoints(){
       wins:times.filter(r=>r.order[0]===lane).length};
   }).sort((a,b)=>b.points-a.points||b.finishes-a.finishes||a.time-b.time||b.wins-a.wins||a.lane-b.lane);
 }
-const qualified=()=>complete()&&totalPoints().slice(0,4).some(x=>!x.lane);
+const qualified=()=>inTeam||complete()&&totalPoints().slice(0,4).some(x=>!x.lane);
 function selectField(){
   const pool=models.map((_,i)=>i).filter(i=>i!==current);
   const take=options=>{
@@ -1951,7 +2180,7 @@ function dialog(title,body,actions,cancel){
     bar.append(button);
   }
   cupDialog.oncancel=e=>{e.preventDefault();cupDialog.close();cancel?.()};
-  cupDialog.showModal();
+  cupDialog.showModal();cupDialog.scrollTop=0;
 }
 function rowHTML(rank,lane,metric,pts,tag=''){
   return '<div class="scoreRow '+(lane===0?'mine':'')+'"><b>'+rank+'</b><span>'+carName(lane)+'<small>'+drivers[lane]+tag+'</small></span><span>'+metric+'</span><b>'+pts+' 分</b></div>';
@@ -1961,26 +2190,31 @@ function teamInfo(){
     $('#locked p').textContent=complete()?'本届总排名第 '+(totalPoints().findIndex(x=>!x.lane)+1)+' 名。只有全国前四名的赛车可以进入团队赛。':'请先完成单人全国大赛五站，并取得总积分前四名。';
     locked.showModal();tone(255,.26,0,.08,110);return;
   }
-  const finalists=totalPoints().slice(0,4);
-  dialog('团队赛 · 晋级名单','<p>全国前四名已取得参赛资格</p>'+finalists.map((v,i)=>rowHTML(pads(i),v.lane,'已晋级',v.points)).join('')+'<p>团队赛赛程尚未开放。</p>',[['返回主页']]);
+  teamLobby();
 }
 function applyUnlock(){
+  if(inTeam)return;
   $('.mode.red small').innerHTML=qualified()?'已获参赛资格':'全国前四晋级 <svg class="padlock" viewBox="0 0 24 24"><use href="#lock"/></svg>';
   $('.mode.blue small').textContent=complete()?'查看总排名':cupSave.active?'继续比赛':cupSave.ids?'继续全国大赛':'SOLO MODE';
 }
 applyUnlock();
 function board(){
+  if(inTeam){teamBoard();return}
   if(complete()){finalBoard();return}
   if(!roster().length){dialog('全国积分榜','<p>首战发车后确定本届 8 辆参赛车。五站结束后，积分前四名晋级团队赛。</p>',[['继续选赛道']]);return}
   const html=totalPoints().map((v,i)=>rowHTML(pads(i),v.lane,v.finishes+' 站完赛',v.points)).join('');
   dialog('全国积分榜',html+'<p>已结算 '+cupSave.results.filter(Boolean).length+' / 5 站 · 总积分前四晋级</p>',[['继续选赛道']]);
 }
+const touchInfo='<p><b>双指操作</b>　左手在方向键间滑动，右手按漂移或点氮气。自动油门默认开启，起步后松手也能加速。按住刹车可减速，方向键上方可切换手动油门。</p>';
 const skillGuide="<p><b>弹射起步</b>　倒计时最后 0.5 秒按住加速，最后 0.18 秒为完美弹射。俯视模式在同一时机点弹射或按空格。</p><p><b>尾流与叠喷</b>　直线跟紧前车可提速集气。每满一格可喷射，最多两格。喷射结束前再按一次可叠喷。</p><p><b>漂移取舍</b>　沉浸视角速度达到 90 km/h，按方向和漂移。小角度贴弯少掉速，持续打方向至 23° 以上长漂集气更快。保持漂移，松开方向收角，松漂移出弯。倍率由弯向、走线和角度决定，直道乱漂掉速。</p><p><b>断气</b>　35° 起注意收角。达到 42° 或撞墙会清空氮气并锁气 1.45 秒。失控后松开漂移再操作。</p>";
 function rules(){
-  dialog('全国大赛规则','<div class="notes"><p><b>单次挑战</b>　8 车同场，每站 3 圈，首战锁定阵容。五站任选顺序，完赛、损坏或主动退赛都消耗该站机会。刷新后续跑，五站结束后可开启新赛季。</p><p><b>计分</b>　按完赛用时从短到长，依次得 '+scores.join('、')+' 分。未完赛得 0 分。总积分前四名晋级团队赛。同分先比完赛站数，再比累计完赛用时、胜场，完全相同按参赛序号。</p><p><b>冲撞预警</b>　两辆高耐撞对手会主动靠近冲撞。红色提示出现后可变线或刹车避让。耐久归零即退赛，下一站自动修复。</p><p><b>沉浸视角</b>　↑ 加速，← → 转向，↓ 刹车，按住方向和空格漂移，E 喷射。</p><p><b>俯视视角</b>　自动循轨和漂移。按空格喷射，按住 ↓ 刹车，松开恢复加速。</p>'+skillGuide+'</div>',[['知道了']]);
+  if(inTeam){teamGuide();return}
+  dialog('全国大赛规则','<div class="notes"><p><b>单次挑战</b>　8 车同场，每站 3 圈，首战锁定阵容。五站任选顺序，完赛、损坏或主动退赛都消耗该站机会。刷新后续跑。可在赛道页或暂停菜单放弃整届，重新选车。</p><p><b>计分</b>　按完赛用时从短到长，依次得 '+scores.join('、')+' 分。未完赛得 0 分。总积分前四名晋级团队赛。同分先比完赛站数，再比累计完赛用时、胜场，完全相同按参赛序号。</p><p><b>冲撞预警</b>　两辆高耐撞对手会主动靠近冲撞。红色提示出现后可变线或刹车避让。耐久归零即退赛，下一站自动修复。</p><p><b>沉浸视角</b>　↑ 加速，← → 转向，↓ 刹车，按住方向和空格漂移，E 喷射。</p><p><b>俯视视角</b>　自动循轨和漂移。按空格喷射，按住 ↓ 刹车，松开恢复加速。</p>'+(phoneControls?touchInfo:'')+skillGuide+'</div>',[['知道了']]);
 }
 $('#rules').onclick=rules;$('#points').onclick=board;
-routes.forEach((c,i)=>{
+function mountStages(){
+  stageButtons.length=0;$("#stages").replaceChildren();
+  routes.forEach((c,i)=>{
   const btn=document.createElement('button');
   btn.className='stageBtn';
   btn.style.setProperty('--paint',c.color);
@@ -1989,6 +2223,8 @@ routes.forEach((c,i)=>{
   btn.onclick=()=>pickStage(i);
   $('#stages').append(btn);stageButtons.push(btn);
 });
+}
+mountStages();
 for(let i=0;i<drivers.length;i++){
   const row=document.createElement('div');row.className='driver';row.style.setProperty('--driver',laneColors[i]);
   row.innerHTML='<b></b><i></i><span></span><small></small>';
@@ -2008,7 +2244,7 @@ function pickStage(i,quiet=false){
   cup.style.setProperty('--accent',c.color);
   stageButtons.forEach((btn,j)=>{
     const record=cupSave.results[j];
-    btn.querySelector('small').textContent=record?(record.times[0]==null?'未完赛':award(record,0)+' 分'):'未赛';
+    btn.querySelector('small').textContent=record&&inTeam?teamOutcome(record):record?(record.times[0]==null?'未完赛':award(record,0)+' 分'):'未赛';
     btn.classList.toggle('done',!!record);btn.setAttribute('aria-pressed',i===j);
   });
   $('#completed').textContent=cupSave.results.filter(Boolean).length+' / 5 已结算';
@@ -2020,7 +2256,15 @@ function pickStage(i,quiet=false){
   const record=cupSave.results[i];
   $('#advice').textContent=record?(record.times[0]==null?'未完赛 · 0 分':'第 '+(record.order.indexOf(0)+1)+' 名 · '+stampTime(record.times[0]))+' · 本站已结算':cupSave.active?'继续未完成的比赛':'8 车同场 · 每站仅一次机会 · 退赛计 0 分';
   $('#start').textContent=record?'查看成绩':cupSave.active?'继续比赛':'开始比赛';
-  $('#swap').disabled=!!cupSave.ids;$('#swap').title=cupSave.ids?'本届赛车已锁定':'更换赛车';
+  $('#friends').textContent=inTeam?'五站玩法':'好友排名';
+  $('#swap').classList.toggle('reset',!!cupSave.ids&&!inTeam);
+  $('#swap').classList.toggle('squad',inTeam);
+  $('#swap').title=inTeam?'查看阵容':cupSave.ids?'放弃积分赛':'更换赛车';
+  $('#swap').setAttribute('aria-label',$('#swap').title);
+  if(inTeam){
+    $('.trackName small').textContent=c.mode+' · 3 圈';
+    $('#advice').textContent=record?teamLine(record):c.tip;
+  }
   $('#swap span').textContent=models[current][0];
   bayMode();mapSize();
   if(!quiet)uiSound('track',i);
@@ -2031,8 +2275,8 @@ function viewStage(racing){
   $('#points').hidden=$('#rules').hidden=racing;
   $('.stageList').hidden=$('.brief').hidden=racing;
   $('#telemetry').hidden=$('.progressLine').hidden=!racing;
-  $('.garage-nav b').textContent=racing?'比赛中':'全国大赛';
-  $('.garage-nav span').textContent=racing?'全国大赛':'单人积分赛';
+  $('.garage-nav b').textContent=racing?'比赛中':inTeam?'团队大赛':'全国大赛';
+  $('.garage-nav span').textContent=inTeam?'团队积分赛':racing?'全国大赛':'单人积分赛';
   $('#return').textContent=racing?'退赛':'返回';
   $('#return').onclick=racing?()=>pauseRace(true):toGarage;
   motion.onclick=racing?()=>pauseRace(false):togglePreview;
@@ -2059,7 +2303,17 @@ function toGarage(){
   $('#return').onclick=home;motion.onclick=togglePreview;
   drawThumbnails();tiles[current].focus({preventScroll:true});
 }
-$('#swap').onclick=toGarage;
+$('#swap').onclick=()=>inTeam?teamRoster():cupSave.ids?abandonSeason():toGarage();
+function abandonSeason(cancel){
+  dialog('放弃本届积分赛？','<p>本届的分站进度、积分和团队资格都会清空。确认后立即返回选车，已保存的好友榜成绩会保留。</p>',
+    [['继续本届',cancel],['放弃并重新选车',newSoloSeason]],cancel);
+}
+function newSoloSeason(){
+  if(eventRun)endEvent(stage);
+  if(inTeam)leaveTeam();
+  soloSave=cupSave=emptySeason(soloSave.number+1);
+  stage=0;persist();applyUnlock();goHome();choose('solo');
+}
 function runFrame(){
   cancelAnimationFrame(raf);stamp=0;
   if(!cup.hidden)raf=requestAnimationFrame(update);
@@ -2110,10 +2364,10 @@ function pauseRace(leaving=false){
   if(!r||r.done||r.paused)return;
   checkpoint();clearDrive();quietMotor();r.paused=true;r.brake=false;cancelAnimationFrame(raf);
   const resume=()=>{r.paused=false;runFrame()};
-  dialog(leaving?'退出本场比赛？':'比赛暂停','<p>'+routes[stage].name+' · '+stampTime(Math.max(0,r.elapsed))+(r.bay?'<br>左右转向，↑ 加速，↓ 刹车<br>空格漂移，E 喷射。':'')+'<br>退赛计 0 分，本站不能再次挑战。</p>',[['继续比赛',resume],['驾驶技巧',()=>{
+  dialog(leaving?'退出本场比赛？':'比赛暂停','<p>'+routes[stage].name+' · '+stampTime(Math.max(0,r.elapsed))+(r.bay?(phoneControls?'<br>左手滑动转向，右手漂移或喷氮<br>自动油门已'+(cruise?'开启':'关闭'):'<br>左右转向，↑ 加速，↓ 刹车<br>空格漂移，E 喷射。'):'')+(inTeam?'<br>退赛后队友继续比赛，本站不能重赛。</p>':'<br>退赛计 0 分，本站不能再次挑战。</p>'),[['继续比赛',resume],['驾驶技巧',()=>{
     const back=()=>{r.paused=false;pauseRace(leaving)};
-    dialog('驾驶技巧','<div class="notes">'+skillGuide+'</div>',[['继续比赛',resume],['返回',back]],back);
-  }],['确认退赛',forfeit]],resume);
+    dialog('驾驶技巧','<div class="notes">'+(phoneControls?touchInfo:'')+skillGuide+'</div>',[['继续比赛',resume],['返回',back]],back);
+  }],['确认退赛',forfeit],...(inTeam?[]:[['放弃积分赛',()=>abandonSeason(()=>{r.paused=false;pauseRace(leaving)})]])],resume);
 }
 function orderCars(cars){
   return [...cars].sort((a,b)=>Number(a.dnf)-Number(b.dnf)||(a.finished&&b.finished?a.finished-b.finished:b.dist-a.dist)||a.lane-b.lane);
@@ -2122,10 +2376,12 @@ function simulate(r,c){
   r.elapsed+=1/120;
   if(r.elapsed<0)return;
   raceCraft(r,c);
+  if(c.mode)teamStep(r,c);
   attackPlan(r,c);
   if(r.bay){driveStep(r,c);return}
   for(const car of r.cars){
-    const ai=car.lane?(.67+.107*c.index-((car.lane-1)%4)*.061-Math.floor(car.lane/4)*.03):0;
+    const gridRank=c.mode?Math.floor(car.lane/2):(car.lane-1)%4;
+    const ai=car.lane?(.67+.107*c.index-gridRank*.061-(c.mode?0:Math.floor(car.lane/4)*.03)):0;
     advance(car,c,1/120,ai,!car.lane&&r.brake);
   }
   laneAttacks(r,c);
@@ -2181,10 +2437,11 @@ function renderHUD(r,c){
   $('#condition').textContent=r.threat?.attacking?'冲撞预警':player.wake>.29?'尾流加速':player.zone;
   $('#condition').classList.toggle('warning',!!r.threat?.attacking);
   updateHealth(player);
+  if(inTeam)teamHud(r);
   $('.progressLine i').style.width=Math.max(0,player.dist)/(c.length*laps)*100+'%';
   $('#turbo').disabled=r.elapsed>=0&&(player.energy<1||!!player.lock||!!player.finished);
   $('#turbo b').textContent=r.elapsed<0?'弹射':player.boost&&player.energy>=1?'叠喷':'喷射';
-  $('#turbo small').textContent=r.elapsed<0?'空格键':bottleLabel(player);
+  $('#turbo small').textContent=r.elapsed<0?(phoneControls?'点击弹射':'空格键'):bottleLabel(player);
   $('#turbo').style.setProperty('--charge',Math.min(1,player.energy)*100+'%');
   $('#brake').classList.toggle('pressed',r.brake);
 }
@@ -2242,7 +2499,9 @@ function settle(r){
   r.elapsed=time;
   const order=orderCars(r.cars).map(v=>v.lane);
   const result={order,times:r.cars.map(v=>v.dnf?null:v.finished),bay:r.bay,hits:me.hits,rammed:me.rammed,forfeit:!!r.forfeit};
+  if(inTeam)scoreTeam(result,r.cars,stage);
   cupSave.active=null;cupSave.results[stage]=result;cupSave.lastStage=stage;
+  if(!inTeam)rememberTime();
   persist();applyUnlock();
   const show=()=>complete()?finalBoard():showStage(stage,true);
   if(me.dnf){tone(180,.65,0,.16,44);show();return}
@@ -2254,11 +2513,12 @@ function showStage(index,fromRace=false){
   if(!r)return;
   const table=r.order.map((lane,i)=>{
     const t=r.times[lane];
-    return rowHTML(t==null?'—':pads(i),lane,t==null?'未完赛':stampTime(t),award(r,lane));
+    return rowHTML(t==null?'—':pads(i),lane,t==null?'未完赛':stampTime(t),award(r,lane)+(r.extra?.[lane]||0),inTeam?((lane%2?' · 红':' · 蓝')+(r.extra[lane]?' +'+r.extra[lane]:'')):'');
   }).join('');
-  const summary=r.times[0]==null?(r.forfeit?'主动退赛':'赛车损坏')+' · 0 分':'第 '+(r.order.indexOf(0)+1)+' 名 · '+award(r,0)+' 分';
+  const summary=inTeam?teamLine(r):r.times[0]==null?(r.forfeit?'主动退赛':'赛车损坏')+' · 0 分':'第 '+(r.order.indexOf(0)+1)+' 名 · '+award(r,0)+' 分';
   const back=()=>{if(fromRace)endEvent(index)};
   const options=[['选赛道',back]];
+  if(!inTeam)options.push(['好友排名',()=>friendBoard(index,()=>showStage(index,fromRace))]);
   if(complete())options.unshift(['总积分榜',finalBoard]);
   else if(fromRace)options.unshift(['下一站',()=>endEvent(nextStage())]);
   dialog(routes[index].name+' · 分站成绩','<p class="stageRecap">'+summary+'　/　碰撞 '+r.hits+' 次'+(r.rammed?'，遭冲撞 '+r.rammed+' 次':'')+'</p>'+table,options,back);
@@ -2269,6 +2529,7 @@ function paintWinner(){
   ctx.clearRect(0,0,512,330);ctx.drawImage(sprites[id],0,0);
 }
 function finalBoard(){
+  if(inTeam){if(eventRun)endEvent(stage);teamBoard();return}
   if(!complete())return;
   if(eventRun)endEvent(stage);
   const ranking=totalPoints(),winner=ranking[0],place=ranking.findIndex(x=>!x.lane)+1;
@@ -2288,6 +2549,7 @@ function finalBoard(){
   if(!paused)[392,523,659,784,1047].forEach((n,i)=>tone(n,.36,i*.1,.07));
 }
 function goHome(){
+  if(inTeam)leaveTeam();
   ceremony.close();cancelAnimationFrame(raf);cup.hidden=true;
   $('main').classList.remove('in-cup');$('#points').hidden=$('#rules').hidden=true;
   $('#return').onclick=home;motion.onclick=togglePreview;
@@ -2300,7 +2562,7 @@ $('#newSeason').onclick=()=>{
   if(!complete())return;
   ceremony.close();
   dialog('开启下一届大赛？','<p>本届积分和团队赛资格将重置，新赛季可重新选车，每站仍只有一次机会。</p>',[['开启新赛季',()=>{
-    cupSave=emptySeason(cupSave.number+1);persist();applyUnlock();stage=0;goHome();choose('solo');
+    newSoloSeason();
   }],['取消',finalBoard]],finalBoard);
 };
 function turbo(){
@@ -2849,7 +3111,13 @@ function buildBay(canvas,route,existing){
   const T=THREE, V=T.Vector3,scene=new T.Scene(),camera=new T.PerspectiveCamera(56,1,.08,1280);
   const renderer=existing||new T.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});
   const zone=route.index;
-  const [horizon,zenith,cloud,fog,road,rail,highlight,soil,abyss]=[
+  const [horizon,zenith,cloud,fog,road,rail,highlight,soil,abyss]=route.mode?[
+    [0xffd3a1,0xff7360,0xffead2,0xffcc9f,'#473b50',0x234cb6,0xffdb36,0x087f95,-3.4],
+    [0xd0fff5,0x58b4d8,0xeafffe,0xc3ecdc,'#394859',0x008a83,0xffed86,0x437e60,-3.5],
+    [0x5652a9,0x100d2f,0x664087,0x342f71,'#272241',0x6947ed,0xff77db,0x0a0c24,-39],
+    [0xff9bba,0x473685,0xffb187,0xb95c65,'#47364e',0xdd2466,0x7cfffb,0x563469,-7],
+    [0xffcb72,0x7c1139,0xff6235,0xb64e32,'#362939',0xdf281b,0xffea51,0x7c1416,-15]
+  ][zone]:[
     [0xf8f6c2,0x1cc2f7,0xfff8df,0xb8e7ef,'#424756',0xef362e,0xffcb25,0x149dbb,-3.4],
     [0xfff4c0,0x429de8,0xfff7e1,0xc9e6c4,'#505356',0x00865b,0xcfff44,0x699d45,-3.5],
     [0x885ca9,0x101635,0x2b2858,0x3b4779,'#242b45',0x383abe,0x36f4ff,0x0c1639,-39],
@@ -2869,7 +3137,7 @@ function buildBay(canvas,route,existing){
   const cyl=new T.CylinderGeometry(1,1,1,12);
   const pole=new T.CylinderGeometry(.64,1,1,7);
   const tmp=new T.Object3D();
-  let seed=502;
+  let seed=route.mode?840+zone:502;
   function rand(){seed=seed*16807%2147483647;return seed/2147483647}
   const flat=new T.MeshBasicMaterial(),lit=new T.MeshLambertMaterial();
   function mat(color,unlit=false){
@@ -3354,6 +3622,23 @@ function buildBay(canvas,route,existing){
   scene.add(new T.Mesh(leaves,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide})));
   flush();
   const cars=new Map(),model=racerWorkshop(renderer,scene);
+  // Keep the team pennants in world space so they shrink into the distance.
+  function pennant(lane){
+    if(!lane)return null;
+    const badge=document.createElement('canvas');
+    badge.width=96;badge.height=64;
+    const ctx=badge.getContext('2d');
+    ctx.lineJoin='round';
+    ctx.beginPath();ctx.moveTo(7,7);ctx.lineTo(48,20);ctx.lineTo(89,7);
+    ctx.lineTo(78,35);ctx.lineTo(48,56);ctx.lineTo(18,35);ctx.closePath();
+    ctx.strokeStyle='#081424';ctx.lineWidth=11;ctx.stroke();
+    ctx.strokeStyle='#fff8de';ctx.lineWidth=5;ctx.stroke();
+    ctx.fillStyle=lane%2?'#ff351b':'#009dff';ctx.fill();
+    const texture=new T.CanvasTexture(badge);texture.colorSpace=T.SRGBColorSpace;
+    const sprite=new T.Sprite(new T.SpriteMaterial({map:texture,depthWrite:false,fog:true}));
+    scene.add(sprite);return sprite;
+  }
+  const signs=route.mode?drivers.map((_,i)=>pennant(i)):[];
   const particles=[];
   for(let i=0;i<34;i++){
     const m=new T.Mesh(ball,new T.MeshBasicMaterial({color:0xfff2db,transparent:true,depthWrite:false}));
@@ -3363,7 +3648,7 @@ function buildBay(canvas,route,existing){
   function resize(){
     const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
     camera.aspect=w/h;camera.updateProjectionMatrix();
-    renderer.setPixelRatio(Math.min(devicePixelRatio,1.5,Math.sqrt(2100000/(w*h))));
+    renderer.setPixelRatio(Math.min(devicePixelRatio,phoneControls?1.35:1.5,Math.sqrt((phoneControls?1150000:2100000)/(w*h))));
     renderer.setSize(w,h,false);
   }
   function render(r,cinema=-1){
@@ -3377,6 +3662,7 @@ function buildBay(canvas,route,existing){
       if(r.cars.some(car=>car.id===id))item.group.visible=false;
       else{item.dispose();cars.delete(id)}
     }
+    for(const sign of signs)if(sign)sign.visible=false;
     for(const car of poses){
       if((car.dnf||car.finished)&&car!==me)continue;
       if(!cars.has(car.id))cars.set(car.id,model(car.id));
@@ -3385,6 +3671,14 @@ function buildBay(canvas,route,existing){
       a.group.visible=true;
       a.group.position.copy(f.at(car.side,.028));
       a.group.rotation.set(Math.atan(slope),f.yaw-car.yaw,0,'YXZ');
+      const flag=signs[car.lane];
+      if(flag&&!done){
+        const gap=roadGap(dist-d,L);
+        flag.visible=gap>-4&&gap<92;
+        flag.position.copy(f.at(car.side,2.38));
+        const size=clamp(.98+.033*gap,.84,2.4);
+        flag.scale.set(size,size*.667,1);
+      }
       a.body.rotation.z=car.slide*.044;
       a.body.position.y=car.speed*(f.p.rough?.00086:.00017)*Math.sin(57*now);
       for(const wheel of a.wheels)wheel.rotation.x=-dist/.49;
@@ -3556,7 +3850,7 @@ window.addEventListener('resize',()=>{
 });
 function clearDrive(){
   if(eventRun?.bay&&eventRun.elapsed<0)eventRun.cars[0].launchAt=null;
-  drive.clear();pointers.clear();
+  drive.clear();pointers.clear();downKeys.clear();
   for(const el of document.querySelectorAll('[data-drive]'))el.classList.remove('active');
 }
 function control(input,on){
@@ -3570,19 +3864,88 @@ function control(input,on){
   if(on)drive.add(input);else drive.delete(input);
   document.querySelector('[data-drive="'+input+'"]').classList.toggle('active',on);
 }
+// Hold a direction with one thumb and roll the other between pedals. Each
+// physical pointer/key owns its input, including when two touch the same pedal.
+const phoneControls=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;
+const cruiseButton=$('#cruise');
+let cruise=phoneControls;
+try{cruise=phoneControls&&localStorage.getItem('mini-racer:cruise')!=='off'}catch{}
+function renderCruise(){
+  cruiseButton.hidden=!phoneControls;
+  cruiseButton.setAttribute('aria-pressed',String(cruise));
+  cruiseButton.querySelector('b').textContent=cruise?'开':'关';
+}
+renderCruise();
+cruiseButton.onclick=()=>{
+  cruise=!cruise;renderCruise();uiSound('pedal');
+  try{localStorage.setItem('mini-racer:cruise',cruise?'on':'off')}catch{}
+};
+const downKeys=new Set();
+function held(input){
+  for(const p of pointers.values())if(p.input===input)return true;
+  for(const key of downKeys)if(steeringKeys[key]===input)return true;
+  return false;
+}
+function remapPointer(entry,input){
+  const prior=entry.input;
+  if(input===prior)return;
+  entry.input=input;
+  if(prior&&!held(prior))control(prior,false);
+  if(input&&!drive.has(input))control(input,true);
+}
+function endPointer(e){
+  const entry=pointers.get(e.pointerId);
+  if(!entry)return;
+  pointers.delete(e.pointerId);
+  if(entry.input&&!held(entry.input))control(entry.input,false);
+}
 for(const btn of document.querySelectorAll('[data-drive]')){
-  btn.onpointerdown=e=>{e.preventDefault();btn.setPointerCapture(e.pointerId);pointers.set(e.pointerId,btn.dataset.drive);control(btn.dataset.drive,true)};
-  btn.onlostpointercapture=btn.onpointercancel=btn.onpointerup=e=>{
-    const input=pointers.get(e.pointerId);pointers.delete(e.pointerId);control(input,false)
+  btn.onpointerdown=e=>{
+    if(!eventRun?.bay||eventRun.paused||eventRun.done||e.button!==0)return;
+    e.preventDefault();
+    const group=btn.parentElement,steering=group.classList.contains('arrowsHud');
+    const entry={input:null,steering,bounds:group.getBoundingClientRect()};
+    pointers.set(e.pointerId,entry);
+    try{btn.setPointerCapture(e.pointerId)}catch{}
+    remapPointer(entry,btn.dataset.drive);
   };
+  btn.onpointermove=e=>{
+    const entry=pointers.get(e.pointerId);
+    if(!entry||e.pointerType==='mouse')return;
+    const {left,right,top,bottom}=entry.bounds,x=e.clientX,y=e.clientY;
+    let next=null;
+    if(entry.steering){
+      const offset=x-(left+right)/2;
+      if(y>top-35&&y<bottom+35&&x>left-36&&x<right+36&&Math.abs(offset)>5)next=offset<0?'left':'right';
+    }else{
+      const over=document.elementFromPoint(x,y)?.closest('[data-drive]');
+      if(over?.parentElement===btn.parentElement)next=over.dataset.drive;
+      else if(x>=left-8&&x<=right+8&&y>=top-8&&y<=bottom+8)next=entry.input;
+    }
+    remapPointer(entry,next);
+  };
+  btn.onlostpointercapture=btn.onpointercancel=btn.onpointerup=endPointer;
   btn.oncontextmenu=e=>e.preventDefault();
 }
+window.addEventListener('pointerup',endPointer);
+window.addEventListener('pointercancel',endPointer);
 window.addEventListener('keydown',e=>{
   if(!eventRun?.bay||eventRun.paused||eventRun.done||e.ctrlKey||e.metaKey||e.altKey||!steeringKeys[e.code])return;
-  e.preventDefault();if(!e.repeat)control(steeringKeys[e.code],true);
+  e.preventDefault();
+  if(!e.repeat){downKeys.add(e.code);control(steeringKeys[e.code],true)}
 });
-window.addEventListener('keyup',e=>control(steeringKeys[e.code],false));
+window.addEventListener('keyup',e=>{
+  if(downKeys.delete(e.code)&&!held(steeringKeys[e.code]))control(steeringKeys[e.code],false);
+});
 window.addEventListener('blur',clearDrive);
+const orientationWatch=matchMedia('(orientation:landscape)');
+function rotateControls(){
+  if(!phoneControls)return;
+  clearDrive();
+  if(eventRun&&!eventRun.done&&!eventRun.paused)pauseRace();
+}
+if(orientationWatch.addEventListener)orientationWatch.addEventListener('change',rotateControls);
+else orientationWatch.addListener(rotateControls);
 $('#bayPause').onclick=()=>pauseRace();
 $('#baySound').onclick=()=>sound.click();
 function roadGap(d,length){
@@ -3595,10 +3958,11 @@ function driveStep(r,c){
     const bot=v.lane!==0,here=c.pos(v.dist),ahead=c.pos(v.dist+v.speed*.38+3);
     const bend=Math.max(Math.abs(here.turn),Math.abs(ahead.turn)*.88);
     const {acceleration:a,grip:g,armor:armor,mass:m,handling:h}=v;
-    const skill=bot?.82+.039*c.index-.023*((v.lane-1)%4)-.012*Math.floor(v.lane/4):1;
+    const gridRank=c.mode?Math.floor(v.lane/2):(v.lane-1)%4;
+    const skill=bot?.82+.039*c.index-.023*gridRank-(c.mode?0:.012*Math.floor(v.lane/4)):1;
     const line=c.pos(v.dist+v.speed*.22+2).turn;
     const steering=bot?(Math.abs(line)>.28?Math.sign(line):0):Number(drive.has('right'))-Number(drive.has('left'));
-    const gas=bot||drive.has('gas'),brake=!bot&&drive.has('slow');
+    const brake=!bot&&drive.has('slow'),gas=bot||(!brake&&(cruise||drive.has('gas')));
     v.braking=brake;
     const driftInput=bot?Math.abs(line)>.48-.18*skill&&v.energy<1.93&&!v.boost&&!v.attacking:drive.has('drift');
     const loss=driftStep(v,driftInput,steering,here.turn,dt,bot);
@@ -3744,13 +4108,15 @@ function resolveTraffic(r,c,dt){
     v.clock+=dt;
   }
 }
-const miniPaths=routes.map(c=>{
-  const path=new Path2D();
-  for(const p of c.points)path.lineTo(p.x,p.y);
-  path.closePath();return path;
-});
+const miniPaths=new WeakMap();
 function drawMini(r){
-  const ctx=miniContext,c=r.track,miniPath=miniPaths[c.index];
+  const ctx=miniContext,c=r.track;
+  if(!miniPaths.has(c)){
+    const path=new Path2D();
+    for(const p of c.points)path.lineTo(p.x,p.y);
+    path.closePath();miniPaths.set(c,path);
+  }
+  const miniPath=miniPaths.get(c);
   ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,450,290);
   ctx.scale(450/c.width,290/c.height);ctx.translate(-c.x,-c.y);
   ctx.lineJoin='round';ctx.lineWidth=20;ctx.strokeStyle='#0c1320';ctx.stroke(miniPath);
@@ -3785,11 +4151,13 @@ function drawBay(r){
     setRaceText(row.lastElementChild,v.dnf?'退赛':drivers[v.lane]);
   });
   updateHealth(me);
+  if(inTeam)teamHud(r);
   const threat=r.threat?.attacking?r.threat:null;
   $('#attackHud').hidden=!threat;
   if(threat)$('#attackHud').textContent=drivers[threat.lane]+' · '+(threat.chargeSide<0?'左侧':'右侧')+'冲撞！';
   $('#bayOverlay').classList.toggle('hit',me.contact>.45);
   showTechnique(r,me);
+  $('#bayOverlay').classList.toggle('autoGas',cruise&&r.elapsed>=0&&!me.braking);
   const bars=$('.chargeBar').children;
   for(let i=0;i<2;i++){
     const part=clamp(me.energy-i,0,1);
@@ -3861,6 +4229,272 @@ function soundBay(r){
   motor.level.gain.setTargetAtTime(.02+v.speed*.00056,t,.08);
   motor.skid.gain.setTargetAtTime(v.drifting?.20:0,t,.035);
 }
+</script>
+<script>'use strict';
+// Even lanes belong to the national finalists. Each team has two cars on each grid row.
+const teamCourses=[
+ {name:'夕照港湾',en:'SUNSET PORT',mode:'车队抢分',color:'#ffb642',hill:[450,122],rough:[165,124],
+  tip:'全队四车的名次分相加，力争一起进前四。',rule:'四车名次分相加。超越对手，也要给队友留出弯道。',
+  d:'M300 342 H486 C582 342 595 230 533 176 L443 98 Q420 78 369 82 L131 105 C42 113 22 226 111 226 H208 C261 226 261 159 311 159 H399 C461 159 463 252 399 252 H220 C148 252 147 342 219 342 H300'},
+ {name:'风谷长廊',en:'WIND VALLEY',mode:'尾流接力',color:'#53efbf',hill:[323,80],rough:[514,255],
+  tip:'贴近队友尾流，每满 1 秒加 1 分并补充氮气。',rule:'跟在队友身后，每累计 1 秒尾流加 1 分，最多 8 分，同时补充 0.16 格氮气。观察队友，避免追尾。',
+  d:'M290 355 H503 C589 355 589 269 517 269 H169 C97 269 97 202 169 202 H467 C552 202 548 82 466 82 H116 C35 82 19 162 58 227 L111 315 Q135 355 194 355 H290'},
+ {name:'极光哨站',en:'AURORA',mode:'护航耐力',color:'#b793ff',hill:[201,91],rough:[538,208],
+  tip:'与队友并行减伤，完赛每剩 20% 耐久加 1 分。',rule:'与队友纵向相距 16 米内，两车均减伤 40%。每车完赛剩余耐久每满 20% 加 1 分。',
+  d:'M320 363 H503 C571 363 602 283 555 234 L448 116 C382 42 307 115 351 175 L401 237 C436 281 368 318 335 276 L210 113 C151 35 44 78 59 169 L84 313 C96 382 192 376 179 306 L168 241 C162 202 205 197 225 229 L279 333 Q295 363 320 363'},
+ {name:'绯霞盘山',en:'DRIFT PASS',mode:'漂移充能',color:'#ff6684',hill:[298,82],rough:[108,154],
+  tip:'优质漂移满 1 秒，全队补气，漂移车加 1 分。',rule:'弯道漂移评分达到 65% 的时间每满 1 秒，全队未锁气的赛车补 0.12 格氮气。漂移车每次加 1 分，最多 8 分。',
+  d:'M298 379 H510 C586 379 591 281 527 281 H455 C399 281 402 214 454 214 H512 C592 214 575 81 494 81 H298 C227 81 229 153 291 153 H336 C392 153 389 221 337 221 H237 C167 221 238 72 127 72 C32 72 30 210 86 244 L158 286 C206 316 167 360 121 333 C64 297 27 378 101 379 H298'},
+ {name:'赤焰王冠',en:'CROWN RUN',mode:'三车冲线',color:'#ff5535',hill:[320,61],rough:[442,235],
+  tip:'第三辆车先冲线的队伍获胜，至少三车完赛。',rule:'以本队第三辆完赛车的时间决胜。仅一队达到三车，该队胜出。两队都不足三车则比较完赛车数，再比名次分。',
+  d:'M302 379 H506 C575 379 609 330 591 245 L563 113 C547 44 470 52 454 108 L426 202 C415 242 376 240 372 202 L356 100 C345 25 269 26 256 102 L239 210 C232 255 194 250 180 207 L154 127 C136 69 65 71 54 139 L36 254 C20 346 80 350 111 288 C135 244 161 265 177 313 Q197 379 255 379 H302'}
+];
+let squadRoutes;
+const originalDrivers=drivers.slice(),soloColors=laneColors.slice();
+const redDrivers=['赤羽','风间','小枫','焰太'];
+function teamLineup(){
+  const blue=totalPoints().slice(0,4).sort((a,b)=>Number(!!a.lane)-Number(!!b.lane));
+  const pool=models.map((_,i)=>i).filter(i=>!soloSave.ids.includes(i)).sort((a,b)=>stats[b][3]-stats[a][3]);
+  const ids=[],names=[];
+  blue.forEach((v,i)=>{
+    ids.push(soloSave.ids[v.lane],pool[[0,5,1,8][i]]);
+    names.push(originalDrivers[v.lane],redDrivers[i]);
+  });
+  return {...emptySeason(1),ids,names};
+}
+function teamLobby(){
+  const season=soloSave.team;
+  dialog('全国代表队 · 4 对 4','<p>你和三位晋级车手组成蓝队，迎战赤焰队。<br>每站 3 圈，胜 3 分、平 1 分、负 0 分。</p>'+
+    totalPoints().slice(0,4).map((v,i)=>rowHTML(pads(i),v.lane,'蓝队',v.points)).join(''),
+    [[season?.results.every(Boolean)?'查看总成绩':season?'继续团队赛':'进入团队赛',enterTeam],['五站玩法',()=>teamGuide(teamLobby)],['返回']]);
+}
+function enterTeam(){
+  if(!qualified()||inTeam)return;
+  if(!soloSave.team){soloSave.team=teamLineup();persist()}
+  cupSave=soloSave.team;inTeam=true;
+  routes=squadRoutes??=teamCourses.map((c,i)=>makeRoute({...c,tags:[c.mode]},i));
+  drivers.splice(0,8,...cupSave.names);
+  laneColors.splice(0,8,...drivers.map((_,i)=>!i?'#ffcc32':i%2?'#ff5749':'#4cc7ff'));
+  switchField();
+  choose('team');
+}
+function leaveTeam(){
+  inTeam=false;cupSave=soloSave;routes=soloRoutes;
+  drivers.splice(0,8,...originalDrivers);laneColors.splice(0,8,...soloColors);
+  switchField();applyUnlock();
+}
+function switchField(){
+  stage=cupSave.active?.stage??(complete()?cupSave.lastStage:nextStage());
+  mountStages();
+  $('main').classList.toggle('squads',inTeam);$('#squadHud').hidden=!inTeam;
+  rows.forEach((row,i)=>{
+    row.style.setProperty('--driver',laneColors[i]);
+    driverRows[i].style.setProperty('--ink',laneColors[i]);
+    driverRows[i].classList.toggle('ally',inTeam&&!(i%2));
+    driverRows[i].classList.toggle('rival',inTeam&&!!(i%2));
+  });
+}
+function teamRoster(){
+  dialog('蓝队  /  赤焰队','<div class="pairs">'+drivers.map((name,i)=>'<div>'+name+' · '+carName(i)+'</div>').join('')+'</div><p>蓝色为队友，红色为对手。黄色标记是你的赛车。</p>',[['回到赛道']]);
+}
+function teamGuide(back){
+  const cards=teamCourses.map((c,i)=>'<div class="courseCard" style="--paint:'+c.color+'"><svg viewBox="0 20 630 400"><path fill="none" stroke="currentColor" stroke-width="17" d="'+c.d+' Z"/></svg><div><b>'+pads(i)+'　'+c.name+' · '+c.mode+'</b><p>'+c.rule+'</p></div></div>').join('');
+  dialog('团队赛 · 五站玩法','<div class="teamNotes">'+cards+'<p>各站 8 车 3 圈，名次分依次为 '+scores.join('、')+'。前四站按名次分和加分之和决胜，退赛车无分，队友继续。总榜同分比胜场、完赛车数，再比完赛总用时。</p></div>',[['知道了',back]],back);
+}
+$('#scout').onclick=()=>{locked.close();teamGuide()};
+function teamStep(r,c){
+  if(c.index===0||c.index===4)return;
+  for(const v of r.cars){
+    if(v.dnf||v.finished)continue;
+    const mates=fn=>{for(let i=v.lane%2;i<8;i+=2){const m=r.cars[i];if(!m.dnf&&!m.finished)fn(m)}};
+    if(c.index===2){
+      v.shield=false;
+      mates(m=>{if(v!==m&&Math.abs(v.dist-m.dist)<=16)v.shield=true});
+      continue;
+    }
+    const drafting=c.index===1;
+    if(drafting?!v.teamTow:!v.drifting||v.grade<.65)continue;
+    v.teamTicks=(v.teamTicks||0)+1;
+    if(v.teamTicks%120)continue;
+    const fill=m=>{if(!m.lock&&!m.oversteer)m.energy=Math.min(2,m.energy+(drafting?.16:.12))};
+    if(drafting)fill(v);else mates(fill);
+  }
+}
+function extraPoints(v,i){
+  if(v.dnf)return 0;
+  return i===2?Math.floor(v.health/20):Math.min(8,Math.floor((v.teamTicks||0)/120));
+}
+function teamHud(r){
+  const me=r.cars[0],c=routes[stage];
+  const label=[()=>'蓝队 · 名次抢分',()=>(me.teamTow?'接力中':'尾流')+' +'+extraPoints(me,1),
+    ()=>(me.shield?'护航中':'靠近队友')+' +'+extraPoints(me,2),()=>'漂移充能 +'+extraPoints(me,3),
+    ()=>['蓝','红'].map((n,j)=>n+Math.min(3,r.cars.filter(v=>v.finished&&v.lane%2===j).length)+'/3').join('  ')][c.index]();
+  setRaceText($(r.bay?'#squadHud':'#condition'),label);
+}
+function scoreTeam(result,cars,index){
+  result.extra=cars.map(v=>extraPoints(v,index));
+  const sides=[0,1].map(side=>{
+    const lanes=result.order.filter(i=>i%2===side&&result.times[i]!=null);
+    return {cars:lanes.length,third:result.times[lanes[2]]??null,
+      time:lanes.reduce((s,i)=>s+result.times[i],0),
+      score:lanes.reduce((s,i)=>s+award(result,i)+result.extra[i],0)};
+  });
+  const [a,b]=sides;
+  let diff=a.score-b.score;
+  if(index===4){
+    if(a.third!=null||b.third!=null)diff=(b.third??Infinity)-(a.third??Infinity);
+    else diff=a.cars-b.cars||diff;
+  }
+  result.decider=index===4;result.sides=sides;result.outcome=Math.sign(diff);
+}
+const teamOutcome=r=>['负','平','胜'][1+r.outcome];
+function teamLine(r){
+  const [a,b]=r.sides;
+  const line=r.decider&&(a.third!=null||b.third!=null);
+  if(r.decider&&!line&&a.cars!==b.cars)return '蓝队'+teamOutcome(r)+'　完赛 '+a.cars+' ∶ '+b.cars+'　+'+(r.outcome>0?3:0)+' 分';
+  const detail=s=>line?(s.third==null?'不足三车':stampTime(s.third)):s.score;
+  return '蓝队'+teamOutcome(r)+'　'+detail(a)+' ∶ '+detail(b)+'　+'+[0,1,3][1+r.outcome]+' 分';
+}
+function teamBoard(){
+  const results=cupSave.results;
+  const sides=[0,1].map(j=>results.reduce((v,r)=>{
+    if(r){const win=r.outcome*(j?-1:1);v.pts+=win>0?3:win?0:1;v.wins+=Number(win>0);v.cars+=r.sides[j].cars;v.time+=r.sides[j].time}
+    return v;
+  },{pts:0,wins:0,cars:0,time:0}));
+  const [a,b]=sides,margin=a.pts-b.pts||a.wins-b.wins||a.cars-b.cars||b.time-a.time;
+  const heading=complete()?(margin>0?'蓝队夺冠！':margin<0?'赤焰队夺冠':'双队并列冠军'):'团队积分榜';
+  const actions=[['查看赛道'],['返回主页',goHome]];
+  if(complete())actions.unshift(['再战五站',()=>{
+    cupSave=soloSave.team={...emptySeason(cupSave.number+1),names:cupSave.names,ids:cupSave.ids};persist();pickStage(0);
+  }]);
+  dialog(heading,'<div class="duel"><b>蓝队 '+a.pts+'</b><em>VS</em><b>'+b.pts+' 赤焰队</b></div>'+
+    results.map((r,i)=>'<div class="roundLine"><b>'+routes[i].name+'</b><span>'+(r?teamLine(r):'待发车')+'</span></div>').join('')+
+    '<p>胜 / 平 / 负分别得 3 / 1 / 0 分</p>',actions);
+}
+</script>
+<script>'use strict';
+// The public static build has no account service. Exchange only a nickname,
+// random local ID and personal bests. Never forward someone else's scorecard.
+const bookKey='mini-racer:friends:1';
+function validCard(v){
+  return v&&/^[a-f0-9]{16}$/.test(v.id)&&typeof v.id==='string'&&typeof v.name==='string'&&
+    /^[\p{L}\p{N} _·-]{1,12}$/u.test(v.name)&&!!v.name.trim()&&Array.isArray(v.best)&&v.best.length===13&&
+    v.best.every((p,i)=>p===null||Array.isArray(p)&&p.length===2&&Number.isSafeInteger(p[0])&&p[0]>=(i<10?1000:5000)&&p[0]<86400000&&Number.isInteger(p[1])&&p[1]>=0&&p[1]<models.length);
+}
+function loadBook(){
+  try{
+    const b=JSON.parse(localStorage.getItem(bookKey));
+    if(validCard(b?.me)&&Array.isArray(b.friends)&&b.friends.every(validCard))return b;
+  }catch{}
+  const id=Array.from(crypto.getRandomValues(new Uint8Array(8)),n=>n.toString(16).padStart(2,'0')).join('');
+  return {me:{id,name:'车手'+id.slice(-4),best:Array(13).fill(null)},friends:[]};
+}
+let book=loadBook(),bookSaved=true;
+function saveBook(){
+  try{localStorage.setItem(bookKey,JSON.stringify(book));bookSaved=true}catch{bookSaved=false}
+}
+window.addEventListener('storage',e=>{if(e.key===bookKey&&e.newValue)book=loadBook()});
+function rememberTime(){
+  const results=soloSave.results;
+  function add(i,sec){
+    const ms=Math.round(sec*1000);
+    if(!Number.isSafeInteger(ms)||ms<(i<10?1000:5000)||ms>=86400000)return;
+    if(!book.me.best[i]||ms<book.me.best[i][0])book.me.best[i]=[ms,soloSave.ids[0]];
+  }
+  results.forEach((r,i)=>{if(r?.times[0]>0)add(2*i+Number(!r.bay),r.times[0])});
+  if(results.every(r=>r?.times[0]>0)){
+    const immersive=results.filter(r=>r.bay).length;
+    add(immersive===5?10:immersive===0?11:12,results.reduce((n,r)=>n+r.times[0],0));
+  }
+  saveBook();
+}
+rememberTime();
+function shareCode(){
+  return btoa(Array.from(new TextEncoder().encode(JSON.stringify(book.me)),b=>String.fromCharCode(b)).join('')).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');
+}
+function receiveCard(value){
+  const code=value.trim().split('#racer=')[1]||value.trim();
+  if(!/^[A-Za-z0-9_-]{1,1400}$/.test(code))throw Error();
+  const data=atob(code.replaceAll('-','+').replaceAll('_','/'));
+  const v=JSON.parse(new TextDecoder().decode(Uint8Array.from(data,c=>c.charCodeAt(0))));
+  if(!validCard(v)||!v.best.some(Boolean))throw Error();
+  return {id:v.id,name:v.name,best:v.best};
+}
+const bestSlot=v=>[10,11,12,0,1,2,3,4,5,6,7,8,9].find(i=>v.best[i])??10;
+const cameraLabels=['沉浸','俯视','混合'];
+const slotTitle=i=>(i>=10?'五站总用时':soloRoutes[i>>1].name)+' · '+cameraLabels[i>=10?i-10:i%2];
+function friendBoard(index=-1,back,slot=index<0?bestSlot(book.me):2*index+Number(!(soloSave.results[index]?.bay??chaseMode))){
+  const group=slot>=10?5:slot>>1,view=slot>=10?slot-10:slot%2;
+  const again=()=>friendBoard(index,back,slot);
+  const ranking=[book.me,...book.friends].filter(v=>v.best[slot]).sort((a,b)=>a.best[slot][0]-b.best[slot][0]);
+  const options=['五站总用时',...soloRoutes.map(c=>c.name)].map((n,i)=>'<option value="'+i+'">'+n+'</option>').join('');
+  let rank=0;
+  const records=ranking.map((v,i)=>{
+    const [ms,id]=v.best[slot];
+    if(!i||ranking[i-1].best[slot][0]!==ms)rank=i+1;
+    return '<div class="timeRow '+(v===book.me?'self':'')+'"><b>'+String(rank).padStart(2,'0')+'</b><span>'+v.name+(v===book.me?' · 我':'')+'<small>'+models[id][0]+'</small></span><time>'+stampTime(ms/1000)+'</time></div>';
+  }).join('');
+  dialog('好友排名','<div class="friendsPanel"><div class="filters"><select id="boardRace" aria-label="比较赛程">'+options+'</select>'+
+    cameraLabels.slice(0,group===5?3:2).map((n,i)=>'<button aria-pressed="'+(view===i)+'">'+n+'</button>').join('')+'</div>'+
+    '<div class="times">'+(records||'<p>暂无成绩</p>')+'</div>'+
+    '<p>'+(group===5?'同一届五站全部完赛才计总用时，按个人最佳排名。':'取本站三圈最快完赛时间，退赛不计。')+'<br>好友互发成绩链接后加入本机榜单，成绩由玩家分享，未经服务器验证。</p>'+
+    '<label>我的昵称<input id="alias" maxlength="12" autocomplete="off"></label><output id="friendNotice" aria-live="polite"></output>'+
+    '<textarea id="recordCode" rows="2" placeholder="粘贴好友发来的链接或成绩码" aria-label="分享或导入成绩"></textarea></div>',
+    [['复制我的成绩',()=>{}],['导入好友',()=>{}],['返回',back]],back);
+  const pick=$('#boardRace'),input=$('#alias'),code=$('#recordCode'),notice=$('#friendNotice');
+  pick.value=group===5?0:group+1;input.value=book.me.name;
+  const change=(g,v)=>friendBoard(index,back,g===5?10+v:2*g+Math.min(v,1));
+  pick.onchange=()=>change(+pick.value===0?5:+pick.value-1,view);
+  document.querySelectorAll('.filters button').forEach((b,i)=>b.onclick=()=>change(group,i));
+  const updateName=()=>{
+    const name=input.value.trim();
+    if(!validCard({...book.me,name})){notice.textContent='昵称请使用 1–12 个汉字、字母或数字。';return false}
+    book.me.name=name;saveBook();
+    const el=$('.timeRow.self span');
+    if(el)el.firstChild.textContent=name+' · 我';
+    notice.textContent=bookSaved?'':'浏览器禁止存储，成绩仅在本页面有效。';
+    return true;
+  };
+  input.onchange=updateName;
+  if(!bookSaved)notice.textContent='浏览器禁止存储，成绩仅在本页面有效。';
+  const [send,receive]=$('.cupActions').children;
+  send.onclick=async()=>{
+    if(!updateName())return;
+    if(!book.me.best.some(Boolean)){notice.textContent='先跑完任意一站，就可以分享成绩。';return}
+    code.value=(location.protocol==='file:'?'':location.origin+location.pathname+'#racer=')+shareCode();
+    code.focus();code.select();
+    try{await navigator.clipboard.writeText(code.value);notice.textContent='已复制，发给好友即可比时。'}
+    catch{notice.textContent='请长按下方内容复制，发给好友。'}
+  };
+  receive.onclick=()=>{
+    try{confirmFriend(receiveCard(code.value),again,back)}
+    catch{notice.textContent='无法识别，请粘贴完整的成绩链接或成绩码。'}
+  };
+}
+function confirmFriend(v,back,exit){
+  const i=bestSlot(v),own=v.id===book.me.id;
+  const done=()=>friendBoard(-1,exit,i);
+  const add=()=>{
+    let peer=book.friends.find(x=>x.id===v.id);
+    if(!peer){peer=v;book.friends.push(v)}
+    peer.name=v.name;
+    v.best.forEach((p,j)=>{if(p&&(!peer.best[j]||peer.best[j][0]>p[0]))peer.best[j]=p});
+    saveBook();done();
+  };
+  dialog(own?'这是你的成绩':'好友发来挑战','<p class="stageRecap">'+v.name+' · '+models[v.best[i][1]][0]+'</p><p>'+slotTitle(i)+'</p><strong class="challengeTime">'+stampTime(v.best[i][0]/1000)+'</strong><p>仅保存该车手的各项最佳成绩，不会覆盖你的赛季。</p>',
+    [[own?'查看排名':'加入好友榜',own?done:add],['取消',back]],back);
+}
+$('#friends').onclick=()=>inTeam?teamGuide():friendBoard();
+$('#finalFriends').onclick=()=>{ceremony.close();friendBoard(-1,finalBoard)};
+function incomingTime(){
+  if(!location.hash.startsWith('#racer=')||eventRun||cupDialog.open||ceremony.open)return;
+  const raw=location.hash;
+  try{history.replaceState(null,'',location.pathname+location.search)}catch{}
+  try{confirmFriend(receiveCard(raw))}
+  catch{dialog('成绩链接无效','<p>请好友重新复制完整链接。</p>',[['返回']])}
+}
+window.addEventListener('hashchange',incomingTime);
+incomingTime();
 </script>
 </body>
 </html>
