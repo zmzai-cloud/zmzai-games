@@ -21,6 +21,7 @@
     button { font: inherit; color: inherit; }
     #app { position: fixed; inset: 0; overflow: hidden; background: #070b14; }
     #game { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: none; }
+    #fx { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; z-index: 1; }
 
     /* HUD */
     #hud { position: absolute; inset: 0; pointer-events: none; z-index: 10; }
@@ -214,6 +215,7 @@
 <body>
 <main id="app" data-state="menu">
   <canvas id="game" tabindex="-1" aria-label="巷战小队游戏画面"></canvas>
+  <canvas id="fx" aria-hidden="true"></canvas>
 
   <div id="hud" hidden>
     <div class="scoreboard">
@@ -310,8 +312,9 @@
   </section>
 </main>
 
-<script>
+<script type="module">
 'use strict'
+import * as THREE from './vendor/three.module.min.js'
 
 /* ═══════════════════════ 配置 ═══════════════════════ */
 const WORLD = { w: 1800, h: 1160 }
@@ -389,7 +392,8 @@ let rng = createRng(1)
 /* ═══════════════════════ DOM ═══════════════════════ */
 const app = document.querySelector('#app')
 const canvas = document.querySelector('#game')
-const ctx = canvas.getContext('2d')
+const fxCanvas = document.querySelector('#fx')
+const ctx = fxCanvas.getContext('2d')
 const hudEl = document.querySelector('#hud')
 const scoreBlueEl = document.querySelector('#scoreBlue')
 const scoreRedEl = document.querySelector('#scoreRed')
@@ -755,8 +759,26 @@ let shake = 0
 let killMarker = 0
 
 const cam = { x: WORLD.w / 2, y: WORLD.h / 2 }
-let zoom = 1
 let cssW = 0, cssH = 0, dpr = 1
+let viewHalfW = 600, viewHalfH = 400
+
+// 3D 视图状态。所有世界坐标仍以 2D 模拟单位保存，渲染时乘 S3 转成米。
+const S3 = 0.02
+let renderer = null
+let scene = null
+let camera = null
+let raycaster = null
+let cameraBaseDistance = 18
+let cameraPitch = 1.02
+let dirLight = null
+let hemiLight = null
+let groundMesh = null
+let particlePoints = null
+let playerRing = null
+let bulletPool = []
+let bulletMaterials = null
+let agentViews = new Map()
+const view3d = { ready: false }
 
 const keys = new Set()
 const input = {
@@ -768,6 +790,13 @@ let lastFrame = performance.now()
 let accumulator = 0
 
 /* ═══════════════════════ 渲染 / 相机 ═══════════════════════ */
+function currentViewHalfW() {
+  const aspect = cssW / cssH
+  if (state === 'menu') return 820
+  if (aspect >= 1) return Math.min(480, 380 + (aspect - 1) * 70)
+  return Math.max(290, 230 + aspect * 170)
+}
+
 function resize() {
   const rect = app.getBoundingClientRect()
   cssW = Math.max(1, rect.width)
@@ -775,22 +804,33 @@ function resize() {
   dpr = Math.min(window.devicePixelRatio || 1, 2)
   const w = Math.max(1, Math.round(cssW * dpr))
   const h = Math.max(1, Math.round(cssH * dpr))
-  if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h }
-  zoom = Math.min(2.4, Math.max(cssW / 1180, cssH / 900, 0.72))
+  if (fxCanvas.width !== w || fxCanvas.height !== h) { fxCanvas.width = w; fxCanvas.height = h }
+  if (renderer) {
+    renderer.setPixelRatio(dpr)
+    renderer.setSize(cssW, cssH, false)
+  }
+  if (camera) {
+    camera.aspect = cssW / cssH
+    camera.updateProjectionMatrix()
+  }
+  viewHalfW = currentViewHalfW()
   clampCamera()
   updateCursor()
 }
 
 function clampCamera() {
   if (cssW <= 0 || cssH <= 0) return
-  const halfW = cssW / 2 / zoom, halfH = cssH / 2 / zoom
+  const aspect = cssW / cssH
+  const halfW = Math.min(viewHalfW * 0.92, WORLD.w / 2)
   if (halfW * 2 >= WORLD.w) cam.x = WORLD.w / 2
   else cam.x = clamp(cam.x, halfW, WORLD.w - halfW)
+  const halfH = Math.min((viewHalfW / aspect) * 1.15, WORLD.h / 2)
   if (halfH * 2 >= WORLD.h) cam.y = WORLD.h / 2
   else cam.y = clamp(cam.y, halfH, WORLD.h - halfH)
 }
 
 function updateCamera(dt) {
+  viewHalfW = currentViewHalfW()
   if (state === 'menu' || !player) {
     cam.x = WORLD.w / 2
     cam.y = WORLD.h / 2
@@ -810,7 +850,13 @@ function updateCursor() {
 }
 
 function screenToWorld(sx, sy) {
-  return { x: cam.x + (sx - cssW / 2) / zoom, y: cam.y + (sy - cssH / 2) / zoom }
+  if (!raycaster || !camera) return { x: cam.x, y: cam.y }
+  camera.updateMatrixWorld()
+  tmpVec2.set((sx / cssW) * 2 - 1, -(sy / cssH) * 2 + 1)
+  raycaster.setFromCamera(tmpVec2, camera)
+  const hit = raycaster.ray.intersectPlane(groundPlane, tmpVec)
+  if (hit) return { x: hit.x / S3, y: hit.z / S3 }
+  return { x: cam.x, y: cam.y }
 }
 
 /* ═══════════════════════ 输入 ═══════════════════════ */
@@ -935,7 +981,7 @@ function newAgent({ id, team, isPlayer, name, x, y, weaponId, angle }) {
     maxHp, hp: maxHp, alive: true, respawnTimer: 0, invuln: 1.2,
     weaponId, ammo: WEAPONS[weaponId].mag, fireCd: 0, reload: 0, reloadMax: 0,
     kills: 0, deaths: 0, shots: 0, hits: 0,
-    vx: 0, vy: 0, muzzle: 0, hitFlash: 0,
+    vx: 0, vy: 0, muzzle: 0, hitFlash: 0, walk: 0,
     targetId: null, targetVisible: false, think: 0, react: 0,
     path: null, pathI: 0, repath: 0, strafe: rng() < 0.5 ? -1 : 1, strafeT: 0,
   }
@@ -1081,9 +1127,11 @@ function burstParticles(x, y, color, count, speed, life) {
     if (particles.length > 380) break
     const angle = rng() * Math.PI * 2
     const s = speed * (0.3 + rng() * 0.8)
+    const rgb = hexToRgb(color)
     particles.push({
       x, y, vx: Math.cos(angle) * s, vy: Math.sin(angle) * s,
       life: life * (0.5 + rng() * 0.7), maxLife: life, color, size: 1.5 + rng() * 2.5,
+      r: rgb.r, g: rgb.g, b: rgb.b,
     })
   }
 }
@@ -1139,6 +1187,7 @@ function spawnBullet(owner, angle, weapon) {
     vx: Math.cos(angle) * weapon.speed, vy: Math.sin(angle) * weapon.speed,
     team: owner.team, ownerId: owner.id, damage: weapon.damage,
     life: weapon.range / weapon.speed, color: owner.isPlayer ? '#ffe08a' : owner.team === 'blue' ? '#8fd8ff' : '#ffb08a',
+    len: owner.weaponId === 'sniper' ? 1.7 : owner.weaponId === 'shotgun' ? 0.4 : 0.65,
   })
 }
 
@@ -1192,7 +1241,7 @@ function respawnAgent(a) {
   a.hp = a.maxHp; a.alive = true; a.respawnTimer = 0; a.invuln = 1.2
   const w = WEAPONS[a.weaponId]
   a.ammo = w.mag; a.reload = 0; a.reloadMax = 0; a.fireCd = 0
-  a.vx = 0; a.vy = 0; a.muzzle = 0; a.hitFlash = 0
+  a.vx = 0; a.vy = 0; a.muzzle = 0; a.hitFlash = 0; a.walk = 0
   a.angle = a.team === 'blue' ? 0 : Math.PI
   a.targetId = null; a.targetVisible = false; a.think = 0; a.react = 0
   a.path = null; a.pathI = 0; a.repath = 0; a.strafe = rng() < 0.5 ? -1 : 1; a.strafeT = 0
@@ -1216,6 +1265,7 @@ function moveAgent(agent, dx, dy, dt) {
   collideCircleWalls(agent)
   agent.vx = (agent.x - agent.prevX) / dt
   agent.vy = (agent.y - agent.prevY) / dt
+  agent.walk = (agent.walk || 0) + Math.hypot(agent.vx, agent.vy) * dt * 0.055
 }
 
 function resolveAgentOverlap() {
@@ -1465,213 +1515,699 @@ function stepGame(dt) {
   }
 }
 
-/* ═══════════════════════ 渲染 ═══════════════════════ */
-function drawMap() {
-  ctx.fillStyle = '#080d18'
-  ctx.fillRect(0, 0, WORLD.w, WORLD.h)
+/* ═══════════════════════ 3D 渲染 ═══════════════════════ */
+const groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0)
+const tmpVec = new THREE.Vector3()
+const tmpVec2 = new THREE.Vector2()
+const UNIT_BOX = new THREE.BoxGeometry(1, 1, 1)
+const UNIT_CYL = new THREE.CylinderGeometry(1, 1, 1, 12)
+const UNIT_SPHERE = new THREE.SphereGeometry(0.5, 16, 12)
+const MAX_PARTICLES = 400
+const buildingOccluders = []
+let animTime = 0
+let flashTexture = null
+let particleGeo = null
+let particlePos = null
+let particleCol = null
 
-  ctx.strokeStyle = 'rgba(90, 130, 200, .065)'
-  ctx.lineWidth = 2
-  ctx.beginPath()
-  for (let x = 80; x < WORLD.w; x += 80) { ctx.moveTo(x, 40); ctx.lineTo(x, WORLD.h - 40) }
-  for (let y = 80; y < WORLD.h; y += 80) { ctx.moveTo(40, y); ctx.lineTo(WORLD.w - 40, y) }
-  ctx.stroke()
-
-  // 阵营灯光与中场暖光：给深色巷战地图一层夜街气氛
-  for (const [gx, gy, gr, inner, outer] of [
-    [170, 580, 420, 'rgba(59, 167, 255, .11)', 'rgba(59, 167, 255, 0)'],
-    [1630, 580, 420, 'rgba(255, 92, 77, .11)', 'rgba(255, 92, 77, 0)'],
-    [900, 580, 320, 'rgba(255, 209, 102, .06)', 'rgba(255, 209, 102, 0)'],
-    [900, 120, 240, 'rgba(120, 164, 236, .05)', 'rgba(120, 164, 236, 0)'],
-    [900, 1040, 240, 'rgba(120, 164, 236, .05)', 'rgba(120, 164, 236, 0)'],
-  ]) {
-    const glow = ctx.createRadialGradient(gx, gy, 0, gx, gy, gr)
-    glow.addColorStop(0, inner)
-    glow.addColorStop(1, outer)
-    ctx.fillStyle = glow
-    ctx.fillRect(gx - gr, gy - gr, gr * 2, gr * 2)
-  }
-
-  // 井盖与地面细节
-  ctx.strokeStyle = 'rgba(120, 150, 210, .12)'
-  ctx.lineWidth = 2
-  for (const [mx, my] of [[520, 220], [1280, 940], [520, 940], [1280, 220], [900, 340], [900, 820]]) {
-    ctx.beginPath(); ctx.arc(mx, my, 13, 0, Math.PI * 2); ctx.stroke()
-    ctx.beginPath(); ctx.arc(mx, my, 5, 0, Math.PI * 2); ctx.stroke()
-  }
-
-  // 阵营出生点
-  for (const p of SPAWN_BLUE) {
-    ctx.fillStyle = 'rgba(59, 167, 255, .055)'; ctx.strokeStyle = 'rgba(59, 167, 255, .22)'
-    ctx.beginPath(); ctx.arc(p.x, p.y, 26, 0, Math.PI * 2); ctx.fill(); ctx.lineWidth = 1.5; ctx.stroke()
-  }
-  for (const p of SPAWN_RED) {
-    ctx.fillStyle = 'rgba(255, 92, 77, .055)'; ctx.strokeStyle = 'rgba(255, 92, 77, .22)'
-    ctx.beginPath(); ctx.arc(p.x, p.y, 26, 0, Math.PI * 2); ctx.fill(); ctx.lineWidth = 1.5; ctx.stroke()
-  }
-
-  // 场景装饰线：一条横穿中场的虚线，强化夜街感
-  ctx.setLineDash([18, 22])
-  ctx.strokeStyle = 'rgba(255, 209, 102, .08)'
-  ctx.lineWidth = 3
-  ctx.beginPath(); ctx.moveTo(40, 580); ctx.lineTo(WORLD.w - 40, 580); ctx.stroke()
-  ctx.setLineDash([])
-
-  for (const w of WALLS) drawWall(w)
+function makeCanvasTexture(w, h, draw) {
+  const c = document.createElement('canvas')
+  c.width = w; c.height = h
+  draw(c.getContext('2d'), w, h)
+  const tex = new THREE.CanvasTexture(c)
+  tex.colorSpace = THREE.SRGBColorSpace
+  tex.anisotropy = renderer ? Math.min(4, renderer.capabilities.getMaxAnisotropy()) : 1
+  return tex
 }
 
-function drawWall(w) {
-  ctx.save()
-  if (w.kind === 'building') {
-    ctx.fillStyle = 'rgba(0, 0, 0, .35)'
-    ctx.fillRect(w.x + 7, w.y + 9, w.w, w.h)
-    ctx.fillStyle = '#14203a'
-    ctx.fillRect(w.x, w.y, w.w, w.h)
-    ctx.strokeStyle = '#304a7c'
-    ctx.lineWidth = 3
-    ctx.strokeRect(w.x + 1.5, w.y + 1.5, w.w - 3, w.h - 3)
-    ctx.fillStyle = 'rgba(68, 104, 166, .14)'
-    ctx.fillRect(w.x + 12, w.y + 12, w.w - 24, w.h - 24)
-    ctx.strokeStyle = 'rgba(120, 164, 236, .16)'
-    ctx.lineWidth = 2
-    ctx.strokeRect(w.x + 12, w.y + 12, w.w - 24, w.h - 24)
-    // 屋顶通风口
-    ctx.fillStyle = '#1a2a4a'
-    const vents = Math.max(1, Math.floor((w.w - 60) / 90))
-    for (let i = 0; i < vents; i++) {
-      const vx = w.x + 34 + i * 90
-      ctx.fillRect(vx, w.y + w.h - 48, 44, 18)
+function hexToRgb(hex) {
+  const n = parseInt(hex.slice(1), 16)
+  return { r: ((n >> 16) & 255) / 255, g: ((n >> 8) & 255) / 255, b: (n & 255) / 255 }
+}
+
+function addBox3D(parent, w, h, d, mat, x, y, z) {
+  const m = new THREE.Mesh(UNIT_BOX, mat)
+  m.scale.set(w, h, d)
+  m.position.set(x, y, z)
+  m.castShadow = true
+  parent.add(m)
+  return m
+}
+
+function addCyl3D(parent, radius, length, mat, x, y, z, axis = 'y') {
+  const m = new THREE.Mesh(UNIT_CYL, mat)
+  m.scale.set(radius, length, radius)
+  if (axis === 'x') m.rotation.z = -Math.PI / 2
+  else if (axis === 'z') m.rotation.x = Math.PI / 2
+  m.position.set(x, y, z)
+  m.castShadow = true
+  parent.add(m)
+  return m
+}
+
+function addSphere3D(parent, radius, mat, x, y, z) {
+  const m = new THREE.Mesh(UNIT_SPHERE, mat)
+  m.scale.setScalar(radius * 2)
+  m.position.set(x, y, z)
+  m.castShadow = true
+  parent.add(m)
+  return m
+}
+
+function buildFlashTexture() {
+  const c = document.createElement('canvas')
+  c.width = 64; c.height = 64
+  const g = c.getContext('2d')
+  const grd = g.createRadialGradient(32, 32, 1, 32, 32, 31)
+  grd.addColorStop(0, 'rgba(255,255,255,1)')
+  grd.addColorStop(0.3, 'rgba(255,214,120,.95)')
+  grd.addColorStop(0.65, 'rgba(255,140,40,.4)')
+  grd.addColorStop(1, 'rgba(255,100,20,0)')
+  g.fillStyle = grd
+  g.fillRect(0, 0, 64, 64)
+  const tex = new THREE.CanvasTexture(c)
+  tex.colorSpace = THREE.SRGBColorSpace
+  return tex
+}
+
+function buildGround() {
+  const groundTex = makeCanvasTexture(1024, 660, (g, w, h) => {
+    const sx = w / WORLD.w, sy = h / WORLD.h
+    g.fillStyle = '#16223a'
+    g.fillRect(0, 0, w, h)
+    const r = createRng(4242)
+    for (let i = 0; i < 900; i++) {
+      g.fillStyle = `rgba(${40 + r() * 30 | 0},${55 + r() * 35 | 0},${85 + r() * 45 | 0},${0.05 + r() * 0.1})`
+      const x = r() * w, y = r() * h, s = 1 + r() * 2.5
+      g.fillRect(x, y, s, s)
     }
-  } else if (w.kind === 'crate') {
-    ctx.fillStyle = 'rgba(0, 0, 0, .32)'
-    ctx.fillRect(w.x + 5, w.y + 6, w.w, w.h)
-    ctx.fillStyle = '#1b2944'
-    ctx.fillRect(w.x, w.y, w.w, w.h)
-    ctx.strokeStyle = '#425c8c'
-    ctx.lineWidth = 2.5
-    ctx.strokeRect(w.x + 1.5, w.y + 1.5, w.w - 3, w.h - 3)
-    ctx.strokeStyle = 'rgba(110, 144, 204, .28)'
-    ctx.lineWidth = 2
-    ctx.beginPath()
-    ctx.moveTo(w.x + 8, w.y + 8); ctx.lineTo(w.x + w.w - 8, w.y + w.h - 8)
-    ctx.moveTo(w.x + w.w - 8, w.y + 8); ctx.lineTo(w.x + 8, w.y + w.h - 8)
-    ctx.stroke()
-  } else if (w.kind === 'container') {
-    ctx.fillStyle = 'rgba(0, 0, 0, .35)'
-    ctx.fillRect(w.x + 6, w.y + 8, w.w, w.h)
-    ctx.fillStyle = '#28304d'
-    ctx.fillRect(w.x, w.y, w.w, w.h)
-    ctx.strokeStyle = '#5b6e9f'
-    ctx.lineWidth = 2.5
-    ctx.strokeRect(w.x + 1.25, w.y + 1.25, w.w - 2.5, w.h - 2.5)
-    ctx.strokeStyle = 'rgba(160, 180, 220, .18)'
-    ctx.lineWidth = 2
-    for (let x = w.x + 10; x < w.x + w.w; x += 14) {
-      ctx.beginPath(); ctx.moveTo(x, w.y + 6); ctx.lineTo(x, w.y + w.h - 6); ctx.stroke()
+    g.strokeStyle = 'rgba(100,140,210,.10)'
+    g.lineWidth = 1.5
+    for (let x = 80; x < WORLD.w; x += 80) { g.beginPath(); g.moveTo(x * sx, 0); g.lineTo(x * sx, h); g.stroke() }
+    for (let y = 80; y < WORLD.h; y += 80) { g.beginPath(); g.moveTo(0, y * sy); g.lineTo(w, y * sy); g.stroke() }
+    // 中场道路线
+    g.setLineDash([16, 20])
+    g.strokeStyle = 'rgba(255,209,102,.2)'
+    g.lineWidth = 3
+    g.beginPath(); g.moveTo(40 * sx, 580 * sy); g.lineTo((WORLD.w - 40) * sx, 580 * sy); g.stroke()
+    g.setLineDash([])
+    // 阵营光圈
+    for (const p of SPAWN_BLUE) {
+      const grd = g.createRadialGradient(p.x * sx, p.y * sy, 2, p.x * sx, p.y * sy, 30 * sx)
+      grd.addColorStop(0, 'rgba(59,167,255,.4)'); grd.addColorStop(1, 'rgba(59,167,255,0)')
+      g.fillStyle = grd
+      g.beginPath(); g.arc(p.x * sx, p.y * sy, 30 * sx, 0, Math.PI * 2); g.fill()
     }
-  } else {
-    ctx.fillStyle = '#0e1729'
-    ctx.fillRect(w.x, w.y, w.w, w.h)
-    ctx.strokeStyle = '#263857'
-    ctx.lineWidth = 2
-    ctx.strokeRect(w.x + 1, w.y + 1, w.w - 2, w.h - 2)
-  }
-  ctx.restore()
+    for (const p of SPAWN_RED) {
+      const grd = g.createRadialGradient(p.x * sx, p.y * sy, 2, p.x * sx, p.y * sy, 30 * sx)
+      grd.addColorStop(0, 'rgba(255,92,77,.4)'); grd.addColorStop(1, 'rgba(255,92,77,0)')
+      g.fillStyle = grd
+      g.beginPath(); g.arc(p.x * sx, p.y * sy, 30 * sx, 0, Math.PI * 2); g.fill()
+    }
+    // 中路暖光
+    const grd = g.createRadialGradient(900 * sx, 580 * sy, 10, 900 * sx, 580 * sy, 300 * sx)
+    grd.addColorStop(0, 'rgba(255,209,102,.12)'); grd.addColorStop(1, 'rgba(255,209,102,0)')
+    g.fillStyle = grd
+    g.fillRect(0, 0, w, h)
+    // 井盖
+    g.strokeStyle = 'rgba(130,160,220,.35)'
+    g.lineWidth = 2
+    for (const [mx, my] of [[520, 220], [1280, 940], [520, 940], [1280, 220], [900, 340], [900, 820]]) {
+      g.beginPath(); g.arc(mx * sx, my * sy, 9, 0, Math.PI * 2); g.stroke()
+      g.beginPath(); g.arc(mx * sx, my * sy, 4, 0, Math.PI * 2); g.stroke()
+    }
+  })
+  const groundMat = new THREE.MeshStandardMaterial({ map: groundTex, roughness: 0.92, metalness: 0.05 })
+  groundMesh = new THREE.Mesh(new THREE.PlaneGeometry(WORLD.w * S3, WORLD.h * S3), groundMat)
+  groundMesh.rotation.x = -Math.PI / 2
+  groundMesh.position.set(WORLD.w / 2 * S3, 0, WORLD.h / 2 * S3)
+  groundMesh.receiveShadow = true
+  scene.add(groundMesh)
 }
 
-function drawParticles(alpha) {
-  for (const p of particles) {
-    ctx.globalAlpha = clamp(p.life / p.maxLife, 0, 1)
-    ctx.fillStyle = p.color
-    ctx.beginPath(); ctx.arc(p.x, p.y, p.size * 0.6 + 1, 0, Math.PI * 2); ctx.fill()
-  }
-  ctx.globalAlpha = 1
+function makeFacadeTexture() {
+  const tex = makeCanvasTexture(128, 128, (g, w, h) => {
+    g.fillStyle = '#2b3d63'
+    g.fillRect(0, 0, w, h)
+    g.strokeStyle = 'rgba(0,0,0,.35)'
+    g.lineWidth = 2
+    for (let x = 0; x <= w; x += 32) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke() }
+    for (let y = 0; y <= h; y += 32) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke() }
+    const rr = createRng(99)
+    for (let y = 8; y < h - 16; y += 32) {
+      for (let x = 8; x < w - 16; x += 32) {
+        const lit = rr() < 0.4
+        g.fillStyle = lit ? (rr() < 0.5 ? 'rgba(255,214,130,.9)' : 'rgba(120,190,255,.85)') : 'rgba(10,16,30,.9)'
+        g.fillRect(x, y, 14, 18)
+        if (lit) { g.fillStyle = 'rgba(255,230,160,.18)'; g.fillRect(x - 3, y - 3, 20, 24) }
+      }
+    }
+  })
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping
+  return tex
 }
 
-function drawBullets(alpha) {
-  for (const b of bullets) {
-    const x = lerp(b.prevX, b.x, alpha), y = lerp(b.prevY, b.y, alpha)
-    ctx.strokeStyle = b.color
-    ctx.lineWidth = 2.4
-    ctx.lineCap = 'round'
-    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - b.vx * 0.012, y - b.vy * 0.012); ctx.stroke()
-    ctx.fillStyle = '#fff6d6'
-    ctx.beginPath(); ctx.arc(x, y, 2.2, 0, Math.PI * 2); ctx.fill()
+function makeContainerTexture() {
+  const tex = makeCanvasTexture(128, 128, (g, w, h) => {
+    g.fillStyle = '#3b4970'
+    g.fillRect(0, 0, w, h)
+    for (let x = 0; x < w; x += 16) {
+      g.fillStyle = 'rgba(255,255,255,.06)'
+      g.fillRect(x, 0, 6, h)
+      g.fillStyle = 'rgba(0,0,0,.28)'
+      g.fillRect(x + 8, 0, 5, h)
+    }
+    g.strokeStyle = 'rgba(140,165,220,.35)'
+    g.lineWidth = 4
+    g.strokeRect(2, 2, w - 4, h - 4)
+  })
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping
+  return tex
+}
+
+function makeCrateTexture() {
+  const tex = makeCanvasTexture(128, 128, (g, w, h) => {
+    g.fillStyle = '#32466f'
+    g.fillRect(0, 0, w, h)
+    g.strokeStyle = 'rgba(12,18,34,.9)'
+    g.lineWidth = 10
+    g.strokeRect(5, 5, w - 10, h - 10)
+    g.strokeStyle = 'rgba(120,150,210,.4)'
+    g.lineWidth = 4
+    g.beginPath(); g.moveTo(16, 16); g.lineTo(w - 16, h - 16); g.moveTo(w - 16, 16); g.lineTo(16, h - 16); g.stroke()
+  })
+  return tex
+}
+
+function makeSignTexture(text, color) {
+  return makeCanvasTexture(256, 80, (g, w, h) => {
+    g.fillStyle = 'rgba(6,10,20,.92)'
+    g.fillRect(0, 0, w, h)
+    g.strokeStyle = color
+    g.lineWidth = 5
+    g.strokeRect(5, 5, w - 10, h - 10)
+    g.font = 'bold 46px "PingFang SC", "Microsoft YaHei", system-ui, sans-serif'
+    g.textAlign = 'center'
+    g.textBaseline = 'middle'
+    g.shadowColor = color
+    g.shadowBlur = 16
+    g.fillStyle = color
+    g.fillText(text, w / 2, h / 2 + 3)
+  })
+}
+
+function buildWalls3D() {
+  const facadeTex = makeFacadeTexture()
+  const containerTex = makeContainerTexture()
+  const crateTex = makeCrateTexture()
+  const signText = { left: ['夜市', '#ffb347'], right: ['KTV', '#ff7ad9'], 'left-bottom': ['面馆', '#ff6b57'], 'right-bottom': ['车行', '#4fc3ff'] }
+  for (const w of WALLS) {
+    let height = 1.3
+    if (w.kind === 'building') height = 4.2
+    else if (w.kind === 'container') height = 2.35
+    else if (w.kind === 'crate') height = 1.35
+    else if (w.kind === 'wall') height = 1.5
+    const width = w.w * S3, depth = w.h * S3
+    const cx = (w.x + w.w / 2) * S3, cz = (w.y + w.h / 2) * S3
+    let mat
+    if (w.kind === 'building') {
+      const tex = facadeTex.clone()
+      tex.needsUpdate = true
+      tex.repeat.set(Math.max(1, Math.round((width + depth) / 7)), Math.max(1, Math.round(height / 2.4)))
+      const side = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.8, metalness: 0.15 })
+      const roof = new THREE.MeshStandardMaterial({ color: 0x1c2a48, roughness: 0.85, metalness: 0.1 })
+      mat = [side, side, roof, roof, side, side]
+    } else if (w.kind === 'container') {
+      const tex = containerTex.clone()
+      tex.needsUpdate = true
+      tex.repeat.set(Math.max(1, Math.round((width + depth) / 5)), 1)
+      const side = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.65, metalness: 0.35 })
+      const roof = new THREE.MeshStandardMaterial({ color: 0x1d2438, roughness: 0.7, metalness: 0.3 })
+      mat = [side, side, roof, roof, side, side]
+    } else if (w.kind === 'crate') {
+      mat = new THREE.MeshStandardMaterial({ map: crateTex, roughness: 0.8, metalness: 0.12 })
+    } else {
+      mat = new THREE.MeshStandardMaterial({ color: 0x2a3c63, roughness: 0.85, metalness: 0.1 })
+    }
+    const box = new THREE.Mesh(UNIT_BOX, mat)
+    box.scale.set(width, height, depth)
+    box.position.set(cx, height / 2, cz)
+    box.castShadow = true
+    box.receiveShadow = true
+    scene.add(box)
+    if (w.kind === 'building') {
+      const accessories = []
+      const addAcc = mesh => { accessories.push(mesh); scene.add(mesh) }
+      const trimMat = new THREE.MeshStandardMaterial({ color: 0x243a63, roughness: 0.6, metalness: 0.35 })
+      const trim = new THREE.Mesh(UNIT_BOX, trimMat)
+      trim.scale.set(width + 0.08, 0.12, depth + 0.08)
+      trim.position.set(cx, height + 0.04, cz)
+      trim.castShadow = true
+      addAcc(trim)
+      // 屋檐霓虹
+      const neonMat = new THREE.MeshStandardMaterial({
+        color: w.x < WORLD.w / 2 ? 0x38b6ff : 0xff5a45,
+        emissive: w.x < WORLD.w / 2 ? 0x1a90ff : 0xff3a22,
+        emissiveIntensity: 1.3, roughness: 0.3,
+      })
+      const neon = new THREE.Mesh(UNIT_BOX, neonMat)
+      neon.scale.set(width * 0.6, 0.07, 0.05)
+      neon.position.set(cx, height - 0.32, cz + depth / 2 + 0.03)
+      addAcc(neon)
+      // 屋顶设备
+      const acMat = new THREE.MeshStandardMaterial({ color: 0x2a3854, roughness: 0.6, metalness: 0.4 })
+      const ac = new THREE.Mesh(UNIT_BOX, acMat)
+      ac.scale.set(1.5, 0.7, 0.9)
+      ac.position.set(cx - width * 0.15, height + 0.44, cz - depth * 0.12)
+      ac.castShadow = true
+      addAcc(ac)
+      const ac2 = new THREE.Mesh(UNIT_BOX, acMat)
+      ac2.scale.set(0.8, 0.5, 0.7)
+      ac2.position.set(cx + width * 0.22, height + 0.34, cz + depth * 0.2)
+      ac2.castShadow = true
+      addAcc(ac2)
+      // 招牌
+      const key = (w.x < WORLD.w / 2 ? 'left' : 'right') + (w.y > WORLD.h / 2 ? '-bottom' : '')
+      const [label, color] = signText[key]
+      const signTex = makeSignTexture(label, color)
+      const signMat = new THREE.MeshBasicMaterial({ map: signTex, toneMapped: false })
+      const sign = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 1.06), signMat)
+      sign.position.set(cx, height - 1.15, cz + depth / 2 + 0.04)
+      addAcc(sign)
+      buildingOccluders.push({
+        x0: w.x - 6, y0: w.y - 6, x1: w.x + w.w + 6, y1: w.y + w.h + 6,
+        sideMat: mat[0], roofMat: mat[2], accessories, opacity: 1,
+      })
+    }
   }
 }
 
-function drawAgent(a, alpha) {
-  if (!a.alive) return
-  const x = lerp(a.prevX, a.x, alpha), y = lerp(a.prevY, a.y, alpha)
-  const teamColor = a.team === 'blue' ? (a.isPlayer ? '#4cc9ff' : '#2f8fe0') : '#ff5a4a'
-  const darkColor = a.team === 'blue' ? '#0f3a66' : '#601c18'
+function buildMap3D() {
+  buildGround()
+  buildWalls3D()
+}
 
-  ctx.save()
-  // 影子
-  ctx.fillStyle = 'rgba(0, 0, 0, .3)'
-  ctx.beginPath(); ctx.ellipse(x + 2, y + 5, a.radius * 0.95, a.radius * 0.55, 0, 0, Math.PI * 2); ctx.fill()
+function buildSoldier(team, isPlayer) {
+  const blue = team === 'blue'
+  const cloth = new THREE.MeshStandardMaterial({ color: isPlayer ? 0x2f7fd6 : blue ? 0x2968b0 : 0xc44336, roughness: 0.74, metalness: 0.12 })
+  const armor = new THREE.MeshStandardMaterial({ color: blue ? 0x152b45 : 0x4a1c18, roughness: 0.42, metalness: 0.55 })
+  const dark = new THREE.MeshStandardMaterial({ color: 0x10141c, roughness: 0.65, metalness: 0.35 })
+  const skin = new THREE.MeshStandardMaterial({ color: 0xd5a07e, roughness: 0.85, metalness: 0 })
+  const accent = new THREE.MeshStandardMaterial({ color: blue ? 0x7fe3ff : 0xff9078, emissive: blue ? 0x1b9bff : 0xff4426, emissiveIntensity: 0.9, roughness: 0.3, metalness: 0.2 })
+  const gunMetal = new THREE.MeshStandardMaterial({ color: 0x1a1e27, roughness: 0.34, metalness: 0.88 })
+  const gunAccent = new THREE.MeshStandardMaterial({ color: 0x3a4354, roughness: 0.5, metalness: 0.6 })
 
-  if (a.invuln > 0.02) {
-    ctx.strokeStyle = `rgba(255, 255, 255, ${0.25 + 0.25 * Math.sin(performance.now() / 90)})`
-    ctx.lineWidth = 2
-    ctx.beginPath(); ctx.arc(x, y, a.radius + 7, 0, Math.PI * 2); ctx.stroke()
+  const root = new THREE.Group()
+  // 腿
+  const legs = []
+  for (const side of [-1, 1]) {
+    const hip = new THREE.Group()
+    hip.position.set(0, 0.98, side * 0.17)
+    addBox3D(hip, 0.25, 0.5, 0.24, cloth, 0, -0.25, 0)
+    addBox3D(hip, 0.2, 0.4, 0.21, armor, 0, -0.69, 0)
+    addBox3D(hip, 0.3, 0.14, 0.36, dark, 0.06, -0.92, 0)
+    root.add(hip)
+    legs.push(hip)
   }
-
+  // 躯干
+  const torso = new THREE.Group()
+  torso.position.set(0, 1.0, 0)
+  addBox3D(torso, 0.34, 0.64, 0.58, cloth, 0, 0.34, 0)
+  addBox3D(torso, 0.42, 0.46, 0.64, armor, 0, 0.37, 0)
+  for (const z of [-0.19, 0, 0.19]) addBox3D(torso, 0.1, 0.2, 0.13, dark, 0.25, 0.26, z)
+  addBox3D(torso, 0.38, 0.1, 0.62, dark, 0, 0.02, 0)
+  addBox3D(torso, 0.34, 0.14, 0.22, armor, 0, 0.64, -0.43)
+  addBox3D(torso, 0.34, 0.14, 0.22, armor, 0, 0.64, 0.43)
+  addBox3D(torso, 0.24, 0.42, 0.42, armor, -0.28, 0.36, 0)
+  addBox3D(torso, 0.08, 0.12, 0.3, accent, -0.42, 0.46, 0)
+  addBox3D(torso, 0.14, 0.18, 0.14, dark, -0.06, 0.02, 0.34)
+  addBox3D(torso, 0.2, 0.1, 0.16, accent, 0.2, 0.58, -0.25)
+  root.add(torso)
+  // 头
+  const head = new THREE.Group()
+  head.position.set(0, 1.7, 0)
+  addSphere3D(head, 0.165, skin, 0, 0, 0)
+  const helmet = new THREE.Mesh(new THREE.SphereGeometry(0.195, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.6), armor)
+  helmet.position.y = 0.03
+  helmet.castShadow = true
+  head.add(helmet)
+  addBox3D(head, 0.1, 0.07, 0.27, accent, 0.155, 0.02, 0)
+  addBox3D(head, 0.14, 0.06, 0.1, dark, -0.02, 0.2, 0)
+  root.add(head)
+  // 手臂
+  const arms = []
+  for (const side of [-1, 1]) {
+    const shoulder = new THREE.Group()
+    shoulder.position.set(0, 1.53, side * 0.42)
+    addBox3D(shoulder, 0.18, 0.4, 0.18, cloth, 0, -0.2, 0)
+    addBox3D(shoulder, 0.16, 0.32, 0.16, armor, 0, -0.52, 0)
+    addBox3D(shoulder, 0.14, 0.14, 0.15, dark, 0, -0.72, 0)
+    if (side === -1) { shoulder.rotation.z = 1.12; shoulder.rotation.x = 0.32 }
+    else { shoulder.rotation.z = 0.92; shoulder.rotation.x = -0.3 }
+    root.add(shoulder)
+    arms.push(shoulder)
+  }
   // 枪
-  ctx.save()
-  ctx.translate(x, y)
-  ctx.rotate(a.angle)
-  ctx.fillStyle = '#08101c'
-  ctx.fillRect(a.radius - 3, -3.5, 24, 7)
-  ctx.fillStyle = '#7b8cad'
-  ctx.fillRect(a.radius + 10, -2, 13, 4)
-  if (a.muzzle > 0) {
-    ctx.fillStyle = '#fff1a8'
-    ctx.beginPath(); ctx.arc(a.radius + 24, 0, 5.5, 0, Math.PI * 2); ctx.fill()
-    ctx.globalAlpha = 0.35
-    ctx.beginPath(); ctx.arc(a.radius + 24, 0, 11, 0, Math.PI * 2); ctx.fill()
-  }
-  ctx.restore()
+  const gun = new THREE.Group()
+  gun.position.set(0.34, 1.2, 0.14)
+  root.add(gun)
+  const gunBody = new THREE.Group()
+  gun.add(gunBody)
+  const flash = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: flashTexture, color: 0xffd27a, transparent: true, opacity: 0,
+    blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false,
+  }))
+  flash.scale.set(0.72, 0.72, 1)
+  flash.visible = false
+  gun.add(flash)
+  // 出生保护圈
+  const ring = new THREE.Mesh(new THREE.RingGeometry(0.42, 0.55, 28), new THREE.MeshBasicMaterial({
+    color: blue ? 0x6fe0ff : 0xff9078, transparent: true, opacity: 0.5, side: THREE.DoubleSide, depthWrite: false,
+  }))
+  ring.rotation.x = -Math.PI / 2
+  ring.position.y = 0.03
+  ring.visible = false
+  root.add(ring)
 
-  // 身体
-  ctx.fillStyle = darkColor
-  ctx.beginPath(); ctx.arc(x, y, a.radius + 2.5, 0, Math.PI * 2); ctx.fill()
-  ctx.fillStyle = teamColor
-  ctx.beginPath(); ctx.arc(x, y, a.radius, 0, Math.PI * 2); ctx.fill()
-  ctx.fillStyle = 'rgba(255, 255, 255, .14)'
-  ctx.beginPath(); ctx.arc(x - 4, y - 5, a.radius * 0.55, 0, Math.PI * 2); ctx.fill()
-  if (a.isPlayer) {
-    ctx.strokeStyle = '#fff'
-    ctx.lineWidth = 2.5
-    ctx.beginPath(); ctx.arc(x, y, a.radius + 1.5, 0, Math.PI * 2); ctx.stroke()
+  return {
+    root, torso, head, legL: legs[0], legR: legs[1], armL: arms[0], armR: arms[1],
+    gun, gunBody, flash, ring, cloth, armor, accent, gunMetal, gunAccent,
+    flashMats: [cloth, armor], weaponId: null,
   }
-  if (a.hitFlash > 0) {
-    ctx.fillStyle = `rgba(255, 255, 255, ${clamp(a.hitFlash * 5, 0, 0.7)})`
-    ctx.beginPath(); ctx.arc(x, y, a.radius, 0, Math.PI * 2); ctx.fill()
-  }
-
-  // 机器人血条（玩家血量在 HUD 里）
-  if (!a.isPlayer) {
-    const hp = clamp(a.hp / a.maxHp, 0, 1)
-    const bx = x - 16, by = y - a.radius - 11
-    ctx.fillStyle = 'rgba(0, 0, 0, .55)'
-    ctx.fillRect(bx - 1, by - 1, 34, 5)
-    ctx.fillStyle = a.team === 'blue' ? '#4cc9ff' : '#ff6b5c'
-    ctx.fillRect(bx, by, 32 * hp, 3)
-  }
-  ctx.restore()
 }
 
-function drawRespawnCross(p, alpha) {
-  if (!p.alive) {
-    const x = lerp(p.prevX, p.x, alpha), y = lerp(p.prevY, p.y, alpha)
-    ctx.save()
-    ctx.strokeStyle = 'rgba(255, 255, 255, .16)'
-    ctx.lineWidth = 2
-    ctx.beginPath(); ctx.arc(x, y, 16, 0, Math.PI * 2); ctx.stroke()
-    ctx.beginPath(); ctx.moveTo(x - 25, y); ctx.lineTo(x + 25, y); ctx.moveTo(x, y - 25); ctx.lineTo(x, y + 25); ctx.stroke()
-    ctx.restore()
+function setSoldierGun(view, weaponId) {
+  if (view.weaponId === weaponId) return
+  view.weaponId = weaponId
+  const gb = view.gunBody
+  for (const c of [...gb.children]) gb.remove(c)
+  const gm = view.gunMetal, ga = view.gunAccent
+  let muzzleX = 0.6
+  if (weaponId === 'rifle') {
+    addBox3D(gb, 0.62, 0.12, 0.07, gm, 0.02, 0, 0)
+    addCyl3D(gb, 0.026, 0.52, gm, 0.56, 0.02, 0, 'x')
+    addBox3D(gb, 0.26, 0.11, 0.055, ga, -0.34, -0.02, 0)
+    addBox3D(gb, 0.3, 0.09, 0.08, ga, 0.36, 0, 0)
+    addBox3D(gb, 0.08, 0.22, 0.05, gm, 0.05, -0.15, 0).rotation.z = 0.16
+    addBox3D(gb, 0.07, 0.16, 0.05, gm, -0.08, -0.12, 0).rotation.z = -0.25
+    addBox3D(gb, 0.12, 0.06, 0.05, gm, 0.08, 0.1, 0)
+    muzzleX = 0.84
+  } else if (weaponId === 'smg') {
+    addBox3D(gb, 0.44, 0.12, 0.07, gm, 0, 0, 0)
+    addCyl3D(gb, 0.023, 0.2, gm, 0.32, 0.02, 0, 'x')
+    addBox3D(gb, 0.08, 0.3, 0.05, gm, 0.04, -0.2, 0).rotation.z = 0.08
+    addBox3D(gb, 0.07, 0.16, 0.05, gm, -0.1, -0.13, 0).rotation.z = -0.25
+    addBox3D(gb, 0.18, 0.07, 0.06, ga, -0.28, 0.02, 0)
+    addBox3D(gb, 0.1, 0.06, 0.05, gm, 0.06, 0.09, 0)
+    muzzleX = 0.44
+  } else if (weaponId === 'shotgun') {
+    addBox3D(gb, 0.6, 0.13, 0.08, gm, 0.02, 0, 0)
+    addCyl3D(gb, 0.036, 0.66, gm, 0.62, 0.025, 0, 'x')
+    addCyl3D(gb, 0.03, 0.42, ga, 0.5, -0.055, 0, 'x')
+    addBox3D(gb, 0.28, 0.12, 0.06, ga, -0.36, -0.02, 0)
+    addBox3D(gb, 0.07, 0.16, 0.05, gm, -0.1, -0.13, 0).rotation.z = -0.25
+    muzzleX = 0.98
+  } else {
+    addBox3D(gb, 0.66, 0.12, 0.07, gm, 0.02, 0, 0)
+    addCyl3D(gb, 0.02, 0.98, gm, 0.8, 0.02, 0, 'x')
+    addCyl3D(gb, 0.048, 0.36, ga, 0.14, 0.145, 0, 'x')
+    addBox3D(gb, 0.3, 0.12, 0.055, ga, -0.36, -0.02, 0)
+    addBox3D(gb, 0.07, 0.16, 0.05, gm, -0.1, -0.13, 0).rotation.z = -0.25
+    addBox3D(gb, 0.05, 0.12, 0.06, gm, 0.12, 0.1, 0)
+    muzzleX = 1.32
   }
+  view.flash.position.set(muzzleX, 0.02, 0)
+}
+
+function bulletMaterial(color) {
+  if (!bulletMaterials) bulletMaterials = new Map()
+  let m = bulletMaterials.get(color)
+  if (!m) {
+    m = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, fog: false })
+    bulletMaterials.set(color, m)
+  }
+  return m
+}
+const bulletGeo = new THREE.BoxGeometry(0.62, 0.06, 0.06)
+
+function syncBullets(alpha) {
+  const need = bullets.length
+  while (bulletPool.length < need && bulletPool.length < 140) {
+    const m = new THREE.Mesh(bulletGeo, bulletMaterial('#ffe08a'))
+    m.frustumCulled = false
+    scene.add(m)
+    bulletPool.push(m)
+  }
+  for (let i = 0; i < bulletPool.length; i++) {
+    const m = bulletPool[i]
+    if (i >= need) { m.visible = false; continue }
+    const b = bullets[i]
+    m.visible = true
+    m.position.set(lerp(b.prevX, b.x, alpha) * S3, 1.16, lerp(b.prevY, b.y, alpha) * S3)
+    m.rotation.set(0, -Math.atan2(b.vy, b.vx), 0)
+    m.material = bulletMaterial(b.color)
+    m.scale.set(b.len || 0.65, 1, 1)
+  }
+}
+
+function setupParticles() {
+  const geo = new THREE.BufferGeometry()
+  particlePos = new Float32Array(MAX_PARTICLES * 3)
+  particleCol = new Float32Array(MAX_PARTICLES * 3)
+  for (let i = 0; i < MAX_PARTICLES; i++) particlePos[i * 3 + 1] = -50
+  geo.setAttribute('position', new THREE.BufferAttribute(particlePos, 3).setUsage(THREE.DynamicDrawUsage))
+  geo.setAttribute('color', new THREE.BufferAttribute(particleCol, 3).setUsage(THREE.DynamicDrawUsage))
+  particleGeo = geo
+  const mat = new THREE.PointsMaterial({
+    size: 0.14, vertexColors: true, transparent: true, opacity: 0.95,
+    blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: true, toneMapped: false,
+  })
+  particlePoints = new THREE.Points(geo, mat)
+  particlePoints.frustumCulled = false
+  scene.add(particlePoints)
+}
+
+function syncParticles() {
+  if (!particlePoints) return
+  for (let i = 0; i < MAX_PARTICLES; i++) {
+    if (i < particles.length) {
+      const p = particles[i]
+      const life = clamp(p.life / p.maxLife, 0, 1)
+      particlePos[i * 3] = p.x * S3
+      particlePos[i * 3 + 1] = 1.05 + life * 0.45
+      particlePos[i * 3 + 2] = p.y * S3
+      particleCol[i * 3] = p.r * life
+      particleCol[i * 3 + 1] = p.g * life
+      particleCol[i * 3 + 2] = p.b * life
+    } else {
+      particlePos[i * 3] = 0
+      particlePos[i * 3 + 1] = -50
+      particlePos[i * 3 + 2] = 0
+    }
+  }
+  particleGeo.attributes.position.needsUpdate = true
+  particleGeo.attributes.color.needsUpdate = true
+}
+
+function setupPlayerRing() {
+  const geo = new THREE.RingGeometry(0.42, 0.58, 40)
+  const mat = new THREE.MeshBasicMaterial({ color: 0x4cc9ff, transparent: true, opacity: 0.5, depthWrite: false, side: THREE.DoubleSide })
+  playerRing = new THREE.Mesh(geo, mat)
+  playerRing.rotation.x = -Math.PI / 2
+  playerRing.position.y = 0.025
+  playerRing.visible = false
+  scene.add(playerRing)
+}
+
+function showWebGLFallback() {
+  const note = document.createElement('div')
+  note.style.cssText = 'position:fixed;inset:0;z-index:99;display:grid;place-items:center;background:#070b14;color:#e8eefc;padding:24px;text-align:center;font:16px/1.7 system-ui,sans-serif'
+  note.textContent = '此设备或浏览器不支持 WebGL，无法显示「巷战小队」的 3D 画面。请换用支持 WebGL 的浏览器。'
+  document.body.append(note)
+}
+
+function setupRenderer() {
+  try {
+    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' })
+  } catch (error) {
+    showWebGLFallback()
+    return false
+  }
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
+  renderer.shadowMap.enabled = true
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap
+  renderer.toneMapping = THREE.ACESFilmicToneMapping
+  renderer.toneMappingExposure = 1.45
+  renderer.outputColorSpace = THREE.SRGBColorSpace
+
+  scene = new THREE.Scene()
+  scene.background = new THREE.Color(0x060a14)
+  scene.fog = new THREE.FogExp2(0x060a14, 0.012)
+
+  camera = new THREE.PerspectiveCamera(42, 1, 0.5, 140)
+  camera.position.set(WORLD.w / 2 * S3, 14, WORLD.h / 2 * S3 + 12)
+  camera.lookAt(WORLD.w / 2 * S3, 0, WORLD.h / 2 * S3)
+  cameraPitch = THREE.MathUtils.degToRad(57)
+  raycaster = new THREE.Raycaster()
+
+  hemiLight = new THREE.HemisphereLight(0xa8c8ff, 0x2a3350, 1.7)
+  scene.add(hemiLight)
+
+  dirLight = new THREE.DirectionalLight(0xffe6c4, 3.2)
+  dirLight.position.set(10, 24, 4)
+  dirLight.target.position.set(WORLD.w / 2 * S3, 0, WORLD.h / 2 * S3)
+  dirLight.castShadow = true
+  dirLight.shadow.mapSize.set(2048, 2048)
+  dirLight.shadow.camera.left = -22
+  dirLight.shadow.camera.right = 22
+  dirLight.shadow.camera.top = 18
+  dirLight.shadow.camera.bottom = -18
+  dirLight.shadow.camera.near = 2
+  dirLight.shadow.camera.far = 70
+  dirLight.shadow.bias = -0.0008
+  dirLight.shadow.normalBias = 0.03
+  scene.add(dirLight)
+  scene.add(dirLight.target)
+
+  const addPoint = (x, y, z, color, intensity, distance) => {
+    const l = new THREE.PointLight(color, intensity, distance, 1.8)
+    l.position.set(x, y, z)
+    scene.add(l)
+  }
+  addPoint(4, 5, 12, 0x2f8fff, 90, 26)
+  addPoint(32, 5, 12, 0xff4d3a, 80, 26)
+  addPoint(18, 6, 12, 0xffc46b, 70, 28)
+
+  flashTexture = buildFlashTexture()
+  buildMap3D()
+  setupPlayerRing()
+  setupParticles()
+  view3d.ready = true
+  resize()
+  return true
+}
+
+function syncAgents(alpha) {
+  const seen = new Set()
+  for (const a of agents) {
+    seen.add(a.id)
+    let v = agentViews.get(a.id)
+    if (!v) {
+      v = buildSoldier(a.team, a.isPlayer)
+      scene.add(v.root)
+      agentViews.set(a.id, v)
+    }
+    setSoldierGun(v, a.weaponId)
+    v.root.visible = a.alive
+    if (!a.alive) continue
+    const x = lerp(a.prevX, a.x, alpha) * S3
+    const z = lerp(a.prevY, a.y, alpha) * S3
+    v.root.position.set(x, 0, z)
+    v.root.rotation.y = -a.angle
+    const speed = Math.hypot(a.vx, a.vy)
+    const amp = Math.min(0.75, speed / 280) * (a.reload > 0 ? 0.4 : 1)
+    const phase = a.walk || 0
+    const swing = Math.sin(phase) * amp
+    v.legL.rotation.z = swing
+    v.legR.rotation.z = -swing
+    v.root.position.y = amp > 0.02 ? Math.abs(Math.sin(phase)) * 0.05 * amp : 0
+    v.torso.rotation.z = Math.sin(phase * 2) * 0.025 * amp
+    v.head.rotation.z = Math.sin(phase * 2) * 0.03 * amp
+    v.gun.position.y = 1.2 + (a.reload > 0 ? -0.16 : 0) + Math.sin(phase * 2) * 0.012 * amp
+    v.gun.rotation.z = a.reload > 0 ? 0.35 : 0
+    if (a.muzzle > 0) {
+      v.flash.visible = true
+      v.flash.material.opacity = clamp(a.muzzle / 0.055, 0, 1)
+      v.flash.material.rotation = (a.id * 1.7) % 6.28
+    } else {
+      v.flash.visible = false
+    }
+    const f = a.hitFlash > 0 ? clamp(a.hitFlash * 7, 0, 1) : 0
+    for (const m of v.flashMats) {
+      m.emissive.setRGB(f, f * 0.9, f * 0.85)
+      m.emissiveIntensity = f > 0 ? 1.6 : 0
+    }
+    v.ring.visible = a.invuln > 0.05
+    if (v.ring.visible) {
+      v.ring.material.opacity = 0.35 + 0.25 * Math.sin(animTime * 9 + a.id)
+      v.ring.rotation.z = animTime * 1.5
+    }
+  }
+  for (const [id, v] of agentViews) {
+    if (!seen.has(id)) v.root.visible = false
+  }
+}
+
+function syncScene(alpha) {
+  syncAgents(alpha)
+  syncBullets(alpha)
+  syncParticles()
+  // 遮挡玩家的建筑淡出
+  if (camera && player && state !== 'menu' && state !== 'over') {
+    const p2x = lerp(player.prevX, player.x, alpha), p2y = lerp(player.prevY, player.y, alpha)
+    const c2x = camera.position.x / S3, c2y = camera.position.z / S3
+    for (const o of buildingOccluders) {
+      const blocked = segmentRectT(c2x, c2y, p2x, p2y, o.x0, o.y0, o.x1 - o.x0, o.y1 - o.y0) !== null
+      const target = blocked ? 0.14 : 1
+      o.opacity += (target - o.opacity) * 0.18
+      if (Math.abs(o.opacity - 1) < 0.01) o.opacity = 1
+      const fading = o.opacity < 0.99
+      o.sideMat.transparent = fading
+      o.sideMat.opacity = o.opacity
+      o.sideMat.depthWrite = !fading
+      o.roofMat.transparent = fading
+      o.roofMat.opacity = o.opacity
+      o.roofMat.depthWrite = !fading
+      for (const mesh of o.accessories) mesh.visible = o.opacity > 0.55
+    }
+  }
+  if (playerRing) {
+    const show = !!(player && player.alive && state !== 'menu' && state !== 'over')
+    playerRing.visible = show
+    if (show) {
+      playerRing.position.x = lerp(player.prevX, player.x, alpha) * S3
+      playerRing.position.z = lerp(player.prevY, player.y, alpha) * S3
+      playerRing.material.opacity = 0.35 + 0.15 * Math.sin(animTime * 4)
+    }
+  }
+}
+
+function updateCamera3D(now) {
+  if (!camera) return
+  if (state === 'menu' || !player) {
+    const cx = WORLD.w / 2 * S3, cz = WORLD.h / 2 * S3
+    const t = now / 1000
+    const radius = 17.5, height = 13
+    camera.fov = 42
+    camera.aspect = cssW / cssH
+    camera.position.set(cx + Math.sin(t * 0.06) * radius, height, cz + Math.cos(t * 0.06) * radius)
+    camera.lookAt(cx, 0.5, cz - 0.8)
+    camera.updateProjectionMatrix()
+    return
+  }
+  const aspect = cssW / cssH
+  const fov = 42
+  const tan = Math.tan(THREE.MathUtils.degToRad(fov / 2))
+  const dist = Math.max(11, (viewHalfW * S3) / (tan * aspect))
+  const px = cam.x * S3, pz = cam.y * S3
+  let shx = 0, shz = 0
+  if (shake > 0 && !prefersReducedMotion()) {
+    shx = (Math.random() * 2 - 1) * shake * 0.004
+    shz = (Math.random() * 2 - 1) * shake * 0.004
+  }
+  camera.fov = fov
+  camera.aspect = aspect
+  camera.position.set(px + shx, Math.sin(cameraPitch) * dist + 1.0, pz + Math.cos(cameraPitch) * dist + shz)
+  camera.lookAt(px + shx * 0.5, 0.9, pz - 1.15)
+  camera.updateProjectionMatrix()
+}
+
+let prefersReducedMotionCache = null
+function prefersReducedMotion() {
+  if (prefersReducedMotionCache === null) {
+    try { prefersReducedMotionCache = window.matchMedia('(prefers-reduced-motion: reduce)').matches } catch { prefersReducedMotionCache = false }
+  }
+  return prefersReducedMotionCache
 }
 
 function drawMinimap() {
@@ -1692,16 +2228,18 @@ function drawMinimap() {
     mmCtx.arc(a.x * sx, a.y * sy, a.isPlayer ? 5 : 4, 0, Math.PI * 2)
     mmCtx.fill()
   }
-  // 当前视野
-  const vw = cssW / zoom, vh = cssH / zoom
+  const aspect = cssW / cssH
+  const vw = viewHalfW * 2
+  const vh = (viewHalfW * 2 / aspect) * 1.15
   mmCtx.strokeStyle = 'rgba(255, 255, 255, .22)'
   mmCtx.lineWidth = 1.5
   mmCtx.strokeRect((cam.x - vw / 2) * sx, (cam.y - vh / 2) * sy, vw * sx, vh * sy)
 }
 
-function drawScreenOverlay(alpha) {
-  // 受击红晕 / 屏幕效果（屏幕坐标）
+function drawOverlay(alpha) {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+  ctx.clearRect(0, 0, cssW, cssH)
+
   if (hurtFlash > 0.01) {
     const grad = ctx.createRadialGradient(cssW / 2, cssH / 2, Math.min(cssW, cssH) * 0.28, cssW / 2, cssH / 2, Math.max(cssW, cssH) * 0.7)
     grad.addColorStop(0, 'rgba(255, 40, 30, 0)')
@@ -1710,8 +2248,37 @@ function drawScreenOverlay(alpha) {
     ctx.fillRect(0, 0, cssW, cssH)
   }
 
+  // 敌方 / 队友血条：只显示玩家视线可见且距离不远的角色
+  if (camera && state !== 'menu' && state !== 'over') {
+    for (const a of agents) {
+      if (!a.alive || a.isPlayer) continue
+      if (player && player.alive) {
+        if (!hasLOS(player.x, player.y, a.x, a.y)) continue
+        if (Math.hypot(a.x - player.x, a.y - player.y) > 950) continue
+      }
+      tmpVec.set(a.x * S3, 2.35, a.y * S3).project(camera)
+      if (tmpVec.z > 1) continue
+      const sx = (tmpVec.x + 1) / 2 * cssW, sy = (1 - tmpVec.y) / 2 * cssH
+      if (sx < -40 || sx > cssW + 40 || sy < -20 || sy > cssH + 20) continue
+      const bw = 34, bh = 5
+      ctx.fillStyle = 'rgba(0, 0, 0, .55)'
+      ctx.fillRect(sx - bw / 2 - 1, sy - 1, bw + 2, bh + 2)
+      ctx.fillStyle = a.team === 'blue' ? '#4cc9ff' : '#ff6b5c'
+      ctx.fillRect(sx - bw / 2, sy, bw * clamp(a.hp / a.maxHp, 0, 1), bh)
+    }
+  }
+
   if (state === 'playing' && !input.touchMode && player && player.alive) {
     const mx = input.mouseX, my = input.mouseY
+    // 瞄准虚线
+    tmpVec.set(player.x * S3, 1.1, player.y * S3).project(camera)
+    const plx = (tmpVec.x + 1) / 2 * cssW, ply = (1 - tmpVec.y) / 2 * cssH
+    ctx.strokeStyle = 'rgba(255, 224, 138, .2)'
+    ctx.lineWidth = 1.5
+    ctx.setLineDash([4, 9])
+    ctx.beginPath(); ctx.moveTo(plx, ply); ctx.lineTo(mx, my); ctx.stroke()
+    ctx.setLineDash([])
+    // 准星
     ctx.strokeStyle = 'rgba(255, 255, 255, .85)'
     ctx.lineWidth = 1.5
     ctx.beginPath(); ctx.arc(mx, my, 8, 0, Math.PI * 2); ctx.stroke()
@@ -1734,7 +2301,7 @@ function drawScreenOverlay(alpha) {
     }
   }
 
-  // 触屏摇杆提示与当前摇杆
+  // 触屏摇杆
   if (input.touchMode && (state === 'playing' || state === 'countdown')) {
     const baseR = 52, knobR = 24
     const drawStick = (label, hintX, stick) => {
@@ -1770,53 +2337,18 @@ function drawScreenOverlay(alpha) {
 
 function render(alpha) {
   if (cssW <= 0 || cssH <= 0) return
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-  ctx.fillStyle = '#070b14'
-  ctx.fillRect(0, 0, cssW, cssH)
-
-  let shakeX = 0, shakeY = 0
-  if (shake > 0 && !prefersReducedMotion()) {
-    shakeX = (Math.random() * 2 - 1) * shake
-    shakeY = (Math.random() * 2 - 1) * shake
+  if (!view3d.ready) {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+    ctx.clearRect(0, 0, cssW, cssH)
+    return
   }
-
-  ctx.save()
-  ctx.translate(cssW / 2 + shakeX, cssH / 2 + shakeY)
-  ctx.scale(zoom, zoom)
-  ctx.translate(-cam.x, -cam.y)
-
-  drawMap()
-  if (state !== 'menu') {
-    drawParticles(alpha)
-    drawBullets(alpha)
-    const sorted = agents.slice().sort((a, b) => (a.isPlayer ? 1 : 0) - (b.isPlayer ? 1 : 0))
-    for (const a of sorted) drawRespawnCross(a, alpha)
-    for (const a of sorted) drawAgent(a, alpha)
-    if (player) drawHealthRingForPlayer(alpha)
-  }
-  ctx.restore()
-
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-  drawScreenOverlay(alpha)
-  drawMinimap()
+  animTime = performance.now() / 1000
+  updateCamera3D(animTime * 1000)
+  syncScene(alpha)
+  renderer.render(scene, camera)
+  drawOverlay(alpha)
+  if (state !== 'menu') drawMinimap()
   updateHud()
-}
-
-function drawHealthRingForPlayer(alpha) {
-  // 玩家脚下位置提示，帮助在混战中快速找到自己
-  if (!player || !player.alive) return
-  const x = lerp(player.prevX, player.x, alpha), y = lerp(player.prevY, player.y, alpha)
-  ctx.strokeStyle = 'rgba(76, 201, 255, .25)'
-  ctx.lineWidth = 2
-  ctx.beginPath(); ctx.arc(x, y, player.radius + 9, 0, Math.PI * 2); ctx.stroke()
-}
-
-let prefersReducedMotionCache = null
-function prefersReducedMotion() {
-  if (prefersReducedMotionCache === null) {
-    try { prefersReducedMotionCache = window.matchMedia('(prefers-reduced-motion: reduce)').matches } catch { prefersReducedMotionCache = false }
-  }
-  return prefersReducedMotionCache
 }
 
 /* ═══════════════════════ HUD 更新 ═══════════════════════ */
@@ -1924,6 +2456,7 @@ buildWalkable()
 loadSave()
 input.touchMode = (() => { try { return window.matchMedia('(pointer: coarse)').matches } catch { return false } })()
 input.mouseX = 0; input.mouseY = 0
+setupRenderer()
 updateMenuInfo()
 updateSoundButton()
 resize()
@@ -1939,7 +2472,7 @@ if (new URLSearchParams(location.search).has('debug')) {
       return {
         state, score: { ...score }, timeLeft, countdown, winner,
         difficulty: settings.difficulty, weapon: settings.weapon, botsPaused: debugBotsPaused,
-        view: { w: cssW, h: cssH, zoom, camX: cam.x, camY: cam.y },
+        view: { w: cssW, h: cssH, viewHalfW, camX: cam.x, camY: cam.y },
         player: player ? {
           id: player.id, x: player.x, y: player.y, hp: player.hp, maxHp: player.maxHp, alive: player.alive,
           angle: player.angle, ammo: player.ammo, reload: player.reload, respawnTimer: player.respawnTimer,
@@ -1976,6 +2509,23 @@ if (new URLSearchParams(location.search).has('debug')) {
     },
     setScore(blue, red) { score.blue = blue; score.red = red },
     pauseGame, resumeGame, returnToMenu, endMatch,
+    project(x, y, h = 0.6) {
+      camera.updateMatrixWorld()
+      tmpVec.set(x * S3, h, y * S3).project(camera)
+      return { x: (tmpVec.x + 1) / 2 * cssW, y: (1 - tmpVec.y) / 2 * cssH }
+    },
+    projectGround(x, y) { return this.project(x, y, 0) },
+    screenToWorld: (sx, sy) => screenToWorld(sx, sy),
+    renderInfo() {
+      return {
+        ready: view3d.ready,
+        calls: renderer ? renderer.info.render.calls : 0,
+        triangles: renderer ? renderer.info.render.triangles : 0,
+        scenes: scene ? scene.children.length : 0,
+        views: agentViews.size,
+        visibleViews: [...agentViews.values()].filter(v => v.root.visible).length,
+      }
+    },
   }
 }
 </script>
