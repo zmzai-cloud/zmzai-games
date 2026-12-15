@@ -1,0 +1,30 @@
+[Unit]
+Description=ZMZAI Games submission inbox
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/zmzai-games-inbox
+ExecStart=/usr/bin/node server.mjs
+DynamicUser=yes
+StateDirectory=zmzai-games-inbox
+StateDirectoryMode=0700
+UMask=0077
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_UNIX
+IPAddressDeny=any
+IPAddressAllow=localhost
+MemoryMax=192M
+TasksMax=32
+Restart=on-failure
+RestartSec=5s
+
+[Install]
+WantedBy=multi-user.target

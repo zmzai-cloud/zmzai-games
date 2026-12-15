@@ -57,7 +57,10 @@ h1{font-size:clamp(46px,7.3cqw,88px);letter-spacing:.035em;margin:3.6% 0 2%;-web
 h2{font-size:25px;letter-spacing:-.02em;font-weight:850;display:flex;align-items:center;gap:14px}
 h2:before{content:'';width:7px;height:22px;background:var(--red);box-shadow:9px 0 var(--red);transform:skew(-15deg);margin:0 6px 0 4px}
 #total{border-radius:8px;background:#e9e8df;padding:1px 9px;color:#66655d;font:bold 15px/22px monospace}
-.views{margin-left:auto;border:1px solid var(--line);background:#f0efe9;padding:3px;border-radius:12px}
+.submit-game{margin-left:auto;display:flex;align-items:center;gap:6px;padding:0 15px;height:38px;font-weight:700;font-size:14px;border-radius:11px;background:var(--ink);color:white;white-space:nowrap}
+.submit-game svg{width:17px;color:var(--gold);stroke-width:2.7}
+.submit-game:hover{background:#3b3934;color:var(--gold)}
+.views{border:1px solid var(--line);background:#f0efe9;padding:3px;border-radius:12px}
 .views button{width:38px;height:30px;color:#716f68;border-radius:8px}
 .views svg{height:18px}
 .views button[aria-pressed=true]{color:#fff;background:var(--ink)}
@@ -152,3 +155,16 @@ iframe{flex:1;border:0;width:100%;visibility:hidden}
 #player:is(.expanded,:fullscreen) .toolbar :is(strong,a){display:none}
 #player:is(.expanded,:fullscreen) .toolbar button{height:28px}
 #player:is(.expanded,:fullscreen) .toolbar svg{width:16px}
+
+@media(max-width:540px){
+ .library{gap:8px}
+ .submit-game{padding:0 10px;font-size:13px;gap:3px}
+ .views button{width:30px}
+}
+@media(max-width:374px){
+ .library{gap:6px}
+ .library h2{font-size:18px;gap:10px}
+ .library #total{padding:0 5px}
+ .submit-game{padding:0 8px}
+ .views button{width:26px}
+}

@@ -6,13 +6,28 @@
 		Referrer-Policy no-referrer
 		X-Frame-Options SAMEORIGIN
 		Cache-Control "public, max-age=0, must-revalidate"
-		Content-Security-Policy "default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; frame-src 'self'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'"
 	}
+	@form path /submit/*
+	@other not path /submit/*
+	header @form Content-Security-Policy "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
+	header @other Content-Security-Policy "default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; frame-src 'self'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'"
 	file_server {
 		precompressed gzip
 	}
 }
 
 games.zmzai.cloud {
-	import games_static
+	handle /api/* {
+		request_body {
+			max_size 35MB
+		}
+		reverse_proxy 127.0.0.1:18437 {
+			header_up X-Real-IP {remote_host}
+			header_up -Cookie
+			header_up -Authorization
+		}
+	}
+	handle {
+		import games_static
+	}
 }

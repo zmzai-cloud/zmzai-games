@@ -26,6 +26,8 @@ jobs:
       - name: Check and build
         run: |
           python3 -B ops/test_receive.py
+          npm ci --prefix inbox --ignore-scripts
+          npm --prefix inbox test
           npm run check
           npm run build
           tar -C dist -czf "$RUNNER_TEMP/games.tar.gz" .
@@ -52,3 +54,4 @@ jobs:
             -o ConnectTimeout=20 -o ConnectionAttempts=3 -o ServerAliveInterval=15 \
             games-deploy@149.88.84.189 "publish $GITHUB_SHA" < "$RUNNER_TEMP/games.tar.gz"
           curl -fsS --retry 3 --max-time 25 https://games.zmzai.cloud/ | cmp - dist/index.html
+          curl -fsS --retry 3 --max-time 25 https://games.zmzai.cloud/submit/ | cmp - dist/submit/index.html

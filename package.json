@@ -3,9 +3,11 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "check": "node --check public/app.js && node ops/check.mjs",
+    "check": "node --check public/app.js && node --check public/submit/submit.js && node ops/check.mjs",
     "dev": "npm run build && python3 -m http.server 3035 --bind 127.0.0.1 --directory dist",
     "deploy": "bash ops/deploy.sh",
-    "build": "node --check public/app.js && node ops/build.mjs"
+    "build": "node --check public/app.js && node ops/build.mjs",
+    "inbox": "node inbox/review.mjs",
+    "dev:inbox": "npm run build && node inbox/dev.mjs"
   }
 }

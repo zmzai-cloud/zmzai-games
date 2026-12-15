@@ -1,0 +1,14 @@
+{
+  "name": "zmzai-games-inbox",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test server.test.mjs"
+  },
+  "dependencies": {
+    "busboy": "1.6.0"
+  }
+}

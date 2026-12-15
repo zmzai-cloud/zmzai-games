@@ -1,0 +1,69 @@
+.bar{min-height:70px;padding:0;flex-wrap:nowrap;gap:8px}
+.back{font-size:14px;font-weight:650;white-space:nowrap}
+.back:hover{color:var(--red)}
+main.wrap{max-width:1024px;display:grid;align-items:start;grid-template-columns:34% minmax(0,1fr);gap:32px;padding-block:38px}
+.poster{isolation:isolate;overflow:hidden;position:relative;color:#fff9ec;border-radius:20px;background:radial-gradient(#ffffff15 .9px,transparent 1px) 0 0/6px 6px,#181817;padding:32px 30px 4px;box-shadow:0 4px 0 #070706}
+h1{font-size:clamp(38px,4.1vw,54px);margin:22px 0 12px}
+.poster p{font-size:16px;color:#ebe7da;line-height:1.7}
+.cartridge{display:block;width:100%;height:auto;max-height:240px;margin:6px 0 10px}
+.tips{font-size:14px;line-height:1.75;margin:26px 8px 0}
+.tips strong{font-size:16px}
+.tips p{margin:8px 0;color:#58564e}
+.tips a,.content a:not(.start){text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--red)}
+.tips a{display:inline-block;margin-top:6px;font-weight:650}
+form,#success{background:#fffefa;border:1px solid #dcd9cd;box-shadow:0 4px 0 #26221114;border-radius:20px;padding:clamp(20px,3vw,34px);display:grid;gap:20px;min-width:0}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+fieldset,legend{padding:0;border:0;margin:0;min-width:0}
+legend,label{display:block;font-size:15px;font-weight:700;min-width:0}
+input,textarea{display:block;width:100%;min-width:0;border:1px solid #d4d2c8;border-radius:10px;background:#fff;padding:11px 13px;margin-top:7px;font:400 15px/1.5 'PingFang SC','Microsoft YaHei',sans-serif;color:var(--ink)}
+input:focus-visible,textarea:focus-visible,.modes input:focus-visible+span,.upload:focus-within{outline:2px solid #2370bd;outline-offset:1px}
+textarea{min-height:90px;resize:vertical}
+input::placeholder,textarea::placeholder{color:#797971}
+small{font-size:13px;font-weight:400;color:#6a6860;white-space:normal}
+.modes{display:flex;margin:8px 0 12px;gap:8px}
+.modes label,.upload{position:relative;cursor:pointer}
+.modes input,.upload input{position:absolute;inset:0;opacity:0;margin:0;width:100%;height:100%;cursor:pointer}
+.modes span{display:block;border:1px solid #d9d6ca;font-size:14px;padding:7px 18px;border-radius:9px}
+.modes input:checked+span{color:#fff;background:var(--ink);border-color:var(--ink)}
+.upload{display:flex;flex-direction:column;align-items:center;gap:5px;border:1.5px dashed #bdb9aa;border-radius:12px;text-align:center;padding:18px 12px;background:#faf9f4}
+.upload svg{color:var(--red);width:26px;height:26px}
+.upload:hover,.upload.over{background:#fff7d6;border-color:#d08503}
+#filename{overflow-wrap:anywhere;max-width:100%}
+#link small{display:block;margin-top:7px}
+.rights{display:flex;font-size:14px;line-height:1.65;align-items:flex-start;font-weight:450;gap:10px;cursor:pointer}
+.rights input{margin:3px 0 0;accent-color:var(--ink);width:17px;height:17px;flex-shrink:0}
+.start{width:100%;justify-content:center;font-size:17px;height:48px}
+.start:disabled{opacity:.7}
+#error{color:#b42a18;font-size:14px}
+#success{text-align:center;justify-items:center;overflow-wrap:anywhere;padding-block:60px}
+#success:focus{outline:none}
+#receipt{user-select:all;padding:12px;background:var(--paper);max-width:100%;border-radius:10px}
+details{margin:24px 3px;font-size:14px;line-height:1.75;overflow-wrap:anywhere}
+summary{cursor:pointer;font-weight:650}
+summary code{color:#62605b;font-weight:400;margin-left:8px;font-size:12px}
+details p,details pre{margin:12px 0}
+pre{padding:16px;color:#fff9ea;background:#191917;border-radius:10px;overflow:auto;font-size:13px}
+@media(max-width:850px){
+ main.wrap{gap:20px;grid-template-columns:31% minmax(0,1fr)}
+ .poster{padding:24px 16px 4px}
+ .poster p{font-size:14px}
+ .pair{gap:12px}
+}
+@media(max-width:720px){
+ .bar{min-height:60px}
+ .back{font-size:13px}
+ main.wrap{display:block;padding-block:18px}
+ .poster{padding:19px 17px}
+ .poster p{display:none}
+ .eyebrow{position:static}
+ h1{font-size:clamp(29px,8.6vw,42px);margin:10px 0 2px}
+ .cartridge{position:absolute;width:38%;right:2%;top:50%;transform:translateY(-50%);margin:0;max-height:106px}
+ .tips{margin:18px 3px;line-height:1.55}
+ .tips strong,.tips p:first-of-type{display:none}
+ .tips p,.tips a{margin:0;font-size:13px}
+ .tips a{margin-top:6px}
+ form{padding:18px 15px;gap:16px}
+ .pair{grid-template-columns:1fr;gap:16px}
+ input,textarea{font-size:16px}
+ summary code{display:block;margin:4px 0 0 14px}
+}
