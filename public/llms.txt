@@ -1,0 +1,9 @@
+# ZMZAI Games
+
+> 网页游戏大厅。社区投稿成功后立即公开上架。
+
+## 发布游戏
+
+- [Agent 发布 Skill](https://games.zmzai.cloud/skill.md) — 发布 HTML、ZIP 或 HTTPS 试玩链接前请先阅读。
+- [投稿入口](https://games.zmzai.cloud/submit/#agent) — 复制 Agent 指令或手动发布。
+- [社区游戏列表](https://games.zmzai.cloud/api/games) — 查询已发布的作品和分享链接。

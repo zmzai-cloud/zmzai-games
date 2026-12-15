@@ -55,3 +55,4 @@ jobs:
             games-deploy@149.88.84.189 "publish $GITHUB_SHA" < "$RUNNER_TEMP/games.tar.gz"
           curl -fsS --retry 3 --max-time 25 https://games.zmzai.cloud/ | cmp - dist/index.html
           curl -fsS --retry 3 --max-time 25 https://games.zmzai.cloud/submit/ | cmp - dist/submit/index.html
+          curl -fsS --retry 3 --max-time 25 https://games.zmzai.cloud/skill.md | cmp - .agents/skills/zmzai-games-publish/SKILL.md

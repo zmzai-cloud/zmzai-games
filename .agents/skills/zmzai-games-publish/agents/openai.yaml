@@ -1,0 +1,4 @@
+interface:
+  display_name: "发布游戏到 ZMZAI Games"
+  short_description: "检查 HTML、ZIP 或试玩链接，发布到游戏大厅并验证分享地址"
+  default_prompt: "使用 $zmzai-games-publish 检查我的网页游戏，按我授权的署名发布到 ZMZAI Games 并返回试玩链接。"

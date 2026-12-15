@@ -7,6 +7,7 @@
   <title>提交游戏 · ZMZAI Games</title>
   <meta name="description" content="把你制作的网页游戏投给 ZMZAI Games。支持单文件 HTML、ZIP 游戏包和 HTTPS 链接，无需登录。">
   <link rel="icon" href="../assets/zmzai-logo.png">
+  <link rel="alternate" type="text/markdown" href="/skill.md" title="ZMZAI Games 发布 Skill">
   <link rel="stylesheet" href="../style.css">
   <link rel="stylesheet" href="./submit.css">
   <script type="module" src="./submit.js"></script>
@@ -45,7 +46,21 @@
         </div>
       </aside>
       <div class="content">
+        <section id="agent" aria-labelledby="agent-title">
+          <div class="agent-bar">
+            <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 5v5M4 16H2v6h2m24-6h2v6h-2M5 10h22v16H5z"/><path d="M11 16v3m10-3v3M14 22h4"/><circle cx="16" cy="4" r="2"/></svg>
+            <div><h2 id="agent-title">让 Agent 发布</h2><p>在游戏项目里，把指令发给你的 Agent。</p></div>
+            <button type="button" class="start" id="copy-prompt" aria-live="polite" hidden>复制指令</button>
+          </div>
+          <details id="instructions">
+            <summary>查看发布指令</summary>
+            <p id="prompt">请按 https://games.zmzai.cloud/skill.md 的说明检查我的网页游戏，按需打包并发布到 ZMZAI Games。缺少公开署名或发布授权时先问我。发布后核对大厅记录，把试玩链接和投稿编号发给我。</p>
+            <p>也可以附上 HTML、ZIP 或公开的 HTTPS 试玩链接。无需安装 Skill，投稿成功即公开。</p>
+            <a href="/skill.md">阅读 SKILL.md ↗</a>
+          </details>
+        </section>
         <form id="entry" method="post" enctype="multipart/form-data" action="/api/submissions">
+          <h2>手动发布</h2>
           <div class="pair">
             <label>游戏名称<input name="name" required maxlength="50" placeholder="你的游戏叫什么？"></label>
             <label>作者署名<input name="author" required maxlength="40" placeholder="昵称或团队名"></label>

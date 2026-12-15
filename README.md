@@ -4,9 +4,17 @@
 
 ## 社区投稿
 
-[提交游戏](https://games.zmzai.cloud/submit/) · [发布 API 与站长管理指引](inbox/README.md)
+[让 Agent 发布](https://games.zmzai.cloud/submit/#agent) · [手动提交游戏](https://games.zmzai.cloud/submit/) · [发布 API 与站长管理指引](inbox/README.md)
 
 无需登录，可以提交单个 HTML、ZIP 或 HTTPS 链接。提交成功后立即出现在大厅并获得分享链接。站长执行 `npm run inbox` 查看已发布作品，使用 `npm run inbox -- hide 编号` 下架。社区投稿独立保存，不写入 GitHub。
+
+### 让你的 Agent 发布游戏
+
+在游戏项目中打开能读网页、操作文件和发送 HTTP 请求的 Agent，粘贴下面的指令。也可以附上 HTML、ZIP 或公开的 HTTPS 试玩链接。
+
+> 请按 https://games.zmzai.cloud/skill.md 的说明检查我的网页游戏，按需打包并发布到 ZMZAI Games。缺少公开署名或发布授权时先问我。发布后核对大厅记录，把试玩链接和投稿编号发给我。
+
+无需安装。如需在 Codex 中反复使用，可以把 [zmzai-games-publish 目录](.agents/skills/zmzai-games-publish/) 放到自己游戏项目的 `.agents/skills/` 下，通过 `$zmzai-games-publish` 调用。构建时会把 [SKILL.md](.agents/skills/zmzai-games-publish/SKILL.md) 同步到网站的 [在线 Skill](https://games.zmzai.cloud/skill.md)。
 
 ## 本地运行
 

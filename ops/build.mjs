@@ -8,6 +8,7 @@ const root = fileURLToPath(new URL('..', import.meta.url))
 const output = join(root, 'dist')
 rmSync(output, { recursive: true, force: true })
 cpSync(join(root, 'public'), output, { recursive: true, preserveTimestamps: true })
+cpSync(join(root, '.agents/skills/zmzai-games-publish/SKILL.md'), join(output, 'skill.md'))
 
 // 仅针对这份离线 HTML。沿用原游戏选择加载时机的逻辑，其他游戏原样复制。
 const dir = join(output, 'play', 'childhood-heroes')

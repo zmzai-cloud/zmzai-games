@@ -5,6 +5,19 @@ const submit = $('#send')
 const drop = $('#drop')
 const error = $('#error')
 const maxSize = 32 * 1024 * 1024
+const copyPrompt = $('#copy-prompt')
+copyPrompt.hidden = false
+copyPrompt.onclick = async () => {
+  const prompt = $('#prompt')
+  try {
+    await navigator.clipboard.writeText(prompt.textContent)
+    copyPrompt.textContent = '已复制'
+  } catch {
+    $('#instructions').open = true
+    window.getSelection().selectAllChildren(prompt)
+    copyPrompt.textContent = '请手动复制'
+  }
+}
 
 function setMode() {
   const uploading = fields.method.value === 'file'
@@ -72,6 +85,7 @@ form.onsubmit = async event => {
     }
     form.reset()
     form.hidden = true
+    $('#agent').hidden = true
     $('#success').hidden = false
     $('#success').focus()
   } catch {
@@ -84,6 +98,10 @@ form.onsubmit = async event => {
   }
 }
 function openDocs() {
+  if (location.hash === '#agent' && !$('#agent').hidden) {
+    $('#instructions').open = true
+    $('#agent').scrollIntoView()
+  }
   if (location.hash === '#api') {
     $('#api').open = true
     $('#api').scrollIntoView()

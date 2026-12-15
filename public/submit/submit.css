@@ -44,6 +44,16 @@ summary{cursor:pointer;font-weight:650}
 summary code{color:#62605b;font-weight:400;margin-left:8px;font-size:12px}
 details p,details pre{margin:12px 0}
 pre{padding:16px;color:#fff9ea;background:#191917;border-radius:10px;overflow:auto;font-size:13px}
+#agent{background:#201f1c;color:#fff9ec;margin-bottom:22px;padding:20px 24px 16px;border-radius:18px;box-shadow:0 4px #080807;scroll-margin-top:18px}
+.agent-bar{display:grid;align-items:center;gap:14px;grid-template-columns:auto 1fr auto}
+.agent-bar svg{width:40px;height:40px;color:var(--gold);stroke-linejoin:miter;stroke-linecap:square}
+.agent-bar p,#instructions{font-size:14px;color:#ddd9cd}
+#agent h2,form h2{font-size:20px}
+#agent h2:before{display:none}
+#copy-prompt{height:40px;padding-inline:18px;font-size:15px;border-radius:10px}
+#instructions{margin:10px 0 0 54px}
+#instructions summary{color:var(--gold);width:fit-content}
+#prompt{background:#373631;color:#fff9ec;padding:12px 16px;border-radius:10px;user-select:all}
 @media(max-width:850px){
  main.wrap{gap:20px;grid-template-columns:31% minmax(0,1fr)}
  .poster{padding:24px 16px 4px}
@@ -63,6 +73,12 @@ pre{padding:16px;color:#fff9ea;background:#191917;border-radius:10px;overflow:au
  .tips strong,.tips p:first-of-type{display:none}
  .tips p,.tips a{margin:0;font-size:13px}
  .tips a{margin-top:6px}
+ #agent{padding:16px;margin-bottom:18px}
+ .agent-bar{gap:10px;grid-template-columns:auto 1fr}
+ .agent-bar svg{width:32px;height:32px}
+ .agent-bar p{font-size:13px}
+ #copy-prompt{grid-column:1/-1}
+ #instructions{margin:14px 0 0}
  form{padding:18px 15px;gap:16px}
  .pair{grid-template-columns:1fr;gap:16px}
  input,textarea{font-size:16px}

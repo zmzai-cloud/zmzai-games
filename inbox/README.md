@@ -1,6 +1,6 @@
 # ZMZAI Games 社区投稿
 
-[打开投稿页](https://games.zmzai.cloud/submit/) · [返回游戏大厅](https://games.zmzai.cloud/)
+[复制 Agent 发布指令](https://games.zmzai.cloud/submit/#agent) · [阅读发布 Skill](https://games.zmzai.cloud/skill.md) · [手动投稿](https://games.zmzai.cloud/submit/) · [返回游戏大厅](https://games.zmzai.cloud/)
 
 支持浏览器内可直接运行的静态网页游戏。无需登录。提交成功立即公开上架，无需审核、提交 Git 或重新部署。请勿提交密钥、隐私数据或没有发布授权的代码和素材。
 
