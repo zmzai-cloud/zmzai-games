@@ -1,112 +1,189 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600">
   <defs>
-    <radialGradient id="gb" cx="0" cy="1" r="0.95">
-      <stop offset="0" stop-color="#3ba7ff" stop-opacity=".38"/>
-      <stop offset="1" stop-color="#3ba7ff" stop-opacity="0"/>
-    </radialGradient>
-    <radialGradient id="gr" cx="1" cy="0" r="0.95">
-      <stop offset="0" stop-color="#ff5c4d" stop-opacity=".36"/>
-      <stop offset="1" stop-color="#ff5c4d" stop-opacity="0"/>
-    </radialGradient>
-    <linearGradient id="title" x1="0" x2="1">
-      <stop offset="0" stop-color="#ffffff"/>
-      <stop offset=".58" stop-color="#ffd166"/>
-      <stop offset="1" stop-color="#ff8a5c"/>
+    <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2f312c"/>
+      <stop offset=".55" stop-color="#232520"/>
+      <stop offset="1" stop-color="#151714"/>
     </linearGradient>
-    <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#070b14" stop-opacity="0"/>
-      <stop offset="1" stop-color="#070b14" stop-opacity=".96"/>
+    <radialGradient id="lamp" cx=".84" cy=".16" r=".62">
+      <stop offset="0" stop-color="#ffc477" stop-opacity=".72"/>
+      <stop offset=".35" stop-color="#c98a4a" stop-opacity=".28"/>
+      <stop offset="1" stop-color="#c98a4a" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2b2d28"/>
+      <stop offset="1" stop-color="#111310"/>
     </linearGradient>
+    <linearGradient id="title" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#f1ead9"/>
+      <stop offset=".6" stop-color="#d9b66f"/>
+      <stop offset="1" stop-color="#a67b45"/>
+    </linearGradient>
+    <linearGradient id="shade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset=".45" stop-color="#080a08" stop-opacity="0"/>
+      <stop offset="1" stop-color="#080a08" stop-opacity=".96"/>
+    </linearGradient>
+    <pattern id="camoBlue" width="46" height="46" patternUnits="userSpaceOnUse">
+      <rect width="46" height="46" fill="#4f5444"/>
+      <path d="M4 8c8-7 20-4 18 5s-14 9-19 4S-1 12 4 8Z" fill="#363c31"/>
+      <path d="M26 22c10-8 20-2 17 7s-17 7-21 2S20 27 26 22Z" fill="#6b6651"/>
+      <path d="M6 34c9-5 17 0 14 6s-15 5-18 1S2 37 6 34Z" fill="#2d3229"/>
+      <path d="M34 4c6-3 12 1 10 6s-10 4-12 1S31 5 34 4Z" fill="#7a725b"/>
+    </pattern>
+    <pattern id="camoRed" width="46" height="46" patternUnits="userSpaceOnUse">
+      <rect width="46" height="46" fill="#87775a"/>
+      <path d="M4 8c8-7 20-4 18 5s-14 9-19 4S-1 12 4 8Z" fill="#6b5d46"/>
+      <path d="M26 22c10-8 20-2 17 7s-17 7-21 2S20 27 26 22Z" fill="#a3916f"/>
+      <path d="M6 34c9-5 17 0 14 6s-15 5-18 1S2 37 6 34Z" fill="#4f4637"/>
+      <path d="M34 4c6-3 12 1 10 6s-10 4-12 1S31 5 34 4Z" fill="#b3a17d"/>
+    </pattern>
+    <pattern id="camoGreen" width="46" height="46" patternUnits="userSpaceOnUse">
+      <rect width="46" height="46" fill="#4c5342"/>
+      <path d="M6 10c9-6 20-2 18 6s-15 8-20 3S1 14 6 10Z" fill="#343b2f"/>
+      <path d="M28 24c9-6 18-1 15 7s-16 6-20 1S22 29 28 24Z" fill="#69664e"/>
+      <path d="M4 34c8-4 16 1 13 6s-14 4-16 0S0 37 4 34Z" fill="#2b3026"/>
+    </pattern>
+    <filter id="grain" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="7" result="n"/>
+      <feColorMatrix in="n" type="saturate" values="0" result="g"/>
+      <feComponentTransfer in="g"><feFuncA type="linear" slope=".16"/></feComponentTransfer>
+    </filter>
+    <filter id="soft" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="7"/>
+    </filter>
   </defs>
-  <rect width="600" height="600" fill="#080d18"/>
-  <rect width="600" height="600" fill="url(#gb)"/>
-  <rect width="600" height="600" fill="url(#gr)"/>
-  <g stroke="#ffffff" stroke-opacity=".055" stroke-width="1.5">
-    <path d="M60 0V600M120 0V600M180 0V600M240 0V600M300 0V600M360 0V600M420 0V600M480 0V600M540 0V600"/>
-    <path d="M0 60H600M0 120H600M0 180H600M0 240H600M0 300H600M0 360H600M0 420H600M0 480H600M0 540H600"/>
+
+  <!-- 背景：夜色中的混凝土地下通道 / 巷口 -->
+  <rect width="600" height="600" fill="url(#wall)"/>
+  <g opacity=".5">
+    <path d="M0 120h600M0 230h600M0 340h600" stroke="#161814" stroke-width="2"/>
+    <path d="M120 0v420M300 0v420M470 0v420" stroke="#161814" stroke-width="2"/>
+    <rect x="70" y="58" width="150" height="118" fill="#1a1d19" stroke="#3b3e37" stroke-width="5"/>
+    <rect x="78" y="66" width="134" height="102" fill="#242a29"/>
+    <path d="M145 66v102M78 117h134" stroke="#151814" stroke-width="4"/>
+    <rect x="292" y="50" width="210" height="150" fill="#181b17" stroke="#363a33" stroke-width="6"/>
+    <rect x="304" y="62" width="186" height="70" fill="#c89a5d" opacity=".55"/>
+    <path d="M304 132h186M397 62v70" stroke="#23231e" stroke-width="4"/>
+    <path d="M56 420c20-50 10-130 40-180m30 0c22 60 8 130 32 180m300-180c-18 55-6 125-24 180m64-180c16 60 8 120 28 180" fill="none" stroke="#0c0e0c" stroke-width="3" opacity=".7"/>
+  </g>
+  <rect width="600" height="600" fill="url(#lamp)"/>
+  <!-- 暖色灯与光晕 -->
+  <circle cx="500" cy="98" r="22" fill="#ffd49a" opacity=".85" filter="url(#soft)"/>
+  <circle cx="500" cy="98" r="8" fill="#fff1d6"/>
+  <path d="M500 0v90" stroke="#343731" stroke-width="6"/>
+  <path d="M470 96h60" stroke="#3d4039" stroke-width="6" stroke-linecap="round"/>
+
+  <!-- 地面 -->
+  <rect y="392" width="600" height="208" fill="url(#floor)"/>
+  <path d="M0 392h600" stroke="#5a5d52" stroke-width="4"/>
+  <path d="M60 486h480M0 540h600" stroke="#1a1c18" stroke-width="2" opacity=".8"/>
+  <!-- 地面弹壳与尘迹 -->
+  <g fill="#c7ab72" opacity=".55">
+    <rect x="80" y="520" width="9" height="3" rx="1" transform="rotate(-15 80 520)"/>
+    <rect x="330" y="556" width="9" height="3" rx="1" transform="rotate(24 330 556)"/>
+    <rect x="470" y="500" width="9" height="3" rx="1" transform="rotate(-8 470 500)"/>
   </g>
 
-  <!-- 街区 -->
-  <rect x="-40" y="-40" width="270" height="150" rx="4" fill="#14203a" stroke="#304a7c" stroke-width="3"/>
-  <rect x="-20" y="-20" width="220" height="105" rx="3" fill="none" stroke="#42639f" stroke-opacity=".28" stroke-width="2"/>
-  <rect x="390" y="-40" width="270" height="160" rx="4" fill="#14203a" stroke="#304a7c" stroke-width="3"/>
-  <rect x="412" y="-20" width="222" height="115" rx="3" fill="none" stroke="#42639f" stroke-opacity=".28" stroke-width="2"/>
-  <rect x="472" y="150" width="62" height="62" rx="4" fill="#1b2944" stroke="#425c8c" stroke-width="2.5"/>
-  <path d="M484 162l38 38m0-38l-38 38" stroke="#6e90cc" stroke-opacity=".32" stroke-width="2"/>
-  <rect x="76" y="396" width="64" height="64" rx="4" fill="#1b2944" stroke="#425c8c" stroke-width="2.5"/>
-  <path d="M88 408l40 40m0-40l-40 40" stroke="#6e90cc" stroke-opacity=".32" stroke-width="2"/>
-
-  <text x="300" y="238" text-anchor="middle" font-family="Impact, 'Arial Black', system-ui, sans-serif" font-size="176" font-weight="900" font-style="italic" fill="#ffffff" fill-opacity=".055" letter-spacing="-6">5V5</text>
-
-  <!-- 弹道 -->
-  <g stroke-linecap="round">
-    <line x1="250" y1="372" x2="330" y2="348" stroke="#ffe08a" stroke-width="4"/>
-    <line x1="330" y1="348" x2="410" y2="324" stroke="#ffe08a" stroke-width="4" opacity=".55"/>
-    <line x1="374" y1="248" x2="330" y2="264" stroke="#ffb08a" stroke-width="4"/>
-    <line x1="330" y1="264" x2="288" y2="280" stroke="#ffb08a" stroke-width="4" opacity=".55"/>
-    <line x1="244" y1="320" x2="292" y2="306" stroke="#8fd8ff" stroke-width="3" opacity=".8"/>
-    <line x1="412" y1="330" x2="368" y2="344" stroke="#ffb08a" stroke-width="3" opacity=".8"/>
-    <circle cx="410" cy="324" r="4" fill="#fff6d6"/>
-    <circle cx="288" cy="280" r="4" fill="#fff6d6"/>
+  <!-- 背景木箱 -->
+  <g>
+    <rect x="366" y="360" width="128" height="92" fill="#4a4c38" stroke="#26281f" stroke-width="4"/>
+    <path d="M366 384h128M366 424h128M410 360v92M452 360v92" stroke="#2c2e23" stroke-width="4"/>
+    <text x="382" y="412" font-family="monospace" font-weight="700" font-size="13" fill="#c8bfa0" opacity=".55">5.56 MM</text>
   </g>
 
-  <!-- 蓝队 -->
-  <g transform="translate(142 392)">
-    <ellipse cx="4" cy="11" rx="48" ry="27" fill="#000" opacity=".4"/>
-    <g transform="rotate(-17)">
-      <rect x="22" y="-9" width="82" height="18" rx="7" fill="#08101c"/>
-      <rect x="66" y="-5" width="42" height="10" rx="4" fill="#7b8cad"/>
-      <circle cx="110" cy="0" r="12" fill="#fff1a8"/>
-      <circle cx="110" cy="0" r="24" fill="#ffd166" opacity=".24"/>
+  <!-- 蓝队士兵（左侧） -->
+  <g transform="translate(120 300) scale(1.35)">
+    <ellipse cx="10" cy="150" rx="62" ry="18" fill="#000" opacity=".45"/>
+    <!-- 腿 -->
+    <path d="M-26 76h24l4 42-4 30h-22l-2-34Z" fill="url(#camoBlue)"/>
+    <path d="M2 76h24l10 62-6 12h-24l-4-36Z" fill="url(#camoBlue)"/>
+    <rect x="-30" y="142" width="34" height="16" rx="5" fill="#20211d"/>
+    <rect x="4" y="142" width="38" height="16" rx="5" fill="#20211d"/>
+    <rect x="-8" y="104" width="18" height="16" rx="4" fill="#262720"/>
+    <rect x="18" y="104" width="18" height="16" rx="4" fill="#262720"/>
+    <!-- 躯干与战术背心 -->
+    <path d="M-32 14h58l8 66H-38Z" fill="url(#camoBlue)"/>
+    <path d="M-24 18h46l6 50h-58Z" fill="#3d4235"/>
+    <rect x="-16" y="34" width="14" height="24" rx="3" fill="#2b2f27"/>
+    <rect x="0" y="34" width="14" height="24" rx="3" fill="#2b2f27"/>
+    <rect x="-8" y="4" width="20" height="18" rx="4" fill="#2a2d26"/>
+    <rect x="14" y="12" width="42" height="16" rx="5" fill="#2c2e27"/>
+    <!-- 左臂与枪 -->
+    <path d="M-32 22l-20 34 12 10 20-28Z" fill="url(#camoBlue)"/>
+    <path d="M16 26l32 10 10 22-12 8-36-18Z" fill="url(#camoBlue)"/>
+    <!-- 步枪 -->
+    <g transform="translate(22 66) rotate(-6)">
+      <rect x="0" y="-5" width="100" height="12" rx="2" fill="#23262a"/>
+      <rect x="76" y="-3" width="46" height="7" rx="2" fill="#1c1f22"/>
+      <rect x="112" y="-5" width="18" height="11" rx="2" fill="#141619"/>
+      <path d="M32 7l10 30h12l-4-30Z" fill="#202327"/>
+      <rect x="-28" y="-4" width="34" height="14" rx="3" fill="#2b2d29"/>
+      <rect x="14" y="-12" width="32" height="7" rx="2" fill="#181b1e"/>
+      <circle cx="102" cy="-2" r="3" fill="#ffd08a"/>
     </g>
-    <circle r="45" fill="#0f3a66"/>
-    <circle r="38" fill="#3ba7ff"/>
-    <circle cx="-12" cy="-13" r="19" fill="#ffffff" opacity=".14"/>
-    <circle r="40" fill="none" stroke="#ffffff" stroke-width="5"/>
-  </g>
-  <g transform="translate(228 300)">
-    <ellipse cx="4" cy="10" rx="42" ry="24" fill="#000" opacity=".4"/>
-    <g transform="rotate(-8)">
-      <rect x="20" y="-8" width="72" height="16" rx="6" fill="#08101c"/>
-      <rect x="60" y="-4" width="36" height="9" rx="4" fill="#7b8cad"/>
-      <circle cx="96" cy="0" r="11" fill="#fff1a8"/>
-      <circle cx="96" cy="0" r="21" fill="#ffd166" opacity=".22"/>
-    </g>
-    <circle r="40" fill="#0f3a66"/>
-    <circle r="34" fill="#2f8fe0"/>
-    <circle cx="-10" cy="-11" r="17" fill="#ffffff" opacity=".14"/>
+    <!-- 头盔与面部 -->
+    <circle cx="-2" cy="2" r="21" fill="#7d5f4b"/>
+    <path d="M-28 4c0-20 12-30 26-30S24-16 24 4c-16-8-36-8-52 0Z" fill="url(#camoBlue)"/>
+    <path d="M-24 4c14-5 30-5 44 0" stroke="#4a6e99" stroke-width="5" fill="none"/>
+    <rect x="-18" y="0" width="36" height="10" rx="3" fill="#181a17"/>
+    <rect x="-12" y="2" width="24" height="5" rx="2" fill="#2c3b44"/>
+    <rect x="18" y="20" width="8" height="18" rx="3" fill="#3f6d9c"/>
   </g>
 
-  <!-- 红队 -->
-  <g transform="translate(462 236)">
-    <ellipse cx="-4" cy="11" rx="48" ry="27" fill="#000" opacity=".4"/>
-    <g transform="rotate(162)">
-      <rect x="22" y="-9" width="82" height="18" rx="7" fill="#08101c"/>
-      <rect x="66" y="-5" width="42" height="10" rx="4" fill="#a98285"/>
+  <!-- 红队士兵（右侧，面向左） -->
+  <g transform="translate(466 274) scale(-1.2 1.2)">
+    <ellipse cx="10" cy="150" rx="62" ry="18" fill="#000" opacity=".45"/>
+    <path d="M-26 76h24l4 42-4 30h-22l-2-34Z" fill="url(#camoRed)"/>
+    <path d="M2 76h24l10 62-6 12h-24l-4-36Z" fill="url(#camoRed)"/>
+    <rect x="-30" y="142" width="34" height="16" rx="5" fill="#20211d"/>
+    <rect x="4" y="142" width="38" height="16" rx="5" fill="#20211d"/>
+    <rect x="-8" y="104" width="18" height="16" rx="4" fill="#262720"/>
+    <rect x="18" y="104" width="18" height="16" rx="4" fill="#262720"/>
+    <path d="M-32 14h58l8 66H-38Z" fill="url(#camoRed)"/>
+    <path d="M-24 18h46l6 50h-58Z" fill="#4a4031"/>
+    <rect x="-16" y="34" width="14" height="24" rx="3" fill="#332e25"/>
+    <rect x="0" y="34" width="14" height="24" rx="3" fill="#332e25"/>
+    <rect x="-8" y="4" width="20" height="18" rx="4" fill="#2a2d26"/>
+    <rect x="14" y="12" width="42" height="16" rx="5" fill="#302b24"/>
+    <path d="M-32 22l-20 34 12 10 20-28Z" fill="url(#camoRed)"/>
+    <path d="M16 26l32 10 10 22-12 8-36-18Z" fill="url(#camoRed)"/>
+    <g transform="translate(22 66) rotate(-6)">
+      <rect x="0" y="-5" width="100" height="12" rx="2" fill="#23262a"/>
+      <rect x="76" y="-3" width="46" height="7" rx="2" fill="#1c1f22"/>
+      <rect x="112" y="-5" width="18" height="11" rx="2" fill="#141619"/>
+      <path d="M32 7l10 30h12l-4-30Z" fill="#202327"/>
+      <rect x="-28" y="-4" width="34" height="14" rx="3" fill="#2b2d29"/>
+      <rect x="14" y="-12" width="32" height="7" rx="2" fill="#181b1e"/>
+      <circle cx="102" cy="-2" r="3" fill="#ffd08a"/>
     </g>
-    <circle r="45" fill="#5c1b17"/>
-    <circle r="38" fill="#ff5a4a"/>
-    <circle cx="-12" cy="-13" r="19" fill="#ffffff" opacity=".14"/>
-  </g>
-  <g transform="translate(400 360)">
-    <ellipse cx="-4" cy="10" rx="42" ry="24" fill="#000" opacity=".4"/>
-    <g transform="rotate(176)">
-      <rect x="20" y="-8" width="72" height="16" rx="6" fill="#08101c"/>
-      <rect x="60" y="-4" width="36" height="9" rx="4" fill="#a98285"/>
-    </g>
-    <circle r="40" fill="#5c1b17"/>
-    <circle r="34" fill="#ff6b5c"/>
-    <circle cx="-10" cy="-11" r="17" fill="#ffffff" opacity=".14"/>
+    <circle cx="-2" cy="2" r="21" fill="#7d5f4b"/>
+    <path d="M-28 4c0-20 12-30 26-30S24-16 24 4c-16-8-36-8-52 0Z" fill="url(#camoRed)"/>
+    <path d="M-24 4c14-5 30-5 44 0" stroke="#a85645" stroke-width="5" fill="none"/>
+    <rect x="-18" y="0" width="36" height="10" rx="3" fill="#181a17"/>
+    <rect x="-12" y="2" width="24" height="5" rx="2" fill="#2c3b44"/>
+    <rect x="18" y="20" width="8" height="18" rx="3" fill="#a55443"/>
   </g>
 
-  <!-- 准星 -->
-  <g transform="translate(310 312)" fill="none" stroke="#ffffff" stroke-linecap="round">
-    <circle r="38" stroke-width="2.5" opacity=".8"/>
-    <path d="M-58 0H-24M24 0H58M0-58V-24M0 24V58" stroke-width="2.5" opacity=".8"/>
-    <circle r="4" fill="#ffd166" stroke="none"/>
+  <!-- 掩体前的沙袋 -->
+  <g>
+    <ellipse cx="300" cy="404" rx="34" ry="15" fill="#6f6a54"/>
+    <ellipse cx="344" cy="408" rx="34" ry="15" fill="#665f4b"/>
+    <ellipse cx="262" cy="410" rx="30" ry="14" fill="#766f58"/>
+    <ellipse cx="300" cy="402" rx="20" ry="8" fill="#857d64" opacity=".5"/>
   </g>
 
-  <rect x="0" y="360" width="600" height="240" fill="url(#fade)"/>
-  <text x="300" y="462" text-anchor="middle" font-family="'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="19" font-weight="700" fill="#ffd166" letter-spacing="9">5V5 · 街区枪战</text>
-  <text x="300" y="550" text-anchor="middle" font-family="'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="88" font-weight="900" fill="url(#title)" letter-spacing="4">巷战小队</text>
+  <!-- 枪口火光与曳光 -->
+  <g filter="url(#soft)" opacity=".85">
+    <path d="M190 380L350 320" stroke="#ffc36b" stroke-width="5" stroke-linecap="round"/>
+    <path d="M350 320L390 306" stroke="#ffdf9e" stroke-width="2" stroke-linecap="round"/>
+    <circle cx="194" cy="378" r="16" fill="#ffb24d" opacity=".7"/>
+  </g>
+  <circle cx="194" cy="378" r="5" fill="#fff3d0"/>
+
+  <!-- 底部压暗与标题 -->
+  <rect x="0" y="330" width="600" height="270" fill="url(#shade)"/>
+  <rect x="0" y="0" width="600" height="600" filter="url(#grain)" opacity=".6"/>
+  <text x="52" y="496" font-family="'PingFang SC','Microsoft YaHei',system-ui,sans-serif" font-size="18" font-weight="700" fill="#d9b66f" letter-spacing="8">5V5 · 写实军事枪战</text>
+  <text x="48" y="572" font-family="'PingFang SC','Microsoft YaHei',system-ui,sans-serif" font-size="92" font-weight="900" fill="url(#title)" letter-spacing="2">巷战小队</text>
+  <path d="M52 452h54" stroke="#b89155" stroke-width="4"/>
 </svg>

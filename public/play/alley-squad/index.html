@@ -3,23 +3,23 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#070b14">
+  <meta name="theme-color" content="#0c0f10">
   <link rel="icon" href="data:,">
   <title>巷战小队 · ZMZAI Games</title>
   <style>
-    :root { color-scheme: dark; --blue: #3ba7ff; --red: #ff5c4d; --gold: #ffd166; }
+    :root { color-scheme: dark; --blue: #7fa9d4; --red: #d5715f; --gold: #d9b66f; }
     * { box-sizing: border-box; }
     [hidden] { display: none !important; }
-    html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #070b14; }
+    html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #0c0f10; }
     body {
       font-family: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
-      color: #e8eefc;
+      color: #e7e2d6;
       -webkit-tap-highlight-color: transparent;
       user-select: none;
       -webkit-user-select: none;
     }
     button { font: inherit; color: inherit; }
-    #app { position: fixed; inset: 0; overflow: hidden; background: #070b14; }
+    #app { position: fixed; inset: 0; overflow: hidden; background: #0c0f10; }
     #game { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: none; }
     #fx { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; z-index: 1; }
 
@@ -28,7 +28,7 @@
     .scoreboard {
       position: absolute; top: calc(8px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%);
       display: flex; align-items: center; gap: 14px; padding: 7px 16px; border-radius: 999px;
-      background: rgba(8, 13, 24, .82); border: 1px solid rgba(255, 255, 255, .12);
+      background: rgba(13, 16, 14, .86); border: 1px solid rgba(214, 205, 178, .16);
       backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
       font-size: 14px; font-weight: 700; white-space: nowrap;
     }
@@ -37,26 +37,26 @@
     .scoreboard .blue { color: var(--blue); }
     .scoreboard .red { color: var(--red); }
     .scoreboard b { color: #fff; font-size: 18px; font-variant-numeric: tabular-nums; }
-    .scoreboard .target { color: #93a4c4; font-size: 12px; font-variant-numeric: tabular-nums; min-width: 42px; text-align: center; }
+    .scoreboard .target { color: #a5a394; font-size: 12px; font-variant-numeric: tabular-nums; min-width: 42px; text-align: center; }
     .status {
       position: absolute; top: calc(14px + env(safe-area-inset-top)); left: calc(14px + env(safe-area-inset-left));
       width: 190px; padding: 10px 12px; border-radius: 12px;
-      background: rgba(8, 13, 24, .78); border: 1px solid rgba(255, 255, 255, .10);
+      background: rgba(13, 16, 14, .82); border: 1px solid rgba(214, 205, 178, .14);
       backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
     }
-    .health { height: 8px; background: #1a2338; border-radius: 999px; overflow: hidden; }
-    #healthFill { height: 100%; width: 100%; background: linear-gradient(90deg, #32d583, #a3e635); border-radius: inherit; transition: width .1s linear; }
-    #healthFill.low { background: linear-gradient(90deg, #ff5a4a, #ff9f43); }
-    .status-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-top: 7px; font-size: 12px; color: #a9b8d6; }
-    #healthText { color: #e8eefc; font-weight: 700; font-variant-numeric: tabular-nums; }
-    #weaponName { font-weight: 600; color: #dfe8fa; }
-    #ammo { font-variant-numeric: tabular-nums; color: #ffd166; }
-    #reloadBar { height: 3px; margin-top: 6px; background: #1a2338; border-radius: 2px; overflow: hidden; }
-    #reloadBar span { display: block; height: 100%; width: 0; background: #ffd166; }
+    .health { height: 8px; background: #232720; border-radius: 999px; overflow: hidden; }
+    #healthFill { height: 100%; width: 100%; background: linear-gradient(90deg, #7f9a5a, #c7b276); border-radius: inherit; transition: width .1s linear; }
+    #healthFill.low { background: linear-gradient(90deg, #b54737, #d08f4b); }
+    .status-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-top: 7px; font-size: 12px; color: #b5b6a8; }
+    #healthText { color: #f1eee4; font-weight: 700; font-variant-numeric: tabular-nums; }
+    #weaponName { font-weight: 600; color: #d8d5c6; }
+    #ammo { font-variant-numeric: tabular-nums; color: var(--gold); }
+    #reloadBar { height: 3px; margin-top: 6px; background: #232720; border-radius: 2px; overflow: hidden; }
+    #reloadBar span { display: block; height: 100%; width: 0; background: var(--gold); }
     .minimap-wrap {
       position: absolute; top: calc(56px + env(safe-area-inset-top)); right: calc(10px + env(safe-area-inset-right));
       width: clamp(96px, 16vw, 168px); aspect-ratio: 450 / 290; border-radius: 10px; overflow: hidden;
-      border: 1px solid rgba(255, 255, 255, .12); background: rgba(8, 13, 24, .78);
+      border: 1px solid rgba(214, 205, 178, .16); background: rgba(13, 16, 14, .84);
       backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
     }
     #minimap { width: 100%; height: 100%; display: block; }
@@ -65,15 +65,15 @@
       width: 210px; margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; align-items: flex-end;
     }
     #killfeed li {
-      font-size: 12px; padding: 3px 8px; border-radius: 6px; background: rgba(8, 13, 24, .72);
-      color: #b8c6e2; white-space: nowrap; border: 1px solid rgba(255, 255, 255, .06);
+      font-size: 12px; padding: 3px 8px; border-radius: 6px; background: rgba(13, 16, 14, .78);
+      color: #c2bfb1; white-space: nowrap; border: 1px solid rgba(214, 205, 178, .09);
     }
     #killfeed .b { color: var(--blue); font-weight: 700; }
     #killfeed .r { color: var(--red); font-weight: 700; }
     #respawn {
       position: absolute; left: 50%; top: 38%; transform: translate(-50%, -50%);
-      padding: 10px 18px; border-radius: 12px; background: rgba(8, 13, 24, .84);
-      border: 1px solid rgba(255, 255, 255, .14); font-weight: 700; font-size: 15px;
+      padding: 10px 18px; border-radius: 12px; background: rgba(13, 16, 14, .88);
+      border: 1px solid rgba(214, 205, 178, .16); font-weight: 700; font-size: 15px;
       letter-spacing: .04em; white-space: nowrap;
     }
 
@@ -84,10 +84,10 @@
     }
     #util button {
       width: 36px; height: 36px; padding: 0; display: grid; place-items: center; border-radius: 50%;
-      border: 1px solid rgba(255, 255, 255, .14); background: rgba(8, 13, 24, .8); color: #e8eefc;
+      border: 1px solid rgba(214, 205, 178, .16); background: rgba(13, 16, 14, .84); color: #e7e2d6;
       cursor: pointer; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
     }
-    #util button:hover { background: rgba(33, 47, 78, .92); }
+    #util button:hover { background: rgba(56, 58, 44, .92); }
     #util button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
     #util svg { width: 18px; height: 18px; display: block; }
     #soundBtn .slash { display: none; }
@@ -104,51 +104,52 @@
     .overlay {
       position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 18px;
       overflow-y: auto; -webkit-overflow-scrolling: touch;
-      background: radial-gradient(1200px 800px at 50% 20%, rgba(24, 38, 70, .72), rgba(5, 8, 15, .93) 70%);
+      background: radial-gradient(1200px 800px at 50% 20%, rgba(38, 40, 34, .72), rgba(8, 10, 9, .94) 70%);
     }
-    .overlay.dim { background: rgba(4, 7, 14, .74); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); }
+    .overlay.dim { background: rgba(7, 9, 8, .76); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); }
     .panel {
       width: min(720px, 94vw); max-height: calc(100svh - 36px); overflow-y: auto;
       padding: clamp(18px, 3vw, 30px); border-radius: 20px;
-      background: linear-gradient(180deg, rgba(20, 30, 52, .97), rgba(10, 16, 29, .97));
-      border: 1px solid rgba(255, 255, 255, .12); box-shadow: 0 24px 80px rgba(0, 0, 0, .5);
+      background: linear-gradient(180deg, rgba(32, 35, 29, .97), rgba(14, 16, 13, .97));
+      border: 1px solid rgba(214, 205, 178, .16); box-shadow: 0 24px 80px rgba(0, 0, 0, .5);
     }
     .panel.small { width: min(440px, 92vw); text-align: center; }
     .eyebrow { font-size: 12px; letter-spacing: .22em; color: var(--gold); font-weight: 700; margin-bottom: 8px; }
     h1 {
       margin: 0 0 8px; font-size: clamp(34px, 7vw, 56px); letter-spacing: .06em; line-height: 1.05; font-weight: 900;
-      background: linear-gradient(90deg, #fff, #ffd166 62%, #ff8a5c);
+      background: linear-gradient(90deg, #f1eee4, #d9b66f 62%, #a37a4c);
       -webkit-background-clip: text; background-clip: text; color: transparent;
     }
-    .lead { margin: 0 0 14px; color: #b7c6e2; line-height: 1.6; font-size: 14px; }
-    .career { display: inline-block; margin-bottom: 14px; padding: 5px 10px; border-radius: 8px; background: rgba(255, 255, 255, .06); font-size: 12px; color: #c7d4ee; }
+    .lead { margin: 0 0 14px; color: #c4c2b4; line-height: 1.6; font-size: 14px; }
+    .career { display: inline-block; margin-bottom: 14px; padding: 5px 10px; border-radius: 8px; background: rgba(214, 205, 178, .08); font-size: 12px; color: #d1cec0; }
     .group { margin: 12px 0; }
-    .group-label { font-size: 12px; color: #94a7ca; margin-bottom: 6px; font-weight: 600; }
+    .group-label { font-size: 12px; color: #a8a695; margin-bottom: 6px; font-weight: 600; }
     .choices { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
     .choices.narrow { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 300px; }
     .choices button {
-      min-height: 52px; padding: 8px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, .12);
-      background: rgba(255, 255, 255, .035); color: #cfdcf5; cursor: pointer; text-align: left; line-height: 1.3;
+      min-height: 52px; padding: 8px; border-radius: 12px; border: 1px solid rgba(214, 205, 178, .14);
+      background: rgba(214, 205, 178, .05); color: #d8d5c6; cursor: pointer; text-align: left; line-height: 1.3;
       transition: background .15s, border-color .15s;
     }
-    .choices button b { display: block; font-size: 14px; color: #fff; }
-    .choices button span { display: block; font-size: 11px; color: #8fa2c4; margin-top: 2px; }
-    .choices button:hover { background: rgba(255, 255, 255, .07); }
+    .choices button b { display: block; font-size: 14px; color: #f1eee4; }
+    .choices button span { display: block; font-size: 11px; color: #9f9d8e; margin-top: 2px; }
+    .choices button:hover { background: rgba(214, 205, 178, .09); }
     .choices button[aria-pressed="true"] {
-      border-color: var(--gold); background: rgba(255, 209, 102, .12);
-      box-shadow: inset 0 0 0 1px rgba(255, 209, 102, .35);
+      border-color: var(--gold); background: rgba(217, 182, 111, .12);
+      box-shadow: inset 0 0 0 1px rgba(217, 182, 111, .35);
     }
     .choices.narrow button { text-align: center; min-height: 42px; padding: 8px 6px; font-weight: 600; }
+    .weapon-info { margin: 8px 0 0; min-height: 18px; font-size: 12px; color: #b7b3a2; font-variant-numeric: tabular-nums; }
     .help {
-      margin: 14px 0 4px; padding: 10px 12px; border-radius: 12px; background: rgba(255, 255, 255, .04);
-      color: #b7c6e2; font-size: 12px; line-height: 1.7;
+      margin: 14px 0 4px; padding: 10px 12px; border-radius: 12px; background: rgba(214, 205, 178, .06);
+      color: #c4c2b4; font-size: 12px; line-height: 1.7;
     }
     .help p { margin: 0; }
-    .help b { color: #fff; margin-right: 4px; }
-    .storage-note { font-size: 12px; color: #ff9f9f; margin: 8px 0 0; }
+    .help b { color: #f1eee4; margin-right: 4px; }
+    .storage-note { font-size: 12px; color: #e0a38f; margin: 8px 0 0; }
     .start-bar {
       position: sticky; bottom: 0; z-index: 2; margin-top: 10px; padding-top: 10px;
-      background: linear-gradient(180deg, rgba(10, 16, 29, 0), rgba(10, 16, 29, .97) 30%);
+      background: linear-gradient(180deg, rgba(14, 16, 13, 0), rgba(14, 16, 13, .97) 30%);
     }
     .start-bar .storage-note { margin: 0 0 8px; }
     .start-bar button.primary { margin-top: 0; }
@@ -156,27 +157,27 @@
       width: 100%; min-height: 48px; margin-top: 12px; padding: 12px 26px; border-radius: 13px; border: 0;
       background: var(--gold); color: #1a1303; font-weight: 800; font-size: 16px; cursor: pointer;
     }
-    button.primary:hover { background: #ffe08c; }
+    button.primary:hover { background: #e6c88a; }
     button.primary:focus-visible, .choices button:focus-visible, .overlay button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
     .actions { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
     .actions button {
-      min-height: 44px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, .14);
-      background: rgba(255, 255, 255, .05); color: #dfe8fa; cursor: pointer; font-weight: 600;
+      min-height: 44px; border-radius: 12px; border: 1px solid rgba(214, 205, 178, .16);
+      background: rgba(214, 205, 178, .06); color: #e0dccd; cursor: pointer; font-weight: 600;
     }
-    .actions button:hover { background: rgba(255, 255, 255, .1); }
+    .actions button:hover { background: rgba(214, 205, 178, .1); }
     .actions button.primary { margin: 0; }
     .panel h2 { margin: 0 0 8px; font-size: clamp(26px, 6vw, 38px); letter-spacing: .05em; }
-    .muted { color: #9fb0d0; font-size: 13px; line-height: 1.6; margin: 0; }
+    .muted { color: #a8a696; font-size: 13px; line-height: 1.6; margin: 0; }
     .result-score {
       display: flex; justify-content: center; align-items: baseline; gap: 15px; margin: 10px 0;
       font-size: 46px; font-weight: 800; font-variant-numeric: tabular-nums;
     }
     .result-score .blue { color: var(--blue); }
     .result-score .red { color: var(--red); }
-    .result-score em { color: #61708f; font-style: normal; font-size: 26px; }
+    .result-score em { color: #6e6e60; font-style: normal; font-size: 26px; }
     #resultTitle.win { color: var(--gold); }
-    #resultTitle.lose { color: #ff8e82; }
-    #resultTitle.draw { color: #cbd6ee; }
+    #resultTitle.lose { color: #df9a88; }
+    #resultTitle.draw { color: #d0cdbf; }
 
     @media (max-width: 700px) {
       .overlay { padding-top: 54px; }
@@ -220,7 +221,7 @@
   <div id="hud" hidden>
     <div class="scoreboard">
       <span class="team blue"><i></i>蓝队 <b id="scoreBlue">0</b></span>
-      <span class="target" id="timer">4:00</span>
+      <span class="target" id="timer">2:00</span>
       <span class="team red"><b id="scoreRed">0</b> 红队<i></i></span>
     </div>
     <div class="status">
@@ -253,7 +254,7 @@
     <div class="panel">
       <div class="eyebrow">5V5 · 街区枪战</div>
       <h1>巷战小队</h1>
-      <p class="lead">蓝队对红队，先拿下 25 次击败的一方获胜。你带 4 名 AI 队友，在夜巷里打一场快节奏团队枪战。队友可靠，但能赢还得靠你。</p>
+      <p class="lead">蓝队对红队，先拿下 25 次击败的一方获胜。你带 4 名 AI 队友，在夜巷里打一场写实军事风格的 5V5 团队枪战。队友负责压制与吸引火力，真正拿下击败还得靠你。</p>
       <div class="career" id="career"></div>
 
       <div class="group">
@@ -261,9 +262,10 @@
         <div class="choices" id="weapons">
           <button type="button" data-weapon="rifle" aria-pressed="true"><b>步枪</b><span>均衡 · 中距离</span></button>
           <button type="button" data-weapon="smg" aria-pressed="false"><b>冲锋枪</b><span>高射速 · 近战压制</span></button>
-          <button type="button" data-weapon="shotgun" aria-pressed="false"><b>霰弹枪</b><span>贴脸爆发</span></button>
-          <button type="button" data-weapon="sniper" aria-pressed="false"><b>狙击枪</b><span>远程点杀</span></button>
+          <button type="button" data-weapon="shotgun" aria-pressed="false"><b>霰弹枪</b><span>贴脸爆发 · 远距衰减</span></button>
+          <button type="button" data-weapon="sniper" aria-pressed="false"><b>狙击枪</b><span>一击致命 · 慢速点杀</span></button>
         </div>
+        <p class="weapon-info" id="weaponInfo"></p>
       </div>
 
       <div class="group">
@@ -278,6 +280,7 @@
       <div class="help">
         <p><b>电脑</b>WASD / 方向键移动 · 鼠标瞄准 · 左键射击 · R 换弹 · P / Esc 暂停</p>
         <p><b>手机</b>左半屏拖动移动 · 右半屏拖动瞄准并自动开火 · 子弹会自动装填</p>
+        <p><b>提示</b>瞄准敌人身体任何部位都能命中；距离越远子弹伤害越低。</p>
       </div>
       <div class="start-bar">
         <p class="storage-note" id="storageNote" hidden></p>
@@ -320,22 +323,36 @@ import * as THREE from './vendor/three.module.min.js'
 const WORLD = { w: 1800, h: 1160 }
 const STEP = 1 / 60
 const WIN_SCORE = 25
-const MATCH_TIME = 240
+const MATCH_TIME = 120
 const TILE = 40
 const PLAYER_SPEED = 235
 const AGENT_RADIUS = 15
+const AIM_HEIGHT = 1.05
+const RESPAWN_PLAYER = 4.2
+const RESPAWN_AI = 6.5
+const ALLY_DAMAGE = 0.44
 
 const WEAPONS = {
-  rifle:   { name: '步枪',   damage: 13, pellets: 1, cooldown: 0.105, mag: 30, reload: 1.9,  spread: 0.028, speed: 1100, range: 900,  aiNear: 180, aiFar: 420, tag: '均衡 · 中距离' },
-  smg:     { name: '冲锋枪', damage: 8,  pellets: 1, cooldown: 0.068, mag: 36, reload: 1.55, spread: 0.055, speed: 1000, range: 700,  aiNear: 120, aiFar: 300, tag: '高射速 · 近战压制' },
-  shotgun: { name: '霰弹枪', damage: 9,  pellets: 7, cooldown: 0.72,  mag: 6,  reload: 2.15, spread: 0.19,  speed: 900,  range: 380,  aiNear: 90,  aiFar: 200, tag: '贴脸爆发' },
-  sniper:  { name: '狙击枪', damage: 58, pellets: 1, cooldown: 1.0,   mag: 5,  reload: 2.35, spread: 0.008, speed: 1800, range: 1400, aiNear: 380, aiFar: 780, tag: '远程点杀' },
+  rifle:   { name: '步枪',   damage: 14, pellets: 1, cooldown: 0.11, mag: 30, reload: 1.9,  spread: 0.028, speed: 1200, range: 900,  falloffStart: 420, falloffEnd: 860,  minDamage: 0.55, aiNear: 180, aiFar: 420, tag: '均衡 · 中距离' },
+  smg:     { name: '冲锋枪', damage: 10, pellets: 1, cooldown: 0.07, mag: 36, reload: 1.6,  spread: 0.052, speed: 1050, range: 680,  falloffStart: 160, falloffEnd: 440,  minDamage: 0.38, aiNear: 110, aiFar: 280, tag: '高射速 · 近战压制' },
+  shotgun: { name: '霰弹枪', damage: 11, pellets: 7, cooldown: 0.8,  mag: 6,  reload: 2.2,  spread: 0.17,  speed: 950,  range: 340,  falloffStart: 110, falloffEnd: 340,  minDamage: 0.18, aiNear: 90,  aiFar: 210, tag: '贴脸爆发 · 远距衰减' },
+  sniper:  { name: '狙击枪', damage: 105, pellets: 1, cooldown: 1.5,  mag: 5,  reload: 2.7,  spread: 0.006, speed: 2100, range: 1400, falloffStart: 500, falloffEnd: 1300, minDamage: 0.6,  aiNear: 380, aiFar: 780, tag: '一击致命 · 慢速点杀' },
 }
 const WEAPON_KEYS = ['rifle', 'smg', 'shotgun', 'sniper']
 const DIFFS = {
-  easy:   { label: '简单', reaction: 0.48, spread: 1.8,  speed: 170, turn: 7,  lead: 0,    think: 0.24, damage: 0.65 },
-  normal: { label: '普通', reaction: 0.28, spread: 1.15, speed: 185, turn: 10, lead: 0.3,  think: 0.18, damage: 0.82 },
-  hard:   { label: '困难', reaction: 0.15, spread: 0.75, speed: 200, turn: 14, lead: 0.75, think: 0.12, damage: 1.0 },
+  easy:   { label: '简单', reaction: 0.6,  spread: 1.75, speed: 168, turn: 7,  lead: 0,    think: 0.3,  damage: 0.5 },
+  normal: { label: '普通', reaction: 0.4,  spread: 1.35, speed: 182, turn: 10, lead: 0.2,  think: 0.24, damage: 0.56 },
+  hard:   { label: '困难', reaction: 0.28, spread: 1.18, speed: 192, turn: 12, lead: 0.32, think: 0.2,  damage: 0.66 },
+}
+// 队友 AI 使用固定技能，不再随玩家选择的难度变化；伤害单独打折，承担压制与掩护角色。
+const ALLY_SKILL = { reaction: 0.3, spread: 1.18, speed: 184, turn: 10, lead: 0.25, think: 0.2 }
+function skillOf(agent) { return agent.team === 'blue' ? ALLY_SKILL : DIFFS[settings.difficulty] }
+function damageFalloff(w, dist) {
+  if (!w.falloffStart || !w.falloffEnd) return 1
+  if (dist <= w.falloffStart) return 1
+  if (dist >= w.falloffEnd) return w.minDamage ?? 0.5
+  const t = (dist - w.falloffStart) / (w.falloffEnd - w.falloffStart)
+  return 1 + ((w.minDamage ?? 0.5) - 1) * t
 }
 const ALLY_WEAPONS = ['rifle', 'smg', 'shotgun', 'rifle']
 const ENEMY_WEAPONS = ['rifle', 'smg', 'shotgun', 'sniper', 'rifle']
@@ -486,6 +503,12 @@ function updateMenuInfo() {
   }
   document.querySelectorAll('[data-weapon]').forEach(btn => btn.setAttribute('aria-pressed', String(btn.dataset.weapon === settings.weapon)))
   document.querySelectorAll('[data-difficulty]').forEach(btn => btn.setAttribute('aria-pressed', String(btn.dataset.difficulty === settings.difficulty)))
+  const info = document.querySelector('#weaponInfo')
+  if (info) {
+    const w = WEAPONS[settings.weapon]
+    const dmg = w.pellets > 1 ? `${w.damage}×${w.pellets}` : String(w.damage)
+    info.textContent = `单发伤害 ${dmg} · 射速 ${(1 / w.cooldown).toFixed(1)} 发/秒 · 弹匣 ${w.mag} · 全伤距离 ${Math.round(w.falloffStart / 50)}m，衰减至 ${Math.round(w.falloffEnd / 50)}m`
+  }
 }
 
 /* ═══════════════════════ 声音 ═══════════════════════ */
@@ -794,7 +817,7 @@ function currentViewHalfW() {
   const aspect = cssW / cssH
   if (state === 'menu') return 820
   if (aspect >= 1) return Math.min(480, 380 + (aspect - 1) * 70)
-  return Math.max(290, 230 + aspect * 170)
+  return Math.max(200, 110 + aspect * 200)
 }
 
 function resize() {
@@ -849,12 +872,41 @@ function updateCursor() {
   canvas.style.cursor = state === 'playing' && !input.touchMode ? 'none' : 'default'
 }
 
+function rayHitEnemy(ray) {
+  // 竖直圆柱命中体：覆盖角色从脚底到头顶的整个模型高度。
+  let best = null, bestT = Infinity
+  for (const a of agents) {
+    if (!a.alive || !player || a.team === player.team) continue
+    const cx = a.x * S3, cz = a.y * S3, r = (a.radius + 4) * S3, top = 1.95
+    const ox = ray.origin.x - cx, oz = ray.origin.z - cz
+    const dx = ray.direction.x, dz = ray.direction.z
+    const A = dx * dx + dz * dz
+    if (A < 1e-8) continue
+    const B = 2 * (ox * dx + oz * dz)
+    const C = ox * ox + oz * oz - r * r
+    const disc = B * B - 4 * A * C
+    if (disc < 0) continue
+    const sq = Math.sqrt(disc)
+    for (const t of [(-B - sq) / (2 * A), (-B + sq) / (2 * A)]) {
+      if (t <= 0 || t >= bestT) continue
+      const y = ray.origin.y + ray.direction.y * t
+      if (y < -0.05 || y > top) continue
+      best = a; bestT = t
+      break
+    }
+  }
+  return best
+}
+
 function screenToWorld(sx, sy) {
   if (!raycaster || !camera) return { x: cam.x, y: cam.y }
   camera.updateMatrixWorld()
   tmpVec2.set((sx / cssW) * 2 - 1, -(sy / cssH) * 2 + 1)
   raycaster.setFromCamera(tmpVec2, camera)
-  const hit = raycaster.ray.intersectPlane(groundPlane, tmpVec)
+  const ray = raycaster.ray
+  const target = rayHitEnemy(ray)
+  if (target) return { x: target.x, y: target.y }
+  const hit = ray.intersectPlane(aimPlane, tmpVec)
   if (hit) return { x: hit.x / S3, y: hit.z / S3 }
   return { x: cam.x, y: cam.y }
 }
@@ -1140,13 +1192,14 @@ function killAgent(target, attacker) {
   target.hp = 0
   target.alive = false
   target.deaths += 1
-  target.respawnTimer = target.isPlayer ? 2.6 : 2.8
+  target.respawnTimer = target.isPlayer ? RESPAWN_PLAYER : RESPAWN_AI
   if (attacker && attacker.team !== target.team) {
     score[attacker.team] += 1
     attacker.kills += 1
   }
   pushFeed(attacker && attacker.team !== target.team ? attacker : null, target)
-  burstParticles(target.x, target.y, target.team === 'blue' ? '#6fc6ff' : '#ff8974', 16, 230, 0.5)
+  burstParticles(target.x, target.y, '#928a79', 12, 190, 0.45)
+  burstParticles(target.x, target.y, '#d99455', 5, 240, 0.3)
   if (target.isPlayer) {
     hurtFlash = 1
     shake = Math.max(shake, 12)
@@ -1162,7 +1215,7 @@ function killAgent(target, attacker) {
 
 function damageAgent(target, amount, attacker) {
   if (!target || !target.alive || target.invuln > 0) return false
-  if (attacker && !attacker.isPlayer) amount *= DIFFS[settings.difficulty].damage
+  if (attacker && !attacker.isPlayer) amount *= attacker.team === 'blue' ? ALLY_DAMAGE : DIFFS[settings.difficulty].damage
   target.hp -= amount
   target.hitFlash = 0.12
   if (attacker && attacker.isPlayer) {
@@ -1185,7 +1238,7 @@ function spawnBullet(owner, angle, weapon) {
   bullets.push({
     x, y, prevX: x, prevY: y,
     vx: Math.cos(angle) * weapon.speed, vy: Math.sin(angle) * weapon.speed,
-    team: owner.team, ownerId: owner.id, damage: weapon.damage,
+    team: owner.team, ownerId: owner.id, damage: weapon.damage, weaponId: owner.weaponId, travel: 0,
     life: weapon.range / weapon.speed, color: owner.isPlayer ? '#ffe08a' : owner.team === 'blue' ? '#8fd8ff' : '#ffb08a',
     len: owner.weaponId === 'sniper' ? 1.7 : owner.weaponId === 'shotgun' ? 0.4 : 0.65,
   })
@@ -1195,7 +1248,7 @@ function tryFire(agent) {
   if (!agent.alive || agent.reload > 0 || agent.fireCd > 0 || agent.ammo <= 0) return false
   const w = WEAPONS[agent.weaponId]
   const moving = Math.hypot(agent.vx, agent.vy) > 40
-  const spreadMul = agent.isPlayer ? (moving ? 1.3 : 1) : DIFFS[settings.difficulty].spread
+  const spreadMul = (moving ? 1.3 : 1) * (agent.isPlayer ? 1 : skillOf(agent).spread)
   for (let i = 0; i < w.pellets; i++) {
     const angle = agent.angle + (rng() * 2 - 1) * w.spread * spreadMul
     spawnBullet(agent, angle, w)
@@ -1258,7 +1311,7 @@ function moveAgent(agent, dx, dy, dt) {
   if (!agent.alive) return
   agent.prevX = agent.x
   agent.prevY = agent.y
-  const speed = agent.isPlayer ? PLAYER_SPEED : DIFFS[settings.difficulty].speed
+  const speed = agent.isPlayer ? PLAYER_SPEED : skillOf(agent).speed
   agent.x += dx * speed * dt
   collideCircleWalls(agent)
   agent.y += dy * speed * dt
@@ -1335,7 +1388,7 @@ function updatePlayer(dt) {
 
 function updateBot(a, dt) {
   if (!a.alive || debugBotsPaused) return
-  const diff = DIFFS[settings.difficulty]
+  const diff = skillOf(a)
   const w = WEAPONS[a.weaponId]
   a.strafeT -= dt
   if (a.strafeT <= 0) {
@@ -1423,6 +1476,7 @@ function updateBullets(dt) {
       const t = segmentRectT(b.x, b.y, nx, ny, w.x, w.y, w.w, w.h)
       if (t !== null && (wallT === null || t < wallT)) wallT = t
     }
+    b.travel = (b.travel || 0) + Math.hypot(nx - b.x, ny - b.y)
     let hitAgent = null, hitT = wallT === null ? 2 : wallT
     for (const a of agents) {
       if (!a.alive || a.team === b.team || a.invuln > 0) continue
@@ -1432,12 +1486,14 @@ function updateBullets(dt) {
     const attacker = agents[b.ownerId]
     if (hitAgent) {
       const ix = b.x + (nx - b.x) * hitT, iy = b.y + (ny - b.y) * hitT
-      burstParticles(ix, iy, hitAgent.team === 'blue' ? '#7ccfff' : '#ff8d78', 3, 130, 0.25)
-      damageAgent(hitAgent, b.damage, attacker)
+      burstParticles(ix, iy, '#b8a888', 4, 130, 0.22)
+      burstParticles(ix, iy, '#ffb060', 2, 170, 0.18)
+      const w = WEAPONS[b.weaponId]
+      damageAgent(hitAgent, b.damage * damageFalloff(w, b.travel), attacker)
       bullets.splice(i, 1)
     } else if (wallT !== null) {
       const ix = b.x + (nx - b.x) * wallT, iy = b.y + (ny - b.y) * wallT
-      burstParticles(ix, iy, '#d7e3ff', 3, 120, 0.22)
+      burstParticles(ix, iy, '#a9a59b', 4, 120, 0.22)
       bullets.splice(i, 1)
     } else if (b.life <= 0) {
       bullets.splice(i, 1)
@@ -1516,7 +1572,7 @@ function stepGame(dt) {
 }
 
 /* ═══════════════════════ 3D 渲染 ═══════════════════════ */
-const groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0)
+const aimPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -AIM_HEIGHT)
 const tmpVec = new THREE.Vector3()
 const tmpVec2 = new THREE.Vector2()
 const UNIT_BOX = new THREE.BoxGeometry(1, 1, 1)
@@ -1591,75 +1647,173 @@ function buildFlashTexture() {
 }
 
 function buildGround() {
-  const groundTex = makeCanvasTexture(1024, 660, (g, w, h) => {
+  const groundTex = makeCanvasTexture(1536, 992, (g, w, h) => {
     const sx = w / WORLD.w, sy = h / WORLD.h
-    g.fillStyle = '#16223a'
-    g.fillRect(0, 0, w, h)
     const r = createRng(4242)
-    for (let i = 0; i < 900; i++) {
-      g.fillStyle = `rgba(${40 + r() * 30 | 0},${55 + r() * 35 | 0},${85 + r() * 45 | 0},${0.05 + r() * 0.1})`
-      const x = r() * w, y = r() * h, s = 1 + r() * 2.5
+    // 混凝土人行道底
+    g.fillStyle = '#4a4a45'
+    g.fillRect(0, 0, w, h)
+    for (let i = 0; i < 6000; i++) {
+      const x = r() * w, y = r() * h, s = 1 + r() * 3
+      g.fillStyle = `rgba(${20 + r() * 45 | 0},${20 + r() * 42 | 0},${18 + r() * 38 | 0},${0.04 + r() * 0.09})`
       g.fillRect(x, y, s, s)
     }
-    g.strokeStyle = 'rgba(100,140,210,.10)'
-    g.lineWidth = 1.5
-    for (let x = 80; x < WORLD.w; x += 80) { g.beginPath(); g.moveTo(x * sx, 0); g.lineTo(x * sx, h); g.stroke() }
-    for (let y = 80; y < WORLD.h; y += 80) { g.beginPath(); g.moveTo(0, y * sy); g.lineTo(w, y * sy); g.stroke() }
-    // 中场道路线
-    g.setLineDash([16, 20])
-    g.strokeStyle = 'rgba(255,209,102,.2)'
-    g.lineWidth = 3
-    g.beginPath(); g.moveTo(40 * sx, 580 * sy); g.lineTo((WORLD.w - 40) * sx, 580 * sy); g.stroke()
-    g.setLineDash([])
-    // 阵营光圈
-    for (const p of SPAWN_BLUE) {
-      const grd = g.createRadialGradient(p.x * sx, p.y * sy, 2, p.x * sx, p.y * sy, 30 * sx)
-      grd.addColorStop(0, 'rgba(59,167,255,.4)'); grd.addColorStop(1, 'rgba(59,167,255,0)')
+    // 人行道分缝
+    g.strokeStyle = 'rgba(22,22,20,.42)'
+    g.lineWidth = 2
+    for (let x = 0; x < w; x += 118) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke() }
+    for (let y = 0; y < h; y += 106) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke() }
+
+    // 沥青路面（横穿地图中部）
+    const top = 440 * sy, bottom = 720 * sy, left = 40 * sx, right = (WORLD.w - 40) * sx
+    g.fillStyle = '#2f3235'
+    g.fillRect(left, top, right - left, bottom - top)
+    for (let i = 0; i < 9000; i++) {
+      const x = left + r() * (right - left), y = top + r() * (bottom - top), s = 1 + r() * 2.5
+      g.fillStyle = `rgba(${80 + r() * 45 | 0},${82 + r() * 45 | 0},${82 + r() * 42 | 0},${0.05 + r() * 0.1})`
+      g.fillRect(x, y, s, s)
+    }
+    // 路缘石
+    g.fillStyle = '#827f72'
+    g.fillRect(left, top - 6, right - left, 6)
+    g.fillRect(left, bottom, right - left, 7)
+    g.fillStyle = 'rgba(25,25,22,.5)'
+    g.fillRect(left, top + 1, right - left, 2)
+    // 磨损的虚线车道线
+    g.fillStyle = 'rgba(205,198,170,.42)'
+    for (let x = left + 30; x < right; x += 130) g.fillRect(x, 578 * sy, 64, 4)
+    // 路面上斑驳的路面修补与裂缝
+    for (let i = 0; i < 14; i++) {
+      const px = left + r() * (right - left), py = top + r() * (bottom - top), pw = 30 + r() * 120, ph = 10 + r() * 40
+      g.fillStyle = `rgba(${20 + r() * 20 | 0},${22 + r() * 20 | 0},${24 + r() * 20 | 0},${0.25 + r() * 0.25})`
+      g.fillRect(px, py, pw, ph)
+    }
+    g.strokeStyle = 'rgba(16,16,15,.55)'
+    g.lineWidth = 1.6
+    for (let i = 0; i < 36; i++) {
+      let x = r() * w, y = r() * h
+      g.beginPath(); g.moveTo(x, y)
+      for (let k = 0; k < 5; k++) { x += (r() - 0.5) * 70; y += (r() - 0.5) * 50; g.lineTo(x, y) }
+      g.stroke()
+    }
+    // 油渍、积水
+    for (let i = 0; i < 22; i++) {
+      const cx = left + r() * (right - left), cy = top + r() * (bottom - top), rad = 12 + r() * 46
+      const grd = g.createRadialGradient(cx, cy, 1, cx, cy, rad)
+      const dark = r() < 0.5
+      grd.addColorStop(0, dark ? 'rgba(12,14,16,.42)' : 'rgba(120,130,135,.28)')
+      grd.addColorStop(1, 'rgba(0,0,0,0)')
       g.fillStyle = grd
-      g.beginPath(); g.arc(p.x * sx, p.y * sy, 30 * sx, 0, Math.PI * 2); g.fill()
+      g.beginPath(); g.ellipse(cx, cy, rad, rad * 0.55, r() * 3, 0, Math.PI * 2); g.fill()
+    }
+    // 斑马线
+    g.fillStyle = 'rgba(205,200,180,.28)'
+    for (let i = 0; i < 7; i++) g.fillRect(820 * sx + i * 22, top + 14, 12, bottom - top - 28)
+    // 出生区喷涂标记
+    for (const p of SPAWN_BLUE) {
+      g.strokeStyle = 'rgba(92,138,188,.5)'; g.lineWidth = 3
+      g.beginPath(); g.arc(p.x * sx, p.y * sy, 24 * sx, 0, Math.PI * 2); g.stroke()
+      g.fillStyle = 'rgba(92,138,188,.12)'; g.fill()
     }
     for (const p of SPAWN_RED) {
-      const grd = g.createRadialGradient(p.x * sx, p.y * sy, 2, p.x * sx, p.y * sy, 30 * sx)
-      grd.addColorStop(0, 'rgba(255,92,77,.4)'); grd.addColorStop(1, 'rgba(255,92,77,0)')
-      g.fillStyle = grd
-      g.beginPath(); g.arc(p.x * sx, p.y * sy, 30 * sx, 0, Math.PI * 2); g.fill()
+      g.strokeStyle = 'rgba(188,96,78,.5)'; g.lineWidth = 3
+      g.beginPath(); g.arc(p.x * sx, p.y * sy, 24 * sx, 0, Math.PI * 2); g.stroke()
+      g.fillStyle = 'rgba(188,96,78,.12)'; g.fill()
     }
-    // 中路暖光
-    const grd = g.createRadialGradient(900 * sx, 580 * sy, 10, 900 * sx, 580 * sy, 300 * sx)
-    grd.addColorStop(0, 'rgba(255,209,102,.12)'); grd.addColorStop(1, 'rgba(255,209,102,0)')
-    g.fillStyle = grd
-    g.fillRect(0, 0, w, h)
     // 井盖
-    g.strokeStyle = 'rgba(130,160,220,.35)'
-    g.lineWidth = 2
     for (const [mx, my] of [[520, 220], [1280, 940], [520, 940], [1280, 220], [900, 340], [900, 820]]) {
-      g.beginPath(); g.arc(mx * sx, my * sy, 9, 0, Math.PI * 2); g.stroke()
-      g.beginPath(); g.arc(mx * sx, my * sy, 4, 0, Math.PI * 2); g.stroke()
+      g.fillStyle = 'rgba(25,27,28,.7)'
+      g.beginPath(); g.arc(mx * sx, my * sy, 11, 0, Math.PI * 2); g.fill()
+      g.strokeStyle = 'rgba(105,110,108,.6)'; g.lineWidth = 2
+      g.beginPath(); g.arc(mx * sx, my * sy, 11, 0, Math.PI * 2); g.stroke()
+      g.beginPath(); g.arc(mx * sx, my * sy, 5, 0, Math.PI * 2); g.stroke()
+    }
+    // 碎石和弹壳
+    for (let i = 0; i < 90; i++) {
+      const x = r() * w, y = r() * h
+      g.fillStyle = r() < 0.25 ? 'rgba(190,155,92,.45)' : 'rgba(130,128,120,.35)'
+      g.fillRect(x, y, 2 + r() * 3, 1 + r() * 2)
     }
   })
-  const groundMat = new THREE.MeshStandardMaterial({ map: groundTex, roughness: 0.92, metalness: 0.05 })
+  const groundMat = new THREE.MeshStandardMaterial({ map: groundTex, roughness: 0.93, metalness: 0.03, bumpMap: groundTex, bumpScale: 0.02 })
   groundMesh = new THREE.Mesh(new THREE.PlaneGeometry(WORLD.w * S3, WORLD.h * S3), groundMat)
   groundMesh.rotation.x = -Math.PI / 2
   groundMesh.position.set(WORLD.w / 2 * S3, 0, WORLD.h / 2 * S3)
   groundMesh.receiveShadow = true
   scene.add(groundMesh)
+  // 地图外的大面积底图：竖屏高机位时避免露出背景空洞
+  const backing = new THREE.Mesh(
+    new THREE.PlaneGeometry(120, 120),
+    new THREE.MeshStandardMaterial({ color: 0x2b2d2a, roughness: 0.96, metalness: 0.02 })
+  )
+  backing.rotation.x = -Math.PI / 2
+  backing.position.set(WORLD.w / 2 * S3, -0.03, WORLD.h / 2 * S3)
+  backing.receiveShadow = true
+  scene.add(backing)
 }
 
 function makeFacadeTexture() {
-  const tex = makeCanvasTexture(128, 128, (g, w, h) => {
-    g.fillStyle = '#2b3d63'
-    g.fillRect(0, 0, w, h)
-    g.strokeStyle = 'rgba(0,0,0,.35)'
-    g.lineWidth = 2
-    for (let x = 0; x <= w; x += 32) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke() }
-    for (let y = 0; y <= h; y += 32) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke() }
+  const tex = makeCanvasTexture(256, 256, (g, w, h) => {
     const rr = createRng(99)
-    for (let y = 8; y < h - 16; y += 32) {
-      for (let x = 8; x < w - 16; x += 32) {
-        const lit = rr() < 0.4
-        g.fillStyle = lit ? (rr() < 0.5 ? 'rgba(255,214,130,.9)' : 'rgba(120,190,255,.85)') : 'rgba(10,16,30,.9)'
-        g.fillRect(x, y, 14, 18)
-        if (lit) { g.fillStyle = 'rgba(255,230,160,.18)'; g.fillRect(x - 3, y - 3, 20, 24) }
+    g.fillStyle = '#69655b'
+    g.fillRect(0, 0, w, h)
+    // 混凝土斑驳与雨水痕迹
+    for (let i = 0; i < 1500; i++) {
+      const x = rr() * w, y = rr() * h, s = 1 + rr() * 4
+      g.fillStyle = `rgba(${40 + rr() * 60 | 0},${40 + rr() * 55 | 0},${36 + rr() * 48 | 0},${0.05 + rr() * 0.1})`
+      g.fillRect(x, y, s, s)
+    }
+    for (let i = 0; i < 12; i++) {
+      const x = rr() * w
+      const grd = g.createLinearGradient(x, 0, x, h)
+      grd.addColorStop(0, 'rgba(25,24,22,.35)')
+      grd.addColorStop(1, 'rgba(25,24,22,0)')
+      g.fillStyle = grd
+      g.fillRect(x, 0, 4 + rr() * 8, h)
+    }
+    // 楼层接缝
+    g.fillStyle = 'rgba(25,24,22,.5)'
+    g.fillRect(0, 0, w, 3)
+    g.fillRect(0, 127, w, 3)
+    // 窗户：两列两行
+    for (let row = 0; row < 2; row++) {
+      for (let col = 0; col < 2; col++) {
+        const x = 22 + col * 128, y = 28 + row * 128
+        // 窗框和窗台
+        g.fillStyle = '#33322e'
+        g.fillRect(x - 5, y - 5, 96, 82)
+        const lit = rr() < 0.32
+        const grd = g.createLinearGradient(x, y, x, y + 70)
+        if (lit) { grd.addColorStop(0, '#c7a56a'); grd.addColorStop(1, '#77603e') }
+        else { grd.addColorStop(0, '#2a3338'); grd.addColorStop(1, '#0e1316') }
+        g.fillStyle = grd
+        g.fillRect(x, y, 86, 70)
+        // 窗格
+        g.fillStyle = '#242521'
+        g.fillRect(x + 41, y, 4, 70)
+        g.fillRect(x, y + 33, 86, 4)
+        // 窗帘或百叶局部
+        g.fillStyle = 'rgba(30,28,24,.35)'
+        g.fillRect(x + 2, y + 2, 18, 68)
+        // 窗台
+        g.fillStyle = '#88847a'
+        g.fillRect(x - 8, y + 70, 102, 6)
+        // 窗下的流痕
+        const streak = g.createLinearGradient(0, y + 76, 0, y + 120)
+        streak.addColorStop(0, 'rgba(20,20,18,.3)')
+        streak.addColorStop(1, 'rgba(20,20,18,0)')
+        g.fillStyle = streak
+        g.fillRect(x, y + 76, 86, 44)
+        // 空调外机
+        if (rr() < 0.45) {
+          const ay = y + 84
+          g.fillStyle = '#6d6a61'
+          g.fillRect(x + 6, ay, 40, 24)
+          g.strokeStyle = '#3a3935'
+          g.lineWidth = 2
+          g.strokeRect(x + 6, ay, 40, 24)
+          g.beginPath(); g.arc(x + 26, ay + 12, 8, 0, Math.PI * 2); g.stroke()
+        }
       }
     }
   })
@@ -1668,51 +1822,107 @@ function makeFacadeTexture() {
 }
 
 function makeContainerTexture() {
-  const tex = makeCanvasTexture(128, 128, (g, w, h) => {
-    g.fillStyle = '#3b4970'
+  const tex = makeCanvasTexture(256, 256, (g, w, h) => {
+    const rr = createRng(55)
+    g.fillStyle = '#4b564b'
     g.fillRect(0, 0, w, h)
-    for (let x = 0; x < w; x += 16) {
-      g.fillStyle = 'rgba(255,255,255,.06)'
-      g.fillRect(x, 0, 6, h)
-      g.fillStyle = 'rgba(0,0,0,.28)'
-      g.fillRect(x + 8, 0, 5, h)
+    for (let x = 8; x < w; x += 18) {
+      g.fillStyle = 'rgba(0,0,0,.24)'
+      g.fillRect(x, 5, 5, h - 10)
+      g.fillStyle = 'rgba(255,255,255,.07)'
+      g.fillRect(x + 5, 5, 5, h - 10)
     }
-    g.strokeStyle = 'rgba(140,165,220,.35)'
-    g.lineWidth = 4
-    g.strokeRect(2, 2, w - 4, h - 4)
+    // 锈蚀
+    for (let i = 0; i < 26; i++) {
+      const x = rr() * w, y = rr() * h, len = 10 + rr() * 40
+      const grd = g.createLinearGradient(0, y, 0, y + len)
+      grd.addColorStop(0, 'rgba(124,72,42,.55)')
+      grd.addColorStop(1, 'rgba(124,72,42,0)')
+      g.fillStyle = grd
+      g.fillRect(x, y, 2 + rr() * 4, len)
+    }
+    g.strokeStyle = '#2a2e29'
+    g.lineWidth = 10
+    g.strokeRect(5, 5, w - 10, h - 10)
+    g.fillStyle = 'rgba(210,204,184,.5)'
+    g.font = 'bold 24px monospace'
+    g.fillText('CARGO', 30, 96)
+    g.font = 'bold 18px monospace'
+    g.fillText('ZMZ 4471', 30, 122)
+    g.strokeStyle = 'rgba(210,204,184,.35)'
+    g.lineWidth = 2
+    g.strokeRect(24, 60, 106, 72)
   })
   tex.wrapS = tex.wrapT = THREE.RepeatWrapping
   return tex
 }
 
 function makeCrateTexture() {
-  const tex = makeCanvasTexture(128, 128, (g, w, h) => {
-    g.fillStyle = '#32466f'
+  const tex = makeCanvasTexture(256, 256, (g, w, h) => {
+    const rr = createRng(77)
+    g.fillStyle = '#55573f'
     g.fillRect(0, 0, w, h)
-    g.strokeStyle = 'rgba(12,18,34,.9)'
-    g.lineWidth = 10
-    g.strokeRect(5, 5, w - 10, h - 10)
-    g.strokeStyle = 'rgba(120,150,210,.4)'
-    g.lineWidth = 4
-    g.beginPath(); g.moveTo(16, 16); g.lineTo(w - 16, h - 16); g.moveTo(w - 16, 16); g.lineTo(16, h - 16); g.stroke()
+    // 木板与金属带
+    for (let y = 0; y < h; y += 42) {
+      g.fillStyle = 'rgba(20,22,16,.35)'
+      g.fillRect(0, y, w, 3)
+      g.fillStyle = 'rgba(140,130,100,.08)'
+      g.fillRect(0, y + 3, w, 39)
+    }
+    g.fillStyle = '#2d2f27'
+    for (const x of [28, 204]) g.fillRect(x, 0, 24, h)
+    // 边角包铁
+    g.strokeStyle = '#24261f'
+    g.lineWidth = 12
+    g.strokeRect(6, 6, w - 12, h - 12)
+    g.strokeStyle = 'rgba(160,155,125,.18)'
+    g.lineWidth = 3
+    g.strokeRect(14, 14, w - 28, h - 28)
+    // 磨损
+    for (let i = 0; i < 600; i++) {
+      g.fillStyle = `rgba(${20 + rr() * 30 | 0},${20 + rr() * 25 | 0},${15 + rr() * 20 | 0},${0.06 + rr() * 0.12})`
+      g.fillRect(rr() * w, rr() * h, 1 + rr() * 3, 1 + rr() * 3)
+    }
+    // 模板喷字
+    g.save()
+    g.translate(62, 128)
+    g.fillStyle = 'rgba(205,198,170,.55)'
+    g.font = 'bold 28px monospace'
+    g.fillText('5.56 MM', 0, 0)
+    g.font = 'bold 20px monospace'
+    g.fillText('AMMO 840 RDS', -2, 30)
+    g.strokeStyle = 'rgba(205,198,170,.4)'
+    g.lineWidth = 2
+    g.strokeRect(-8, -32, 140, 72)
+    g.restore()
   })
   return tex
 }
 
 function makeSignTexture(text, color) {
   return makeCanvasTexture(256, 80, (g, w, h) => {
-    g.fillStyle = 'rgba(6,10,20,.92)'
+    const rr = createRng(text.length * 137)
+    g.fillStyle = '#3a3831'
     g.fillRect(0, 0, w, h)
+    for (let i = 0; i < 400; i++) {
+      g.fillStyle = `rgba(${20 + rr() * 30 | 0},${20 + rr() * 25 | 0},${18 + rr() * 20 | 0},${0.06 + rr() * 0.12})`
+      g.fillRect(rr() * w, rr() * h, 1 + rr() * 3, 1 + rr() * 3)
+    }
     g.strokeStyle = color
     g.lineWidth = 5
-    g.strokeRect(5, 5, w - 10, h - 10)
-    g.font = 'bold 46px "PingFang SC", "Microsoft YaHei", system-ui, sans-serif'
+    g.globalAlpha = 0.8
+    g.strokeRect(6, 6, w - 12, h - 12)
+    g.font = 'bold 44px "PingFang SC", "Microsoft YaHei", system-ui, sans-serif'
     g.textAlign = 'center'
     g.textBaseline = 'middle'
-    g.shadowColor = color
-    g.shadowBlur = 16
     g.fillStyle = color
     g.fillText(text, w / 2, h / 2 + 3)
+    g.globalAlpha = 1
+    // 掉漆
+    for (let i = 0; i < 18; i++) {
+      g.fillStyle = 'rgba(40,38,32,.75)'
+      g.fillRect(rr() * w, rr() * h, 2 + rr() * 7, 1 + rr() * 4)
+    }
   })
 }
 
@@ -1720,12 +1930,16 @@ function buildWalls3D() {
   const facadeTex = makeFacadeTexture()
   const containerTex = makeContainerTexture()
   const crateTex = makeCrateTexture()
-  const signText = { left: ['夜市', '#ffb347'], right: ['KTV', '#ff7ad9'], 'left-bottom': ['面馆', '#ff6b57'], 'right-bottom': ['车行', '#4fc3ff'] }
+  const signText = { left: ['修车', '#c2ac82'], right: ['旅馆', '#b8856b'], 'left-bottom': ['面馆', '#bd9c6f'], 'right-bottom': ['五金', '#95a48a'] }
+  const concreteMat = new THREE.MeshStandardMaterial({ color: 0x5a5c58, roughness: 0.92, metalness: 0.04 })
+  const roofMat = new THREE.MeshStandardMaterial({ color: 0x3a3d3f, roughness: 0.95, metalness: 0.05 })
+  const rustMat = new THREE.MeshStandardMaterial({ color: 0x4c3b2c, roughness: 0.8, metalness: 0.3 })
+  const metalMat = new THREE.MeshStandardMaterial({ color: 0x555b60, roughness: 0.5, metalness: 0.65 })
   for (const w of WALLS) {
     let height = 1.3
-    if (w.kind === 'building') height = 4.2
+    if (w.kind === 'building') height = 4.5
     else if (w.kind === 'container') height = 2.35
-    else if (w.kind === 'crate') height = 1.35
+    else if (w.kind === 'crate') height = 1.3
     else if (w.kind === 'wall') height = 1.5
     const width = w.w * S3, depth = w.h * S3
     const cx = (w.x + w.w / 2) * S3, cz = (w.y + w.h / 2) * S3
@@ -1734,20 +1948,19 @@ function buildWalls3D() {
       const tex = facadeTex.clone()
       tex.needsUpdate = true
       tex.repeat.set(Math.max(1, Math.round((width + depth) / 7)), Math.max(1, Math.round(height / 2.4)))
-      const side = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.8, metalness: 0.15 })
-      const roof = new THREE.MeshStandardMaterial({ color: 0x1c2a48, roughness: 0.85, metalness: 0.1 })
+      const side = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.9, metalness: 0.04, bumpMap: tex, bumpScale: 0.015 })
+      const roof = roofMat.clone()
       mat = [side, side, roof, roof, side, side]
     } else if (w.kind === 'container') {
       const tex = containerTex.clone()
       tex.needsUpdate = true
       tex.repeat.set(Math.max(1, Math.round((width + depth) / 5)), 1)
-      const side = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.65, metalness: 0.35 })
-      const roof = new THREE.MeshStandardMaterial({ color: 0x1d2438, roughness: 0.7, metalness: 0.3 })
-      mat = [side, side, roof, roof, side, side]
+      const side = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.72, metalness: 0.28, bumpMap: tex, bumpScale: 0.02 })
+      mat = [side, side, roofMat, roofMat, side, side]
     } else if (w.kind === 'crate') {
-      mat = new THREE.MeshStandardMaterial({ map: crateTex, roughness: 0.8, metalness: 0.12 })
+      mat = new THREE.MeshStandardMaterial({ map: crateTex, roughness: 0.84, metalness: 0.12, bumpMap: crateTex, bumpScale: 0.02 })
     } else {
-      mat = new THREE.MeshStandardMaterial({ color: 0x2a3c63, roughness: 0.85, metalness: 0.1 })
+      mat = concreteMat
     }
     const box = new THREE.Mesh(UNIT_BOX, mat)
     box.scale.set(width, height, depth)
@@ -1758,131 +1971,268 @@ function buildWalls3D() {
     if (w.kind === 'building') {
       const accessories = []
       const addAcc = mesh => { accessories.push(mesh); scene.add(mesh) }
-      const trimMat = new THREE.MeshStandardMaterial({ color: 0x243a63, roughness: 0.6, metalness: 0.35 })
-      const trim = new THREE.Mesh(UNIT_BOX, trimMat)
-      trim.scale.set(width + 0.08, 0.12, depth + 0.08)
-      trim.position.set(cx, height + 0.04, cz)
+      // 屋顶女儿墙
+      const trim = new THREE.Mesh(UNIT_BOX, concreteMat)
+      trim.scale.set(width + 0.1, 0.16, depth + 0.1)
+      trim.position.set(cx, height + 0.06, cz)
       trim.castShadow = true
       addAcc(trim)
-      // 屋檐霓虹
-      const neonMat = new THREE.MeshStandardMaterial({
-        color: w.x < WORLD.w / 2 ? 0x38b6ff : 0xff5a45,
-        emissive: w.x < WORLD.w / 2 ? 0x1a90ff : 0xff3a22,
-        emissiveIntensity: 1.3, roughness: 0.3,
-      })
-      const neon = new THREE.Mesh(UNIT_BOX, neonMat)
-      neon.scale.set(width * 0.6, 0.07, 0.05)
-      neon.position.set(cx, height - 0.32, cz + depth / 2 + 0.03)
-      addAcc(neon)
-      // 屋顶设备
-      const acMat = new THREE.MeshStandardMaterial({ color: 0x2a3854, roughness: 0.6, metalness: 0.4 })
-      const ac = new THREE.Mesh(UNIT_BOX, acMat)
-      ac.scale.set(1.5, 0.7, 0.9)
-      ac.position.set(cx - width * 0.15, height + 0.44, cz - depth * 0.12)
-      ac.castShadow = true
-      addAcc(ac)
-      const ac2 = new THREE.Mesh(UNIT_BOX, acMat)
-      ac2.scale.set(0.8, 0.5, 0.7)
-      ac2.position.set(cx + width * 0.22, height + 0.34, cz + depth * 0.2)
+      // 屋顶空调机组
+      const ac1 = new THREE.Mesh(UNIT_BOX, metalMat)
+      ac1.scale.set(1.6, 0.8, 1.0)
+      ac1.position.set(cx - width * 0.16, height + 0.55, cz - depth * 0.12)
+      ac1.castShadow = true
+      addAcc(ac1)
+      const fan = new THREE.Mesh(UNIT_CYL, rustMat)
+      fan.scale.set(0.36, 0.06, 0.36)
+      fan.position.set(cx - width * 0.16, height + 0.97, cz - depth * 0.12)
+      addAcc(fan)
+      const ac2 = new THREE.Mesh(UNIT_BOX, metalMat)
+      ac2.scale.set(0.9, 0.55, 0.75)
+      ac2.position.set(cx + width * 0.2, height + 0.42, cz + depth * 0.18)
       ac2.castShadow = true
       addAcc(ac2)
-      // 招牌
+      // 排水管
+      const pipe = new THREE.Mesh(UNIT_CYL, rustMat)
+      pipe.scale.set(0.045, height - 0.15, 0.045)
+      pipe.position.set(cx - width / 2 - 0.05, (height - 0.15) / 2 + 0.05, cz + depth / 2 + 0.05)
+      addAcc(pipe)
+      // 旧招牌
       const key = (w.x < WORLD.w / 2 ? 'left' : 'right') + (w.y > WORLD.h / 2 ? '-bottom' : '')
       const [label, color] = signText[key]
       const signTex = makeSignTexture(label, color)
-      const signMat = new THREE.MeshBasicMaterial({ map: signTex, toneMapped: false })
-      const sign = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 1.06), signMat)
-      sign.position.set(cx, height - 1.15, cz + depth / 2 + 0.04)
+      const signMat = new THREE.MeshStandardMaterial({ map: signTex, roughness: 0.82, metalness: 0.1 })
+      const sign = new THREE.Mesh(new THREE.PlaneGeometry(3.0, 0.94), signMat)
+      sign.position.set(cx, height - 1.05, cz + depth / 2 + 0.035)
       addAcc(sign)
       buildingOccluders.push({
         x0: w.x - 6, y0: w.y - 6, x1: w.x + w.w + 6, y1: w.y + w.h + 6,
-        sideMat: mat[0], roofMat: mat[2], accessories, opacity: 1,
+        sideMat: mat[0], roofMat: mat[2], accessories, mainMesh: box, opacity: 1,
       })
+    } else if (w.kind === 'container') {
+      // 集装箱角柱
+      const frameMat = new THREE.MeshStandardMaterial({ color: 0x2b3029, roughness: 0.75, metalness: 0.35 })
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+        const post = new THREE.Mesh(UNIT_BOX, frameMat)
+        post.scale.set(0.09, height, 0.09)
+        post.position.set(cx + sx * (width / 2), height / 2, cz + sz * (depth / 2))
+        post.castShadow = true
+        scene.add(post)
+      }
     }
+  }
+}
+
+function buildStreetProps() {
+  // 建筑内角的壁灯 / 路灯：暖色钠灯，夜间街区的主要光源
+  const lampSpecs = [
+    { x: 460, y: 380, ax: 1, ay: 1, color: 0xffb36b, intensity: 26, dist: 16 },
+    { x: 1340, y: 380, ax: -1, ay: 1, color: 0xffb36b, intensity: 26, dist: 16 },
+  ]
+  const poleMat = new THREE.MeshStandardMaterial({ color: 0x34383a, roughness: 0.6, metalness: 0.55 })
+  const lampMat = new THREE.MeshStandardMaterial({ color: 0xffd9a0, emissive: 0xffb055, emissiveIntensity: 2.2, roughness: 0.4 })
+  for (const spec of lampSpecs) {
+    const x = spec.x * S3, z = spec.y * S3
+    const pole = new THREE.Mesh(UNIT_CYL, poleMat)
+    pole.scale.set(0.055, 3.6, 0.055)
+    pole.position.set(x, 1.8, z)
+    pole.castShadow = true
+    scene.add(pole)
+    // 灯臂伸向路口
+    const armLen = 1.0
+    const arm = new THREE.Mesh(UNIT_BOX, poleMat)
+    arm.scale.set(armLen, 0.06, 0.06)
+    arm.position.set(x + spec.ax * armLen / 2, 3.55, z + spec.ay * armLen / 2)
+    arm.rotation.y = -Math.atan2(spec.ay, spec.ax)
+    scene.add(arm)
+    const head = new THREE.Mesh(UNIT_BOX, poleMat)
+    head.scale.set(0.36, 0.1, 0.22)
+    head.position.set(x + spec.ax * armLen, 3.45, z + spec.ay * armLen)
+    head.rotation.y = -Math.atan2(spec.ay, spec.ax)
+    scene.add(head)
+    const bulb = new THREE.Mesh(UNIT_SPHERE, lampMat)
+    bulb.scale.setScalar(0.18)
+    bulb.position.set(x + spec.ax * armLen, 3.37, z + spec.ay * armLen)
+    scene.add(bulb)
+    const light = new THREE.PointLight(spec.color, spec.intensity, spec.dist, 1.7)
+    light.position.set(x + spec.ax * armLen * 0.85, 3.2, z + spec.ay * armLen * 0.85)
+    scene.add(light)
+  }
+  // 南侧建筑北墙上的壁灯：不立高杆，避免跟随镜头时挡住前景
+  for (const [sx, sz, ax] of [[460, 776, 1], [1340, 776, -1]]) {
+    const x = sx * S3, z = sz * S3
+    const fixture = new THREE.Mesh(UNIT_BOX, poleMat)
+    fixture.scale.set(0.3, 0.14, 0.16)
+    fixture.position.set(x + ax * 0.12, 3.35, z)
+    scene.add(fixture)
+    const bulb = new THREE.Mesh(UNIT_SPHERE, lampMat)
+    bulb.scale.setScalar(0.14)
+    bulb.position.set(x + ax * 0.25, 3.27, z)
+    scene.add(bulb)
+    const light = new THREE.PointLight(0xffb36b, 22, 16, 1.7)
+    light.position.set(x + ax * 0.35, 3.1, z - 0.2)
+    scene.add(light)
+  }
+  // 中央集装箱两侧的防撞柱（装饰，不挡路）
+  const bollardMat = new THREE.MeshStandardMaterial({ color: 0x6b6758, roughness: 0.8, metalness: 0.2 })
+  for (const [bx, by] of [[835, 430], [965, 430], [835, 730], [965, 730]]) {
+    const b = new THREE.Mesh(UNIT_CYL, bollardMat)
+    b.scale.set(0.09, 0.65, 0.09)
+    b.position.set(bx * S3, 0.33, by * S3)
+    b.castShadow = true
+    scene.add(b)
   }
 }
 
 function buildMap3D() {
   buildGround()
   buildWalls3D()
+  buildStreetProps()
+}
+
+let soldierShared = null
+function getSoldierShared() {
+  if (soldierShared) return soldierShared
+  soldierShared = {
+    dark: new THREE.MeshStandardMaterial({ color: 0x23241f, roughness: 0.88, metalness: 0.06 }),
+    skin: new THREE.MeshStandardMaterial({ color: 0xa47f64, roughness: 0.9, metalness: 0 }),
+    gunMetal: new THREE.MeshStandardMaterial({ color: 0x2b2e31, roughness: 0.42, metalness: 0.82 }),
+    polymer: new THREE.MeshStandardMaterial({ color: 0x2d2f2b, roughness: 0.78, metalness: 0.1 }),
+    tan: new THREE.MeshStandardMaterial({ color: 0x837257, roughness: 0.84, metalness: 0.06 }),
+    glass: new THREE.MeshStandardMaterial({ color: 0x1b262b, roughness: 0.22, metalness: 0.55 }),
+  }
+  return soldierShared
+}
+
+function makeCamoTexture(team) {
+  const palette = team === 'blue'
+    ? ['#4f5444', '#373d32', '#6b6651', '#2d3229', '#7a725b']
+    : ['#87775a', '#a3916f', '#6b5d46', '#4f4637', '#b3a17d']
+  const tex = makeCanvasTexture(256, 256, (g, w, h) => {
+    const rr = createRng(team === 'blue' ? 311 : 733)
+    g.fillStyle = palette[0]
+    g.fillRect(0, 0, w, h)
+    for (let i = 0; i < 68; i++) {
+      g.fillStyle = palette[1 + (rr() * 4 | 0)]
+      g.beginPath()
+      const cx = rr() * w, cy = rr() * h, rx = 14 + rr() * 34, ry = 8 + rr() * 22
+      const rot = rr() * Math.PI
+      g.ellipse(cx, cy, rx, ry, rot, 0, Math.PI * 2)
+      g.fill()
+    }
+    for (let i = 0; i < 1400; i++) {
+      g.fillStyle = `rgba(${20 + rr() * 40 | 0},${20 + rr() * 35 | 0},${15 + rr() * 30 | 0},${0.04 + rr() * 0.07})`
+      g.fillRect(rr() * w, rr() * h, 1 + rr() * 2, 1 + rr() * 2)
+    }
+  })
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping
+  return tex
 }
 
 function buildSoldier(team, isPlayer) {
   const blue = team === 'blue'
-  const cloth = new THREE.MeshStandardMaterial({ color: isPlayer ? 0x2f7fd6 : blue ? 0x2968b0 : 0xc44336, roughness: 0.74, metalness: 0.12 })
-  const armor = new THREE.MeshStandardMaterial({ color: blue ? 0x152b45 : 0x4a1c18, roughness: 0.42, metalness: 0.55 })
-  const dark = new THREE.MeshStandardMaterial({ color: 0x10141c, roughness: 0.65, metalness: 0.35 })
-  const skin = new THREE.MeshStandardMaterial({ color: 0xd5a07e, roughness: 0.85, metalness: 0 })
-  const accent = new THREE.MeshStandardMaterial({ color: blue ? 0x7fe3ff : 0xff9078, emissive: blue ? 0x1b9bff : 0xff4426, emissiveIntensity: 0.9, roughness: 0.3, metalness: 0.2 })
-  const gunMetal = new THREE.MeshStandardMaterial({ color: 0x1a1e27, roughness: 0.34, metalness: 0.88 })
-  const gunAccent = new THREE.MeshStandardMaterial({ color: 0x3a4354, roughness: 0.5, metalness: 0.6 })
+  const shared = getSoldierShared()
+  const camo = makeCamoTexture(team)
+  const cloth = new THREE.MeshStandardMaterial({ map: camo, roughness: 0.9, metalness: 0.02 })
+  const vest = new THREE.MeshStandardMaterial({ color: blue ? 0x3d4235 : 0x4a4031, roughness: 0.85, metalness: 0.08 })
+  const accentHex = isPlayer ? 0xd8a63c : blue ? 0x3f74b0 : 0xb64a3a
+  const accent = new THREE.MeshStandardMaterial({ color: accentHex, roughness: 0.6, metalness: 0.12, emissive: accentHex, emissiveIntensity: 0.18 })
+  const { dark, skin, gunMetal, polymer, tan, glass } = shared
 
   const root = new THREE.Group()
-  // 腿
-  const legs = []
-  for (const side of [-1, 1]) {
+  // 骨盆与腰带
+  addBox3D(root, 0.23, 0.15, 0.36, vest, 0, 0.99, 0)
+  addBox3D(root, 0.25, 0.055, 0.39, dark, 0, 1.03, 0)
+  // 双腿：髋、膝、靴
+  const makeLeg = side => {
     const hip = new THREE.Group()
-    hip.position.set(0, 0.98, side * 0.17)
-    addBox3D(hip, 0.25, 0.5, 0.24, cloth, 0, -0.25, 0)
-    addBox3D(hip, 0.2, 0.4, 0.21, armor, 0, -0.69, 0)
-    addBox3D(hip, 0.3, 0.14, 0.36, dark, 0.06, -0.92, 0)
+    hip.position.set(0, 0.95, side * 0.15)
+    addBox3D(hip, 0.19, 0.43, 0.21, cloth, 0, -0.215, 0)
+    addBox3D(hip, 0.15, 0.16, 0.05, vest, 0, -0.26, side * 0.12)
+    const knee = new THREE.Group()
+    knee.position.set(0, -0.43, 0)
+    hip.add(knee)
+    addBox3D(knee, 0.15, 0.4, 0.17, cloth, 0, -0.2, 0)
+    addBox3D(knee, 0.06, 0.16, 0.15, dark, 0.09, -0.02, 0)
+    addBox3D(knee, 0.27, 0.12, 0.18, dark, 0.05, -0.4, 0)
+    addBox3D(knee, 0.3, 0.035, 0.19, dark, 0.06, -0.468, 0)
     root.add(hip)
-    legs.push(hip)
+    return { hip, knee }
   }
+  const legL = makeLeg(-1)
+  const legR = makeLeg(1)
   // 躯干
   const torso = new THREE.Group()
-  torso.position.set(0, 1.0, 0)
-  addBox3D(torso, 0.34, 0.64, 0.58, cloth, 0, 0.34, 0)
-  addBox3D(torso, 0.42, 0.46, 0.64, armor, 0, 0.37, 0)
-  for (const z of [-0.19, 0, 0.19]) addBox3D(torso, 0.1, 0.2, 0.13, dark, 0.25, 0.26, z)
-  addBox3D(torso, 0.38, 0.1, 0.62, dark, 0, 0.02, 0)
-  addBox3D(torso, 0.34, 0.14, 0.22, armor, 0, 0.64, -0.43)
-  addBox3D(torso, 0.34, 0.14, 0.22, armor, 0, 0.64, 0.43)
-  addBox3D(torso, 0.24, 0.42, 0.42, armor, -0.28, 0.36, 0)
-  addBox3D(torso, 0.08, 0.12, 0.3, accent, -0.42, 0.46, 0)
-  addBox3D(torso, 0.14, 0.18, 0.14, dark, -0.06, 0.02, 0.34)
-  addBox3D(torso, 0.2, 0.1, 0.16, accent, 0.2, 0.58, -0.25)
+  torso.position.set(0, 1.04, 0)
+  addBox3D(torso, 0.24, 0.17, 0.4, cloth, 0, 0.075, 0)
+  addBox3D(torso, 0.26, 0.38, 0.45, cloth, 0, 0.31, 0)
+  // 战术背心：前后板、肩带、弹匣包、电台
+  addBox3D(torso, 0.06, 0.32, 0.38, vest, 0.155, 0.32, 0)
+  addBox3D(torso, 0.06, 0.32, 0.38, vest, -0.14, 0.32, 0)
+  addBox3D(torso, 0.11, 0.05, 0.1, vest, 0.02, 0.515, -0.14)
+  addBox3D(torso, 0.11, 0.05, 0.1, vest, 0.02, 0.515, 0.14)
+  for (const z of [-0.14, 0, 0.14]) addBox3D(torso, 0.055, 0.14, 0.11, vest, 0.215, 0.25, z)
+  addBox3D(torso, 0.05, 0.1, 0.13, vest, 0.02, 0.17, 0.22)
+  addBox3D(torso, 0.07, 0.16, 0.09, dark, -0.19, 0.36, -0.15)
+  addCyl3D(torso, 0.008, 0.33, dark, -0.19, 0.6, -0.17)
+  addBox3D(torso, 0.02, 0.07, 0.1, accent, 0.19, 0.43, -0.1)
+  addBox3D(torso, 0.075, 0.06, 0.16, accent, 0.02, 0.52, -0.14)
+  // 手枪套
+  addBox3D(root, 0.1, 0.15, 0.07, dark, 0.08, 0.88, 0.21)
   root.add(torso)
-  // 头
+  // 颈部与头
+  addCyl3D(root, 0.06, 0.1, skin, 0, 1.57, 0)
   const head = new THREE.Group()
-  head.position.set(0, 1.7, 0)
-  addSphere3D(head, 0.165, skin, 0, 0, 0)
-  const helmet = new THREE.Mesh(new THREE.SphereGeometry(0.195, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.6), armor)
-  helmet.position.y = 0.03
+  head.position.set(0, 1.68, 0)
+  addSphere3D(head, 0.135, skin, 0, 0, 0)
+  const helmet = new THREE.Mesh(new THREE.SphereGeometry(0.172, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.62), cloth)
+  helmet.position.y = 0.025
   helmet.castShadow = true
   head.add(helmet)
-  addBox3D(head, 0.1, 0.07, 0.27, accent, 0.155, 0.02, 0)
-  addBox3D(head, 0.14, 0.06, 0.1, dark, -0.02, 0.2, 0)
+  const band = new THREE.Mesh(new THREE.TorusGeometry(0.164, 0.015, 8, 24), accent)
+  band.rotation.x = Math.PI / 2
+  band.position.y = 0.045
+  head.add(band)
+  addBox3D(head, 0.055, 0.06, 0.23, dark, 0.11, 0.02, 0)
+  addBox3D(head, 0.02, 0.038, 0.2, glass, 0.14, 0.02, 0)
+  addBox3D(head, 0.055, 0.035, 0.07, dark, 0.12, 0.11, 0)
+  addBox3D(head, 0.06, 0.04, 0.1, dark, 0.005, -0.12, 0)
   root.add(head)
-  // 手臂
-  const arms = []
-  for (const side of [-1, 1]) {
+  // 手臂：肩、肘、手套
+  const makeArm = side => {
     const shoulder = new THREE.Group()
-    shoulder.position.set(0, 1.53, side * 0.42)
-    addBox3D(shoulder, 0.18, 0.4, 0.18, cloth, 0, -0.2, 0)
-    addBox3D(shoulder, 0.16, 0.32, 0.16, armor, 0, -0.52, 0)
-    addBox3D(shoulder, 0.14, 0.14, 0.15, dark, 0, -0.72, 0)
-    if (side === -1) { shoulder.rotation.z = 1.12; shoulder.rotation.x = 0.32 }
-    else { shoulder.rotation.z = 0.92; shoulder.rotation.x = -0.3 }
+    shoulder.position.set(0, 1.49, side * 0.31)
+    addBox3D(shoulder, 0.12, 0.32, 0.14, cloth, 0, -0.16, 0)
+    addBox3D(shoulder, 0.135, 0.075, 0.155, accent, 0, -0.12, 0)
+    const elbow = new THREE.Group()
+    elbow.position.set(0, -0.32, 0)
+    shoulder.add(elbow)
+    addBox3D(elbow, 0.105, 0.3, 0.12, cloth, 0, -0.15, 0)
+    addBox3D(elbow, 0.11, 0.1, 0.13, dark, 0, -0.32, 0)
+    shoulder.rotation.z = 0.65
+    shoulder.rotation.x = side < 0 ? 0.28 : -0.24
+    elbow.rotation.z = 0.55
     root.add(shoulder)
-    arms.push(shoulder)
+    return { shoulder, elbow }
   }
+  const armL = makeArm(-1)
+  const armR = makeArm(1)
   // 枪
   const gun = new THREE.Group()
-  gun.position.set(0.34, 1.2, 0.14)
+  gun.position.set(0.32, 1.26, 0.06)
   root.add(gun)
   const gunBody = new THREE.Group()
   gun.add(gunBody)
   const flash = new THREE.Sprite(new THREE.SpriteMaterial({
-    map: flashTexture, color: 0xffd27a, transparent: true, opacity: 0,
+    map: flashTexture, color: 0xffc07a, transparent: true, opacity: 0,
     blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false,
   }))
-  flash.scale.set(0.72, 0.72, 1)
+  flash.scale.set(0.62, 0.62, 1)
   flash.visible = false
   gun.add(flash)
   // 出生保护圈
-  const ring = new THREE.Mesh(new THREE.RingGeometry(0.42, 0.55, 28), new THREE.MeshBasicMaterial({
-    color: blue ? 0x6fe0ff : 0xff9078, transparent: true, opacity: 0.5, side: THREE.DoubleSide, depthWrite: false,
+  const ring = new THREE.Mesh(new THREE.RingGeometry(0.43, 0.52, 36), new THREE.MeshBasicMaterial({
+    color: isPlayer ? 0xd8a63c : blue ? 0x5d8fc4 : 0xc0604f, transparent: true, opacity: 0.42, side: THREE.DoubleSide, depthWrite: false,
   }))
   ring.rotation.x = -Math.PI / 2
   ring.position.y = 0.03
@@ -1890,9 +2240,10 @@ function buildSoldier(team, isPlayer) {
   root.add(ring)
 
   return {
-    root, torso, head, legL: legs[0], legR: legs[1], armL: arms[0], armR: arms[1],
-    gun, gunBody, flash, ring, cloth, armor, accent, gunMetal, gunAccent,
-    flashMats: [cloth, armor], weaponId: null,
+    root, torso, head, legL, legR, armL, armR,
+    gun, gunBody, flash, ring, cloth, vest, accent,
+    gunMetal, gunPolymer: polymer, gunTan: tan, gunGlass: glass,
+    flashMats: [cloth, vest], weaponId: null,
   }
 }
 
@@ -1901,40 +2252,52 @@ function setSoldierGun(view, weaponId) {
   view.weaponId = weaponId
   const gb = view.gunBody
   for (const c of [...gb.children]) gb.remove(c)
-  const gm = view.gunMetal, ga = view.gunAccent
+  const gm = view.gunMetal, gp = view.gunPolymer, gt = view.gunTan, gg = view.gunGlass
   let muzzleX = 0.6
   if (weaponId === 'rifle') {
-    addBox3D(gb, 0.62, 0.12, 0.07, gm, 0.02, 0, 0)
-    addCyl3D(gb, 0.026, 0.52, gm, 0.56, 0.02, 0, 'x')
-    addBox3D(gb, 0.26, 0.11, 0.055, ga, -0.34, -0.02, 0)
-    addBox3D(gb, 0.3, 0.09, 0.08, ga, 0.36, 0, 0)
-    addBox3D(gb, 0.08, 0.22, 0.05, gm, 0.05, -0.15, 0).rotation.z = 0.16
-    addBox3D(gb, 0.07, 0.16, 0.05, gm, -0.08, -0.12, 0).rotation.z = -0.25
-    addBox3D(gb, 0.12, 0.06, 0.05, gm, 0.08, 0.1, 0)
-    muzzleX = 0.84
-  } else if (weaponId === 'smg') {
-    addBox3D(gb, 0.44, 0.12, 0.07, gm, 0, 0, 0)
-    addCyl3D(gb, 0.023, 0.2, gm, 0.32, 0.02, 0, 'x')
-    addBox3D(gb, 0.08, 0.3, 0.05, gm, 0.04, -0.2, 0).rotation.z = 0.08
-    addBox3D(gb, 0.07, 0.16, 0.05, gm, -0.1, -0.13, 0).rotation.z = -0.25
-    addBox3D(gb, 0.18, 0.07, 0.06, ga, -0.28, 0.02, 0)
-    addBox3D(gb, 0.1, 0.06, 0.05, gm, 0.06, 0.09, 0)
-    muzzleX = 0.44
-  } else if (weaponId === 'shotgun') {
-    addBox3D(gb, 0.6, 0.13, 0.08, gm, 0.02, 0, 0)
-    addCyl3D(gb, 0.036, 0.66, gm, 0.62, 0.025, 0, 'x')
-    addCyl3D(gb, 0.03, 0.42, ga, 0.5, -0.055, 0, 'x')
-    addBox3D(gb, 0.28, 0.12, 0.06, ga, -0.36, -0.02, 0)
-    addBox3D(gb, 0.07, 0.16, 0.05, gm, -0.1, -0.13, 0).rotation.z = -0.25
+    addBox3D(gb, 0.5, 0.09, 0.06, gm, 0.04, 0.02, 0)
+    addBox3D(gb, 0.3, 0.075, 0.05, gp, 0.36, 0.0, 0)
+    addCyl3D(gb, 0.014, 0.24, gm, 0.78, 0.02, 0, 'x')
+    addCyl3D(gb, 0.022, 0.1, gm, 0.92, 0.02, 0, 'x')
+    addBox3D(gb, 0.28, 0.1, 0.055, gp, -0.25, -0.01, 0)
+    addBox3D(gb, 0.04, 0.12, 0.06, gp, -0.4, 0.0, 0)
+    addBox3D(gb, 0.06, 0.18, 0.045, gp, 0.03, -0.11, 0).rotation.z = 0.18
+    addBox3D(gb, 0.05, 0.13, 0.05, gp, -0.08, -0.08, 0).rotation.z = -0.3
+    addBox3D(gb, 0.14, 0.035, 0.03, gm, 0.1, 0.085, 0)
+    addBox3D(gb, 0.06, 0.07, 0.055, gp, 0.12, 0.12, 0)
+    addBox3D(gb, 0.08, 0.035, 0.035, gm, 0.12, 0.16, 0)
     muzzleX = 0.98
+  } else if (weaponId === 'smg') {
+    addBox3D(gb, 0.38, 0.1, 0.06, gm, 0.02, 0.02, 0)
+    addCyl3D(gb, 0.018, 0.16, gm, 0.3, 0.02, 0, 'x')
+    addCyl3D(gb, 0.026, 0.08, gm, 0.4, 0.02, 0, 'x')
+    addBox3D(gb, 0.06, 0.26, 0.045, gp, 0.02, -0.14, 0).rotation.z = 0.06
+    addBox3D(gb, 0.05, 0.12, 0.05, gp, -0.1, -0.12, 0).rotation.z = -0.25
+    addBox3D(gb, 0.2, 0.06, 0.06, gp, -0.26, 0, 0)
+    addBox3D(gb, 0.12, 0.035, 0.03, gm, 0.05, 0.09, 0)
+    addBox3D(gb, 0.05, 0.06, 0.08, gp, 0.14, 0.11, 0)
+    muzzleX = 0.47
+  } else if (weaponId === 'shotgun') {
+    addBox3D(gb, 0.5, 0.1, 0.075, gm, 0.02, 0.02, 0)
+    addCyl3D(gb, 0.02, 0.58, gm, 0.55, 0.05, 0, 'x')
+    addCyl3D(gb, 0.02, 0.46, gp, 0.5, -0.04, 0, 'x')
+    addBox3D(gb, 0.16, 0.06, 0.08, gp, 0.44, -0.04, 0)
+    addBox3D(gb, 0.26, 0.12, 0.06, gt, -0.26, -0.02, 0)
+    addBox3D(gb, 0.05, 0.12, 0.05, gp, -0.1, -0.13, 0).rotation.z = -0.25
+    muzzleX = 0.86
   } else {
-    addBox3D(gb, 0.66, 0.12, 0.07, gm, 0.02, 0, 0)
-    addCyl3D(gb, 0.02, 0.98, gm, 0.8, 0.02, 0, 'x')
-    addCyl3D(gb, 0.048, 0.36, ga, 0.14, 0.145, 0, 'x')
-    addBox3D(gb, 0.3, 0.12, 0.055, ga, -0.36, -0.02, 0)
-    addBox3D(gb, 0.07, 0.16, 0.05, gm, -0.1, -0.13, 0).rotation.z = -0.25
-    addBox3D(gb, 0.05, 0.12, 0.06, gm, 0.12, 0.1, 0)
-    muzzleX = 1.32
+    addBox3D(gb, 0.5, 0.09, 0.065, gm, 0.02, 0.02, 0)
+    addCyl3D(gb, 0.016, 0.95, gm, 0.72, 0.02, 0, 'x')
+    addBox3D(gb, 0.06, 0.06, 0.08, gm, 0.12, 0.12, 0)
+    addCyl3D(gb, 0.045, 0.34, gm, 0.1, 0.16, 0, 'x')
+    addCyl3D(gb, 0.05, 0.05, gg, -0.08, 0.16, 0, 'x')
+    addCyl3D(gb, 0.05, 0.05, gg, 0.28, 0.16, 0, 'x')
+    addBox3D(gb, 0.06, 0.04, 0.07, gm, 0.16, 0.22, 0)
+    addBox3D(gb, 0.12, 0.12, 0.06, gt, 0.18, 0, 0)
+    addBox3D(gb, 0.34, 0.12, 0.06, gt, -0.28, -0.01, 0)
+    addBox3D(gb, 0.05, 0.12, 0.05, gp, -0.12, -0.1, 0).rotation.z = -0.3
+    addBox3D(gb, 0.05, 0.04, 0.05, gm, 0.55, -0.04, 0)
+    muzzleX = 1.2
   }
   view.flash.position.set(muzzleX, 0.02, 0)
 }
@@ -1979,8 +2342,8 @@ function setupParticles() {
   geo.setAttribute('color', new THREE.BufferAttribute(particleCol, 3).setUsage(THREE.DynamicDrawUsage))
   particleGeo = geo
   const mat = new THREE.PointsMaterial({
-    size: 0.14, vertexColors: true, transparent: true, opacity: 0.95,
-    blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: true, toneMapped: false,
+    size: 0.12, vertexColors: true, transparent: true, opacity: 0.82,
+    blending: THREE.NormalBlending, depthWrite: false, sizeAttenuation: true, toneMapped: false,
   })
   particlePoints = new THREE.Points(geo, mat)
   particlePoints.frustumCulled = false
@@ -2037,12 +2400,12 @@ function setupRenderer() {
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = THREE.PCFSoftShadowMap
   renderer.toneMapping = THREE.ACESFilmicToneMapping
-  renderer.toneMappingExposure = 1.45
+  renderer.toneMappingExposure = 1.18
   renderer.outputColorSpace = THREE.SRGBColorSpace
 
   scene = new THREE.Scene()
-  scene.background = new THREE.Color(0x060a14)
-  scene.fog = new THREE.FogExp2(0x060a14, 0.012)
+  scene.background = new THREE.Color(0x0b1014)
+  scene.fog = new THREE.FogExp2(0x0b1014, 0.009)
 
   camera = new THREE.PerspectiveCamera(42, 1, 0.5, 140)
   camera.position.set(WORLD.w / 2 * S3, 14, WORLD.h / 2 * S3 + 12)
@@ -2050,11 +2413,11 @@ function setupRenderer() {
   cameraPitch = THREE.MathUtils.degToRad(57)
   raycaster = new THREE.Raycaster()
 
-  hemiLight = new THREE.HemisphereLight(0xa8c8ff, 0x2a3350, 1.7)
+  hemiLight = new THREE.HemisphereLight(0x9fb4c8, 0x2e2d28, 1.25)
   scene.add(hemiLight)
 
-  dirLight = new THREE.DirectionalLight(0xffe6c4, 3.2)
-  dirLight.position.set(10, 24, 4)
+  dirLight = new THREE.DirectionalLight(0xd7dfe8, 2.35)
+  dirLight.position.set(-12, 26, 6)
   dirLight.target.position.set(WORLD.w / 2 * S3, 0, WORLD.h / 2 * S3)
   dirLight.castShadow = true
   dirLight.shadow.mapSize.set(2048, 2048)
@@ -2068,15 +2431,6 @@ function setupRenderer() {
   dirLight.shadow.normalBias = 0.03
   scene.add(dirLight)
   scene.add(dirLight.target)
-
-  const addPoint = (x, y, z, color, intensity, distance) => {
-    const l = new THREE.PointLight(color, intensity, distance, 1.8)
-    l.position.set(x, y, z)
-    scene.add(l)
-  }
-  addPoint(4, 5, 12, 0x2f8fff, 90, 26)
-  addPoint(32, 5, 12, 0xff4d3a, 80, 26)
-  addPoint(18, 6, 12, 0xffc46b, 70, 28)
 
   flashTexture = buildFlashTexture()
   buildMap3D()
@@ -2105,20 +2459,27 @@ function syncAgents(alpha) {
     v.root.position.set(x, 0, z)
     v.root.rotation.y = -a.angle
     const speed = Math.hypot(a.vx, a.vy)
-    const amp = Math.min(0.75, speed / 280) * (a.reload > 0 ? 0.4 : 1)
+    const amp = Math.min(0.85, speed / 300) * (a.reload > 0 ? 0.35 : 1)
     const phase = a.walk || 0
-    const swing = Math.sin(phase) * amp
-    v.legL.rotation.z = swing
-    v.legR.rotation.z = -swing
-    v.root.position.y = amp > 0.02 ? Math.abs(Math.sin(phase)) * 0.05 * amp : 0
-    v.torso.rotation.z = Math.sin(phase * 2) * 0.025 * amp
-    v.head.rotation.z = Math.sin(phase * 2) * 0.03 * amp
-    v.gun.position.y = 1.2 + (a.reload > 0 ? -0.16 : 0) + Math.sin(phase * 2) * 0.012 * amp
+    const sPhase = Math.sin(phase)
+    const cPhase = Math.cos(phase)
+    v.legL.hip.rotation.z = sPhase * 0.52 * amp
+    v.legR.hip.rotation.z = -sPhase * 0.52 * amp
+    v.legL.knee.rotation.z = Math.max(0, -sPhase) * 0.62 * amp
+    v.legR.knee.rotation.z = Math.max(0, sPhase) * 0.62 * amp
+    v.root.position.y = amp > 0.02 ? Math.abs(sPhase) * 0.035 * amp : 0
+    v.torso.rotation.z = sPhase * 0.028 * amp
+    v.torso.position.y = 1.04 + Math.abs(cPhase) * 0.012 * amp
+    v.head.rotation.z = -sPhase * 0.022 * amp
+    const recoil = a.muzzle > 0 ? clamp(a.muzzle / 0.055, 0, 1) : 0
+    v.gun.position.x = 0.32 - recoil * 0.035
+    v.gun.position.y = 1.26 + (a.reload > 0 ? -0.14 : 0) + Math.abs(cPhase) * 0.008 * amp
     v.gun.rotation.z = a.reload > 0 ? 0.35 : 0
     if (a.muzzle > 0) {
       v.flash.visible = true
       v.flash.material.opacity = clamp(a.muzzle / 0.055, 0, 1)
       v.flash.material.rotation = (a.id * 1.7) % 6.28
+      v.flash.scale.setScalar(0.6 + (a.weaponId === 'sniper' ? 0.35 : a.weaponId === 'shotgun' ? 0.25 : 0))
     } else {
       v.flash.visible = false
     }
@@ -2148,17 +2509,22 @@ function syncScene(alpha) {
     const c2x = camera.position.x / S3, c2y = camera.position.z / S3
     for (const o of buildingOccluders) {
       const blocked = segmentRectT(c2x, c2y, p2x, p2y, o.x0, o.y0, o.x1 - o.x0, o.y1 - o.y0) !== null
-      const target = blocked ? 0.14 : 1
+      const target = blocked ? 0 : 1
       o.opacity += (target - o.opacity) * 0.18
       if (Math.abs(o.opacity - 1) < 0.01) o.opacity = 1
-      const fading = o.opacity < 0.99
+      if (Math.abs(o.opacity) < 0.01) o.opacity = 0
+      const fading = o.opacity > 0.01 && o.opacity < 0.99
       o.sideMat.transparent = fading
       o.sideMat.opacity = o.opacity
       o.sideMat.depthWrite = !fading
       o.roofMat.transparent = fading
       o.roofMat.opacity = o.opacity
       o.roofMat.depthWrite = !fading
-      for (const mesh of o.accessories) mesh.visible = o.opacity > 0.55
+      if (o.mainMesh) {
+        o.mainMesh.visible = o.opacity > 0.02
+        o.mainMesh.castShadow = o.opacity > 0.5
+      }
+      for (const mesh of o.accessories) mesh.visible = o.opacity > 0.5
     }
   }
   if (playerRing) {
@@ -2516,6 +2882,10 @@ if (new URLSearchParams(location.search).has('debug')) {
     },
     projectGround(x, y) { return this.project(x, y, 0) },
     screenToWorld: (sx, sy) => screenToWorld(sx, sy),
+    weaponDamage(weaponId, distance) {
+      const w = WEAPONS[weaponId]
+      return w ? w.damage * damageFalloff(w, distance) : 0
+    },
     renderInfo() {
       return {
         ready: view3d.ready,
