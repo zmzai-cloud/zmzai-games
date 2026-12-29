@@ -6,8 +6,8 @@ import { pipeline } from 'node:stream/promises'
 import { crc32 } from 'node:zlib'
 import yauzl from 'yauzl'
 import mime from 'mime-types'
+import { maxExpanded, maxEntries } from './budget.mjs'
 
-const maxExpanded = 64 * 1024 * 1024
 const assetName = name => createHash('sha256').update(name.normalize('NFC')).digest('hex')
 const extensions = new Set(('html htm css js mjs json wasm bin data txt xml csv glb gltf obj mtl ' +
   'png apng jpg jpeg webp gif avif bmp svg ico ktx2 atlas mp3 wav ogg m4a aac opus webm mp4 ' +
@@ -21,12 +21,18 @@ function allowed(name) {
 // Names inside a ZIP never become server paths. Only addressable static resources
 // are copied, with limits on both declared and actual decompressed bytes.
 export async function unpack(dir) {
+  const assets = join(dir, 'assets')
+  await mkdir(assets, {mode:0o700})
+  return readZip(dir, key => createWriteStream(join(assets, key), {flags:'wx', mode:0o600}))
+}
+
+// Offline verification consumes the same validated streams without extracting them.
+export async function readZip(dir, destination) {
   const zip = await yauzl.openPromise(join(dir, 'upload.bin'), { strictFileNames:true })
   let size = 0
   const assets = join(dir, 'assets')
   try {
-    if (zip.entryCount > 1024) throw Error('Too many entries')
-    await mkdir(assets, {mode:0o700})
+    if (zip.entryCount > maxEntries) throw Error('Too many entries')
     for await (const entry of zip.eachEntry()) {
       const name = entry.fileName
       if (name.endsWith('/') || name.startsWith('__MACOSX/') || name.split('/').at(-1) === '.DS_Store') continue
@@ -34,7 +40,7 @@ export async function unpack(dir) {
       if (!allowed(name) || entry.isEncrypted() || (kind && kind !== 0o100000) ||
           size + entry.uncompressedSize > maxExpanded) throw Error('Invalid ZIP entry')
       const src = await zip.openReadStreamPromise(entry)
-      const dest = createWriteStream(join(assets, assetName(name)), {flags:'wx', mode:0o600})
+      const dest = destination(assetName(name))
       let checksum = 0
       await pipeline(src, async function* (chunks) {
         for await (const chunk of chunks) {

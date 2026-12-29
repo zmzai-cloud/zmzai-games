@@ -7,10 +7,8 @@ import { pathToFileURL } from 'node:url'
 import { pipeline } from 'node:stream/promises'
 import busboy from 'busboy'
 import { catalog, unpack } from './community.mjs'
+import { maxActive, maxBody, maxFile, maxSubmissions, minFreeBytes, quotaBytes, requiredFree, storageBytes } from './budget.mjs'
 
-const MiB = 1024 * 1024
-const maxFile = 32 * MiB
-const maxBody = maxFile + 64 * 1024
 const site = 'https://games.zmzai.cloud'
 const fields = ['name', 'author', 'description', 'contact', 'url', 'rights']
 
@@ -133,7 +131,7 @@ async function parseJson(req) {
   return metadata(values)
 }
 
-export async function inbox(root, { quota = 512 * MiB, minFree = 1024 * MiB, limit = 10, origin = site } = {}) {
+export async function inbox(root, { quota = quotaBytes, minFree = minFreeBytes, limit = 10, origin = site } = {}) {
   await mkdir(root, {recursive:true, mode:0o700})
   await mkdir(join(root, '.hidden'), {recursive:true, mode:0o700})
   const community = catalog(root,origin)
@@ -144,7 +142,7 @@ export async function inbox(root, { quota = 512 * MiB, minFree = 1024 * MiB, lim
     } else if (/^[a-f0-9]{32}$/.test(name)) {
       const entry = JSON.parse(await readFile(join(root, name, 'submission.json'), 'utf8'))
       community.add(entry)
-      used += (entry.file?.bytes ?? 0) + (entry.expandedBytes ?? 0) + (entry.assetCount ?? 0) * 4096
+      used += storageBytes(entry)
       count++
     }
   }
@@ -165,7 +163,7 @@ export async function inbox(root, { quota = 512 * MiB, minFree = 1024 * MiB, lim
       const json = type === 'application/json'
       check(json || type === 'multipart/form-data', '请使用 JSON 或 multipart/form-data。', 415)
       check(Number(req.headers['content-length'] || 0) <= (json ? 16384 : maxBody), '投稿内容过大。', 413)
-      check(active < 3 && count + active < 2000, busy, 503)
+      check(active < maxActive && count + active < maxSubmissions, busy, 503)
       const ip = req.headers['x-real-ip'] || req.socket.remoteAddress
       const now = Date.now()
       for (const [key, item] of attempts) if (item.until <= now) attempts.delete(key)
@@ -176,7 +174,7 @@ export async function inbox(root, { quota = 512 * MiB, minFree = 1024 * MiB, lim
       active++
       admitted = true
       const disk = await statfs(root)
-      check(disk.bavail * disk.bsize > minFree + active * (maxBody + 64 * MiB), busy, 503)
+      check(disk.bavail * disk.bsize > requiredFree(active, minFree), busy, 503)
       dir = await mkdtemp(join(root, '.incoming-'))
       const data = json ? await parseJson(req) : await parseForm(req, dir)
       const id = randomUUID().replaceAll('-', '')
@@ -194,7 +192,7 @@ export async function inbox(root, { quota = 512 * MiB, minFree = 1024 * MiB, lim
       const publishedAt = new Date().toISOString()
       const submission = { id, submittedAt:publishedAt, publishedAt, expandedBytes, assetCount, ...data }
       await writeFile(join(dir, 'submission.json'), JSON.stringify(submission, null, 2), {mode:0o600})
-      const bytes = (data.file?.bytes ?? 0) + expandedBytes + assetCount * 4096
+      const bytes = storageBytes(submission)
       check(used + bytes <= quota, '附件空间已满，请改用链接投稿。', 507)
       used += bytes
       try { await rename(dir, join(root, id)) }

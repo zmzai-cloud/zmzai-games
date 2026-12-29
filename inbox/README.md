@@ -70,5 +70,40 @@ npm run inbox -- all             # 包括已下架的投稿
 
 - 在仓库根目录运行 `npm ci --prefix inbox --ignore-scripts`，再运行 `npm run dev:inbox`。访问 http://127.0.0.1:3035/submit/ 。测试投稿保存在启动时输出的临时目录，不会进入生产环境。`npm --prefix inbox test` 运行接口测试。
 - 生产服务使用 Node.js 20.20.2 或 22.2+，由 systemd 单元 `zmzai-games-inbox.service` 管理。服务只监听 127.0.0.1:18437，公网入口见 [Caddy 配置](../ops/games.caddy)。网关覆盖来源地址并移除 Cookie 和 Authorization。
-- 服务端程序独立于静态发布。管理员将 server.mjs、community.mjs、server.test.mjs 和两个 package 文件更新至 `/opt/zmzai-games-inbox/`，在该目录运行 `npm ci --omit=dev --ignore-scripts && npm test`，通过后重启服务。修改单元文件需同步至 /etc/systemd/system 并执行 systemctl daemon-reload。GitHub 静态部署账号没有管理投稿服务的权限。
-- 私有目录 `/var/lib/zmzai-games-inbox/<编号>/` 包含 submission.json 及可选的 upload.bin。静态资源经校验后存入 assets，服务端不执行游戏代码。累计上限 2000 条、原件和解压资源预算 512 MiB（ZIP 每个条目另计 4 KiB），另保留至少 1 GiB 磁盘空间。下架不会释放空间。管理员可在停服时将已处理目录移至受限备份区，重启服务后重新统计容量。
+- 服务端程序独立于静态发布。管理员将 server.mjs、community.mjs、budget.mjs、storage.mjs、server.test.mjs 和两个 package 文件更新至 `/opt/zmzai-games-inbox/`，在该目录运行 `npm ci --omit=dev --ignore-scripts && npm test`，通过后重启服务。修改单元文件需同步至 /etc/systemd/system 并执行 systemctl daemon-reload。GitHub 静态部署账号没有管理投稿服务的权限。
+- 私有目录 `/var/lib/zmzai-games-inbox/<编号>/` 包含 `submission.json`、可选原件 `upload.bin` 和 ZIP 经校验后生成的 `assets/`。投稿根目录下的 `.hidden/<编号>` 标记控制下架。游戏代码不会在服务端运行。备份须包含整个私有目录，静态站点版本无法恢复投稿。
+
+### 本地容量预警
+
+在仓库根目录运行 `node inbox/storage.mjs check "$DATA"`。将 `DATA` 指向已核实的本地投稿根目录（含 `.hidden/`，使用真实目录路径）。工具没有默认路径，不使用 SSH、网络或服务环境变量。只读检查仅依赖 Node.js 内置模块，统计记录、标记与原件大小，不读附件内容，不启动服务，也不清理 `.incoming-*`。输出仅含汇总 JSON，`incoming` 不计入已完成投稿，`hiddenBytes` 已包含在 `usedBytes` 中。写入期间的结果可在停写后复查。
+
+| `alerts` | 预警 `warning` | 严重 `critical` |
+| --- | --- | --- |
+| `count` | 达到 1600 条（80%） | 达到 2000 条，暂停接收 |
+| `quota` | 达到 512 MiB 的 80% | 达到 512 MiB，其他条件允许时仍可投链接 |
+| `disk` | 可用空间 ≤ 1 GiB + 3 份请求余量 | 可用空间 ≤ 1 GiB + 1 份请求余量，暂停接收 |
+
+每份请求预留 32 MiB 原件、64 KiB 表单和 64 MiB 解压空间。附件预算按 `file.bytes + expandedBytes + assetCount × 4096` 累计，ZIP 目录等跳过的条目也计费。记录、文件系统开销等还会消耗实际磁盘空间。**下架只改变可见性，条数和已用预算都不减少。**
+
+可定期本地执行 `check`，按最高级别返回退出码 0 正常、1 预警、2 严重。所有命令遇到参数、目录、读写或完整性错误返回 3。预警时先核实增长与可用空间，安排受限备份及扩容。需要归档时，停写并验证备份后再成对移出已处理的投稿目录和对应下架标记，重启后重新统计。工具不自动清理或发送通知。
+
+### 离线备份与恢复核验
+
+```text
+停写的私有目录 → backup → 受限副本（data/ + SHA256）→ verify → restore → 隔离新目录/data → check
+```
+
+1. 暂停投稿和上下架操作，或使用同时冻结的完整文件系统快照。核对来源与权限，确认没有在途投稿。深度核验 ZIP 需已安装投稿服务依赖。准备仓库和站点目录以外的私有存储，优先使用独立加密卷。下面的 `BACKUP` 和 `RESTORED` 都要指向尚不存在的新目录，父目录需已存在。不要把投稿、摘要、路径或日志贴到公开渠道。
+
+   ```sh
+   node inbox/storage.mjs backup "$DATA" "$BACKUP"
+   node inbox/storage.mjs verify "$BACKUP"
+   node inbox/storage.mjs restore "$BACKUP" "$RESTORED"
+   node inbox/storage.mjs check "${RESTORED:?}/data"
+   ```
+
+2. 逐步确认成功再继续。`backup`、`verify` 和 `restore` 核验成功返回 0，容量状态另见 JSON。`verify` 只读。深度核验检查记录与目录编号、原件长度与 SHA-256、ZIP 中每个有效资源与 `assets` 的内容、条目数及解压字节。完整目录摘要覆盖记录、原件、资源、下架和旧待审标记。保留独立可信的 `SHA256` 副本以核对来源，随备份保存的摘要只能发现不一致，无法证明来源可信。
+3. 遇到在途目录、异常文件、软链接、孤立标记或摘要不符即停止。复制只写新目录，目录权限 0700、文件 0600，复核通过才将 `partial/` 改名为 `data/`。失败时保留原目录，隔离未完成副本。恢复不会覆盖现有目录、切换服务或重新上架。
+4. 切换前核对条数、各状态、预算、可用空间、服务账号权限及备份后新增的下架决定。无法确认可见性时保持离线，避免旧快照重新公开已下架作品。保留原目录供回滚。不要打开投稿链接或执行附件。
+
+在已安装依赖的仓库运行 `npm --offline --prefix inbox test` 可复跑虚构投稿演练。测试仅在临时目录和本机随机回环端口验证备份、损坏拒绝、恢复后列表与资源访问，以及下架后仍占用配额。
